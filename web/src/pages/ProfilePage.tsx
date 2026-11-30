@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { PageHeader } from '../components/layout/PageHeader';
 import { BottomNavigation } from '../components/BottomNavigation';
 import { ConfirmDialog } from '../components/common/ConfirmDialog';
 import { Toast } from '../components/Toast';
@@ -10,7 +9,6 @@ import {
   ChevronRight,
   Grid,
   DollarSign,
-  Bell,
   Cloud,
   LogOut,
   Sliders,
@@ -19,6 +17,7 @@ import {
   CheckCircle2,
   AlertCircle,
   CloudOff,
+  Pencil,
 } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 import { useSyncStatus } from '../hooks/useSyncStatus';
@@ -78,7 +77,6 @@ export const ProfilePage: React.FC = () => {
     }
   };
 
-  // Định dạng giờ đồng bộ gần nhất
   const formatSyncTime = (date: Date | null): string => {
     if (!date) return '';
     return date.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
@@ -96,154 +94,201 @@ export const ProfilePage: React.FC = () => {
   };
 
   return (
-    <div className="flex-1 flex flex-col justify-between bg-[#F7F8FC] text-[#171923]">
-      <div>
-        <PageHeader title="Cá nhân" showBack={false} />
+    <div className="flex-1 flex flex-col justify-between horizon-page-bg text-[#142348]">
+      <div className="flex-1">
+        {/* Blue Horizon Profile Banner */}
+        <section className="relative overflow-hidden horizon-header-bg rounded-b-[30px] px-4 sm:px-5 pt-4 pb-10 text-white shadow-[0_14px_30px_-14px_rgba(18,63,199,0.52)]">
+          <div className="pointer-events-none absolute -top-12 -right-10 w-44 h-44 rounded-full bg-[#79BDFF]/25 blur-2xl" />
+          <div className="pointer-events-none absolute -bottom-10 -left-10 w-36 h-36 rounded-full bg-white/10 blur-2xl" />
 
-        <div className="p-4 space-y-4">
-          {/* Thẻ thông tin tài khoản - Bấm để mở hộp thoại sửa tên */}
+          <div className="relative z-10 flex items-center justify-between">
+            <div>
+              <h1 className="text-[20px] font-bold tracking-[-0.02em] leading-tight">
+                Cá nhân
+              </h1>
+              <p className="text-xs text-white/80 font-medium mt-0.5">
+                Hồ sơ tài khoản & thiết lập ứng dụng
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={handleOpenEditProfile}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/18 border border-white/25 text-white hover:bg-white/28 text-xs font-bold transition-all cursor-pointer backdrop-blur-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+            >
+              <Pencil className="w-3 h-3 stroke-[2.2]" />
+              <span>Chỉnh sửa</span>
+            </button>
+          </div>
+        </section>
+
+        <div className="px-4 sm:px-5 -mt-6 pb-9 space-y-5 relative z-20">
+          {/* Thẻ thông tin tài khoản nổi */}
           <button
             type="button"
             onClick={handleOpenEditProfile}
-            className="w-full bg-white rounded-[20px] p-4 border border-[#E8EAF0] shadow-2xs flex items-center justify-between text-left hover:border-[#2F5BEA]/40 transition-colors cursor-pointer"
+            className="w-full v3-card rounded-[22px] p-4 flex items-center justify-between gap-3 text-left hover:border-[#79BDFF] active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2457ED]/30 transition-all cursor-pointer group"
           >
-            <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-full bg-[#2F5BEA] p-0.5 shadow-xs overflow-hidden shrink-0">
-                <div className="w-full h-full rounded-full bg-white flex items-center justify-center overflow-hidden">
-                  <svg viewBox="0 0 100 100" className="w-full h-full">
-                    <rect width="100" height="100" fill="#E2E8F0" />
-                    <path d="M 20 42 C 20 20, 80 20, 80 42 L 80 50 L 20 50 Z" fill="#1E293B" />
-                    <circle cx="50" cy="50" r="20" fill="#FFEDD5" />
-                    <circle cx="43" cy="48" r="2.5" fill="#1E293B" />
-                    <circle cx="57" cy="48" r="2.5" fill="#1E293B" />
+            <div className="flex items-center gap-3.5 min-w-0 flex-1">
+              <div className="w-14 h-14 rounded-full bg-white p-0.5 ring-2 ring-[#2457ED]/25 shadow-sm overflow-hidden shrink-0">
+                <div className="w-full h-full rounded-full bg-[#EAF3FF] flex items-center justify-center overflow-hidden">
+                  <svg viewBox="0 0 100 100" className="w-full h-full" aria-hidden="true">
+                    <rect width="100" height="100" fill="#EAF3FF" />
+                    <path d="M 20 42 C 20 20, 80 20, 80 42 L 80 50 L 20 50 Z" fill="#142348" />
+                    <circle cx="50" cy="50" r="20" fill="#FFE8D6" />
+                    <circle cx="43" cy="48" r="2.5" fill="#142348" />
+                    <circle cx="57" cy="48" r="2.5" fill="#142348" />
                     <path
                       d="M 44 56 Q 50 62 56 56"
-                      stroke="#1E293B"
+                      stroke="#142348"
                       strokeWidth="2.5"
                       strokeLinecap="round"
                       fill="none"
                     />
-                    <path d="M 15 95 C 20 70, 80 70, 85 95 Z" fill="#2F5BEA" />
+                    <path d="M 15 95 C 20 70, 80 70, 85 95 Z" fill="#2457ED" />
                   </svg>
                 </div>
               </div>
 
-              <div>
-                <h3 className="text-base font-bold text-[#171923] flex items-center gap-1.5">
-                  {displayName}
-                  <span className="text-[10px] text-[#2F5BEA] font-semibold bg-[#EAF0FF] px-1.5 py-0.5 rounded-md">
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-2">
+                  <h3 className="text-[16px] font-extrabold text-[#142348] tracking-[-0.015em] truncate">
+                    {displayName}
+                  </h3>
+                  <span className="inline-flex items-center gap-1 text-[10px] text-[#2457ED] font-bold bg-[#EAF3FF] border border-[#D4E6FF] px-2 py-0.5 rounded-full shrink-0">
+                    <Pencil className="w-2.5 h-2.5" />
                     Sửa
                   </span>
-                </h3>
-                <p className="text-xs text-[#858A9B]">{email}</p>
+                </div>
+                <p className="text-xs text-[#71809C] truncate mt-0.5">{email}</p>
               </div>
             </div>
 
-            <ChevronRight className="w-5 h-5 text-gray-400" />
+            <ChevronRight className="w-4 h-4 text-[#71809C] group-hover:text-[#2457ED] group-hover:translate-x-0.5 transition-all shrink-0" />
           </button>
 
-          {/* Menu cài đặt */}
-          <div className="bg-white rounded-[20px] border border-[#E8EAF0] shadow-2xs divide-y divide-[#F0F2F5] overflow-hidden">
-            <button
-              type="button"
-              onClick={() => setToastMessage('Chức năng quản lý danh mục đã được đồng bộ.')}
-              className="w-full p-4 flex items-center justify-between hover:bg-gray-50 text-left transition-colors"
-            >
-              <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-xl bg-[#EAF0FF] text-[#2F5BEA] flex items-center justify-center">
-                  <Grid className="w-4 h-4" />
+          {/* Nhóm 1: Quản lý tài chính */}
+          <section className="space-y-2">
+            <h4 className="text-[11px] font-bold uppercase tracking-[0.06em] text-[#71809C] px-1">
+              Quản lý tài chính
+            </h4>
+            <div className="fintech-card rounded-[22px] divide-y divide-[#EAF1FC] overflow-hidden">
+              <button
+                type="button"
+                onClick={() =>
+                  setToastMessage('Chức năng quản lý danh mục đã được đồng bộ.')
+                }
+                className="w-full px-4 py-3.5 flex items-center justify-between gap-3 hover:bg-[#F5F9FF] text-left transition-colors cursor-pointer"
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-9 h-9 rounded-xl bg-[#EAF3FF] text-[#2457ED] flex items-center justify-center shrink-0">
+                    <Grid className="w-4 h-4 stroke-[2]" />
+                  </div>
+                  <span className="text-[13px] font-semibold text-[#142348] truncate">
+                    Danh mục chi tiêu
+                  </span>
                 </div>
-                <span className="text-xs font-semibold text-[#171923]">Danh mục chi tiêu</span>
-              </div>
-              <ChevronRight className="w-4 h-4 text-gray-400" />
-            </button>
+                <ChevronRight className="w-4 h-4 text-[#93A3BE] shrink-0" />
+              </button>
 
-            <button
-              type="button"
-              onClick={() => navigate('/budget')}
-              className="w-full p-4 flex items-center justify-between hover:bg-gray-50 text-left transition-colors"
-            >
-              <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-xl bg-[#EAF0FF] text-[#2F5BEA] flex items-center justify-center">
-                  <Sliders className="w-4 h-4" />
+              <button
+                type="button"
+                onClick={() => navigate('/budget')}
+                className="w-full px-4 py-3.5 flex items-center justify-between gap-3 hover:bg-[#F5F9FF] text-left transition-colors cursor-pointer"
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-9 h-9 rounded-xl bg-[#EAF3FF] text-[#2457ED] flex items-center justify-center shrink-0">
+                    <Sliders className="w-4 h-4 stroke-[2]" />
+                  </div>
+                  <span className="text-[13px] font-semibold text-[#142348] truncate">
+                    Thiết lập ngân sách
+                  </span>
                 </div>
-                <span className="text-xs font-semibold text-[#171923]">Thiết lập ngân sách</span>
-              </div>
-              <ChevronRight className="w-4 h-4 text-gray-400" />
-            </button>
+                <ChevronRight className="w-4 h-4 text-[#93A3BE] shrink-0" />
+              </button>
 
-            <div className="p-4 flex items-center justify-between text-left">
-              <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-xl bg-[#EAF0FF] text-[#2F5BEA] flex items-center justify-center">
-                  <DollarSign className="w-4 h-4" />
+              <div className="px-4 py-3.5 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-9 h-9 rounded-xl bg-[#EAF3FF] text-[#2457ED] flex items-center justify-center shrink-0">
+                    <DollarSign className="w-4 h-4 stroke-[2]" />
+                  </div>
+                  <span className="text-[13px] font-semibold text-[#142348] truncate">
+                    Đơn vị tiền tệ
+                  </span>
                 </div>
-                <span className="text-xs font-semibold text-[#171923]">Đơn vị tiền tệ</span>
+                <span className="text-xs font-bold text-[#2457ED] bg-[#EAF3FF] border border-[#D4E6FF] px-2.5 py-1 rounded-lg shrink-0">
+                  VND (đ)
+                </span>
               </div>
-              <span className="text-xs font-bold text-[#858A9B]">VND (đ)</span>
             </div>
+          </section>
 
-            <button
-              type="button"
-              onClick={() => setToastMessage('Cài đặt thông báo đang ở trạng thái bật.')}
-              className="w-full p-4 flex items-center justify-between hover:bg-gray-50 text-left transition-colors"
-            >
-              <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-xl bg-[#EAF0FF] text-[#2F5BEA] flex items-center justify-center">
-                  <Bell className="w-4 h-4" />
+          {/* Nhóm 2: Ứng dụng & Đồng bộ */}
+          <section className="space-y-2">
+            <h4 className="text-[11px] font-bold uppercase tracking-[0.06em] text-[#71809C] px-1">
+              Ứng dụng & đồng bộ
+            </h4>
+            <div className="fintech-card rounded-[22px] divide-y divide-[#EAF1FC] overflow-hidden">
+              <button
+                type="button"
+                onClick={handleSyncRowClick}
+                className="w-full px-4 py-3.5 flex items-center justify-between gap-3 hover:bg-[#F5F9FF] text-left transition-colors cursor-pointer"
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-9 h-9 rounded-xl bg-[#EAF3FF] text-[#2457ED] flex items-center justify-center shrink-0">
+                    <Cloud className="w-4 h-4 stroke-[2]" />
+                  </div>
+                  <span className="text-[13px] font-semibold text-[#142348] truncate">
+                    Sao lưu & đồng bộ
+                  </span>
                 </div>
-                <span className="text-xs font-semibold text-[#171923]">Thông báo</span>
-              </div>
-              <ChevronRight className="w-4 h-4 text-gray-400" />
-            </button>
-
-            {/* Hàng "Sao lưu & đồng bộ" hiển thị trạng thái thực tế */}
-            <button
-              type="button"
-              onClick={handleSyncRowClick}
-              className="w-full p-4 flex items-center justify-between hover:bg-gray-50 text-left transition-colors"
-            >
-              <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-xl bg-[#EAF0FF] text-[#2F5BEA] flex items-center justify-center">
-                  <Cloud className="w-4 h-4" />
+                <div className="flex items-center gap-1.5 text-xs font-semibold shrink-0">
+                  {mode === 'cloud' && (
+                    <span className="inline-flex items-center gap-1 text-[#0BA877] bg-[#E6FAF2] border border-[#C3F0DD] px-2 py-0.5 rounded-full text-[11px] font-bold">
+                      <CheckCircle2 className="w-3 h-3" />
+                      Đã đồng bộ {lastSyncedAt ? `(${formatSyncTime(lastSyncedAt)})` : ''}
+                    </span>
+                  )}
+                  {mode === 'local' && (
+                    <span className="inline-flex items-center gap-1 text-[#B86E08] bg-[#FFF7E6] border border-[#FDE2A8] px-2 py-0.5 rounded-full text-[11px] font-bold">
+                      <CloudOff className="w-3 h-3" />
+                      Ngoại tuyến
+                    </span>
+                  )}
+                  {mode === 'degraded' && (
+                    <span className="inline-flex items-center gap-1 text-[#D93040] bg-[#FFF0F2] border border-[#FDD5DA] px-2 py-0.5 rounded-full text-[11px] font-bold">
+                      <AlertCircle className="w-3 h-3" />
+                      Lỗi đồng bộ {lastSyncedAt ? `(${formatSyncTime(lastSyncedAt)})` : ''}
+                    </span>
+                  )}
+                  <ChevronRight className="w-4 h-4 text-[#93A3BE]" />
                 </div>
-                <span className="text-xs font-semibold text-[#171923]">Sao lưu & đồng bộ</span>
-              </div>
-              <div className="flex items-center gap-1.5 text-xs font-semibold">
-                {mode === 'cloud' && (
-                  <span className="flex items-center gap-1 text-[#16A66A]">
-                    <CheckCircle2 className="w-3.5 h-3.5" />
-                    Đã đồng bộ {lastSyncedAt ? `(${formatSyncTime(lastSyncedAt)})` : ''}
-                  </span>
-                )}
-                {mode === 'local' && (
-                  <span className="flex items-center gap-1 text-[#D97706]">
-                    <CloudOff className="w-3.5 h-3.5" />
-                    Ngoại tuyến
-                  </span>
-                )}
-                {mode === 'degraded' && (
-                  <span className="flex items-center gap-1 text-[#EF4444]">
-                    <AlertCircle className="w-3.5 h-3.5" />
-                    Lỗi đồng bộ {lastSyncedAt ? `(${formatSyncTime(lastSyncedAt)})` : ''}
-                  </span>
-                )}
-                <ChevronRight className="w-4 h-4 text-gray-400" />
-              </div>
-            </button>
+              </button>
+            </div>
+          </section>
 
+          {/* Nhóm 3: Thao tác tài khoản nhạy cảm (tách biệt rõ ràng) */}
+          <section className="pt-1">
             <button
               type="button"
               onClick={() => setShowLogoutConfirm(true)}
-              className="w-full p-4 flex items-center justify-between hover:bg-red-50 text-left transition-colors text-[#EF4444]"
+              className="w-full bg-white rounded-[20px] px-4 py-3.5 border border-[#FDD5DA] hover:bg-[#FFF4F5] active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F04452]/30 flex items-center justify-between gap-3 text-left transition-all text-[#F04452] shadow-[0_6px_16px_-10px_rgba(240,68,82,0.2)] cursor-pointer"
             >
               <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-xl bg-red-50 text-[#EF4444] flex items-center justify-center">
-                  <LogOut className="w-4 h-4" />
+                <div className="w-9 h-9 rounded-xl bg-[#FFF0F2] text-[#F04452] flex items-center justify-center shrink-0">
+                  <LogOut className="w-4 h-4 stroke-[2.2]" />
                 </div>
-                <span className="text-xs font-bold">Đăng xuất</span>
+                <div>
+                  <span className="text-[13px] font-bold block leading-tight">
+                    Đăng xuất
+                  </span>
+                  <span className="text-[11px] text-[#71809C] font-medium">
+                    Thoát phiên đăng nhập trên thiết bị này
+                  </span>
+                </div>
               </div>
+              <ChevronRight className="w-4 h-4 text-[#F04452]/70 shrink-0" />
             </button>
-          </div>
+          </section>
         </div>
       </div>
 
@@ -261,16 +306,25 @@ export const ProfilePage: React.FC = () => {
 
       {/* Modal Chỉnh sửa Họ và tên */}
       {isEditProfileOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs animate-in fade-in duration-200">
-          <div className="w-full max-w-sm bg-white rounded-[24px] p-6 shadow-xl border border-gray-100 space-y-4">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Chỉnh sửa thông tin"
+          className="fixed inset-0 z-50 flex items-center justify-center p-5 bg-[#0D1A3B]/55 backdrop-blur-xs animate-fade-in"
+        >
+          <div className="w-full max-w-sm bg-white rounded-[24px] p-6 shadow-2xl border border-[#DCE7F9] space-y-4">
             <div className="space-y-1">
-              <h3 className="text-base font-bold text-[#171923]">Chỉnh sửa thông tin</h3>
-              <p className="text-xs text-[#858A9B]">Cập nhật tên hiển thị trong hồ sơ của bạn</p>
+              <h3 className="text-[17px] font-bold text-[#142348] tracking-[-0.015em]">
+                Chỉnh sửa thông tin
+              </h3>
+              <p className="text-xs text-[#71809C]">
+                Cập nhật tên hiển thị trong hồ sơ của bạn
+              </p>
             </div>
 
             <form onSubmit={handleSaveProfile} className="space-y-3.5">
               {editError && (
-                <div className="p-3 bg-red-50 border border-red-200 text-[#EF4444] text-xs rounded-xl font-medium">
+                <div className="p-3 bg-[#FFF0F2] border border-[#FDD5DA] text-[#C9303E] text-xs rounded-[14px] font-medium">
                   {editError}
                 </div>
               )}
@@ -285,30 +339,27 @@ export const ProfilePage: React.FC = () => {
                 maxLength={50}
               />
 
-              <div className="space-y-1">
-                <TextInput
-                  label="Email (không thể thay đổi)"
-                  value={email}
-                  disabled
-                  readOnly
-                  icon={<Mail className="w-4 h-4 text-gray-400" />}
-                />
-              </div>
+              <TextInput
+                label="Email (không thể thay đổi)"
+                value={email}
+                disabled
+                readOnly
+                icon={<Mail className="w-4 h-4 text-[#93A3BE]" />}
+                className="bg-[#F4F8FF] text-[#71809C]"
+              />
 
-              <div className="flex gap-2.5 pt-2">
-                <button
+              <div className="grid grid-cols-2 gap-2.5 pt-2">
+                <PrimaryButton
                   type="button"
+                  variant="secondary"
                   onClick={() => setIsEditProfileOpen(false)}
                   disabled={isSavingName}
-                  className="flex-1 py-3 px-4 rounded-xl text-xs font-semibold text-[#858A9B] bg-gray-100 hover:bg-gray-200 transition-colors disabled:opacity-50"
                 >
                   Hủy
-                </button>
-                <div className="flex-1">
-                  <PrimaryButton type="submit" isLoading={isSavingName}>
-                    Lưu
-                  </PrimaryButton>
-                </div>
+                </PrimaryButton>
+                <PrimaryButton type="submit" isLoading={isSavingName}>
+                  Lưu
+                </PrimaryButton>
               </div>
             </form>
           </div>

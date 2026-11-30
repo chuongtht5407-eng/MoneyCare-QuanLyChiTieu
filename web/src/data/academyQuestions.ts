@@ -301,9 +301,16 @@ export const ACADEMY_QUESTIONS: QuizQuestion[] = [
  * Get daily question deterministically based on Asia/Ho_Chi_Minh local date
  */
 export function getDailyQuestion(dateObj: Date = new Date()): QuizQuestion {
-  const year = dateObj.getFullYear();
-  const month = dateObj.getMonth() + 1;
-  const day = dateObj.getDate();
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'Asia/Ho_Chi_Minh',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(dateObj);
+
+  const year = Number(parts.find((p) => p.type === 'year')?.value ?? dateObj.getFullYear());
+  const month = Number(parts.find((p) => p.type === 'month')?.value ?? dateObj.getMonth() + 1);
+  const day = Number(parts.find((p) => p.type === 'day')?.value ?? dateObj.getDate());
 
   // Deterministic index calculation
   const dayHash = year * 366 + month * 31 + day;

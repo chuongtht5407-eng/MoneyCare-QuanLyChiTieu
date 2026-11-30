@@ -6,6 +6,7 @@ import { AIChatLoading } from '../components/ai/AIChatLoading';
 import { AIChatInput } from '../components/ai/AIChatInput';
 import { AIFinanceConsent } from '../components/ai/AIFinanceConsent';
 import { AIChatDrawer } from '../components/ai/AIChatDrawer';
+import { AIMascotIllustration } from '../components/illustrations/FintechIllustrations';
 import { useAIChat } from '../hooks/useAIChat';
 import { RotateCw } from 'lucide-react';
 
@@ -41,36 +42,43 @@ export const AIAssistantPage: React.FC = () => {
   const hasError = messages.some((m) => m.isError);
 
   return (
-    <div className="relative flex-1 flex flex-col justify-between bg-[#F7F8FC] text-[#171923] h-screen max-h-screen overflow-hidden">
-      {/* 1. Sticky Header */}
+    <div className="relative flex-1 min-h-0 flex flex-col horizon-page-bg text-[#142348] overflow-hidden">
+      {/* 1. Sticky Blue Horizon Header */}
       <AIChatHeader
         onToggleDrawer={() => setIsDrawerOpen(true)}
         onNewChat={createNewConversation}
         activeTitle={activeConv?.title}
       />
 
-      {/* 2. Scrollable Chat Content Area */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-3 no-scrollbar">
+      {/* 2. Scrollable Bright Chat Content Area */}
+      <div className="flex-1 min-h-0 overflow-y-auto px-4 py-4 space-y-4 no-scrollbar">
         {/* Privacy Consent Banner */}
         <AIFinanceConsent
           includeFinanceContext={includeFinanceContext}
           onToggle={toggleConsent}
         />
 
-        {/* Welcome Empty State */}
+        {/* Welcome Empty State with V3 Robot Mascot */}
         {messages.length === 0 && (
-          <div className="py-6 space-y-4 text-center animate-fade-in">
-            <div className="w-16 h-16 rounded-2xl bg-[#EAF0FF] border border-[#2F5BEA]/20 flex items-center justify-center mx-auto text-[#2F5BEA]">
-              <span className="text-2xl font-extrabold">🤖</span>
-            </div>
+          <div className="pt-3 pb-2 space-y-5 animate-fade-in">
+            <div className="fintech-card rounded-[24px] p-5 text-center space-y-2.5">
+              <div className="w-[76px] h-[76px] rounded-[22px] bg-gradient-to-br from-[#EAF3FF] to-[#D8E9FF] border border-[#C6DFFF] flex items-center justify-center mx-auto shadow-[0_8px_20px_-10px_rgba(36,87,237,0.35)]">
+                <AIMascotIllustration className="w-[64px] h-[64px]" />
+              </div>
 
-            <div className="space-y-1">
-              <h3 className="text-base font-bold text-[#171923]">
-                Trợ lý tài chính MoneyCare AI
-              </h3>
-              <p className="text-xs text-[#858A9B] max-w-[280px] mx-auto leading-relaxed">
-                Tôi có thể giúp bạn giải đáp các thắc mắc về thu chi, ngân sách và gợi ý kế hoạch tiết kiệm!
-              </p>
+              <div className="space-y-1">
+                <div className="inline-flex items-center gap-1.5">
+                  <h2 className="text-[17px] font-extrabold text-[#142348] tracking-tight">
+                    Trợ lý MoneyCare AI
+                  </h2>
+                  <span className="text-[10px] font-extrabold text-[#2457ED] bg-[#EAF3FF] border border-[#D4E6FF] px-2 py-0.5 rounded-full">
+                    AI
+                  </span>
+                </div>
+                <p className="text-xs text-[#71809C] max-w-[290px] mx-auto leading-relaxed">
+                  Hỏi nhanh về chi tiêu tháng này, cảnh báo ngân sách hoặc kế hoạch tiết kiệm phù hợp với bạn.
+                </p>
+              </div>
             </div>
 
             <AIChatSuggestions onSelectSuggestion={sendMessage} />
@@ -78,17 +86,19 @@ export const AIAssistantPage: React.FC = () => {
         )}
 
         {/* Chat Messages */}
-        {messages.map((msg) => (
-          <AIChatMessage key={msg.id} message={msg} />
-        ))}
+        <div className="space-y-1">
+          {messages.map((msg) => (
+            <AIChatMessage key={msg.id} message={msg} />
+          ))}
+        </div>
 
         {/* Retry Button if last response had error */}
         {hasError && !isLoading && (
-          <div className="flex justify-center my-2">
+          <div className="flex justify-center pt-1 pb-2">
             <button
               onClick={retryLastMessage}
               type="button"
-              className="px-4 py-2 rounded-full bg-[#2F5BEA] text-[#ffffff] text-xs font-semibold flex items-center gap-1.5 shadow-sm hover:bg-[#244CD9] transition-all active:scale-95"
+              className="px-4 py-2 rounded-full bg-gradient-to-r from-[#2457ED] to-[#378CFF] text-white text-xs font-bold flex items-center gap-1.5 shadow-[0_8px_18px_-8px_rgba(36,87,237,0.6)] hover:brightness-105 transition-all active:scale-95 cursor-pointer"
             >
               <RotateCw className="w-3.5 h-3.5" />
               <span>Thử lại</span>
@@ -103,9 +113,9 @@ export const AIAssistantPage: React.FC = () => {
       </div>
 
       {/* 3. Input & Disclaimer Bar */}
-      <div>
+      <div className="shrink-0 bg-white border-t border-[#DCE7F9] shadow-[0_-8px_20px_-14px_rgba(20,35,72,0.14)]">
         <AIChatInput onSend={sendMessage} isLoading={isLoading} />
-        <p className="text-[10px] text-[#858A9B] text-center bg-white pb-1 pt-0.5">
+        <p className="text-[11px] text-[#71809C] text-center px-4 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-0.5">
           Thông tin từ AI chỉ mang tính chất tham khảo.
         </p>
       </div>

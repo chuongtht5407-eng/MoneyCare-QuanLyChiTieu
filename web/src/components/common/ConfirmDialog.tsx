@@ -26,20 +26,27 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 animate-fade-in">
-      <div className="bg-white rounded-3xl p-6 max-w-sm w-full shadow-2xl space-y-4 text-center">
-        <div className="w-12 h-12 rounded-full bg-[#EF4444]/10 text-[#EF4444] mx-auto flex items-center justify-center">
-          <AlertTriangle className="w-6 h-6" />
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={title}
+      className="fixed inset-0 z-50 bg-[#0F1B3A]/55 backdrop-blur-xs flex items-center justify-center p-5 animate-fade-in"
+    >
+      <div className="bg-white rounded-[24px] p-6 max-w-sm w-full shadow-2xl border border-[#DCE7F9] space-y-4 text-center">
+        <div className="w-12 h-12 rounded-2xl bg-[#FFF0F2] text-[#F04452] mx-auto flex items-center justify-center border border-[#FECDD3]">
+          <AlertTriangle className="w-6 h-6 stroke-[2]" />
         </div>
 
-        <div>
-          <h3 className="text-lg font-bold text-[#16163F]">{title}</h3>
-          <p className="text-xs sm:text-sm text-[#7A7B98] mt-1.5 leading-relaxed">
+        <div className="space-y-1.5">
+          <h3 className="text-[17px] font-bold text-[#142348] tracking-[-0.015em]">
+            {title}
+          </h3>
+          <p className="text-xs sm:text-[13px] text-[#71809C] leading-relaxed">
             {message}
           </p>
         </div>
 
-        <div className="grid grid-cols-2 gap-3 pt-2">
+        <div className="grid grid-cols-2 gap-2.5 pt-2">
           <PrimaryButton variant="secondary" onClick={onCancel} disabled={isLoading}>
             {cancelText}
           </PrimaryButton>

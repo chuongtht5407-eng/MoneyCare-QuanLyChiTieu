@@ -1,5 +1,5 @@
 import React from 'react';
-import { ShieldCheck, Info } from 'lucide-react';
+import { ShieldCheck } from 'lucide-react';
 
 interface AIFinanceConsentProps {
   includeFinanceContext: boolean;
@@ -11,13 +11,17 @@ export const AIFinanceConsent: React.FC<AIFinanceConsentProps> = ({
   onToggle,
 }) => {
   return (
-    <div className="bg-[#EAF0FF] border border-[#2F5BEA]/20 rounded-2xl p-3.5 flex items-center justify-between gap-3 text-xs shadow-2xs">
-      <div className="flex items-center gap-2.5">
-        <ShieldCheck className="w-5 h-5 text-[#2F5BEA] shrink-0" />
-        <div className="space-y-0.5">
-          <p className="font-bold text-[#171923]">Quyền riêng tư dữ liệu AI</p>
-          <p className="text-[#858A9B] text-[11px] leading-tight">
-            Cho phép AI đọc tổng quan thu chi & ngân sách để tư vấn chính xác.
+    <div className="fintech-card rounded-[20px] p-3.5 flex items-center justify-between gap-3">
+      <div className="flex items-center gap-3 min-w-0">
+        <div className="w-9 h-9 rounded-xl bg-[#EAF3FF] text-[#2457ED] flex items-center justify-center shrink-0">
+          <ShieldCheck className="w-[18px] h-[18px]" />
+        </div>
+        <div className="min-w-0 space-y-0.5">
+          <p className="text-[13px] font-bold text-[#142348] leading-snug">
+            Ngữ cảnh tài chính cá nhân
+          </p>
+          <p className="text-[11px] text-[#71809C] leading-relaxed">
+            Cho phép AI tham khảo tổng quan thu chi &amp; ngân sách để tư vấn sát thực tế.
           </p>
         </div>
       </div>
@@ -27,9 +31,10 @@ export const AIFinanceConsent: React.FC<AIFinanceConsentProps> = ({
           type="checkbox"
           checked={includeFinanceContext}
           onChange={(e) => onToggle(e.target.checked)}
+          aria-label="Cho phép AI tham khảo tổng quan thu chi và ngân sách"
           className="sr-only peer"
         />
-        <div className="w-9 h-5 bg-gray-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#2F5BEA]" />
+        <div className="w-10 h-[22px] bg-[#D0DCF0] peer-focus-visible:ring-2 peer-focus-visible:ring-[#2457ED]/30 rounded-full peer peer-checked:after:translate-x-[18px] after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-[18px] after:w-[18px] after:shadow-xs after:transition-all peer-checked:bg-[#2457ED]" />
       </label>
     </div>
   );

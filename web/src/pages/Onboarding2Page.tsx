@@ -1,7 +1,7 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { PrimaryButton } from '../components/common/PrimaryButton';
-import { ChevronLeft } from 'lucide-react';
+import { ChevronLeft, ShieldCheck } from 'lucide-react';
 
 export const Onboarding2Page: React.FC = () => {
   const navigate = useNavigate();
@@ -20,52 +20,97 @@ export const Onboarding2Page: React.FC = () => {
   };
 
   return (
-    <div className="flex-1 flex flex-col justify-between p-6 bg-[#F7F8FC] text-[#171923]">
+    <div className="flex-1 flex flex-col justify-between p-6 horizon-page-bg text-[#142348]">
       {/* Top Bar with Back & Skip buttons */}
-      <div className="flex items-center justify-between pt-2">
+      <div className="flex items-center justify-between pt-1">
         <button
           onClick={handleBack}
           type="button"
-          className="w-9 h-9 rounded-full bg-white border border-[#E8EAF0] shadow-2xs flex items-center justify-center text-[#171923] hover:bg-gray-50 transition-all"
+          className="w-9 h-9 rounded-xl bg-white border border-[#DCE7F9] flex items-center justify-center text-[#142348] hover:bg-[#EAF3FF] hover:text-[#2457ED] transition-colors active:scale-95"
           aria-label="Quay lại"
         >
-          <ChevronLeft className="w-5 h-5 stroke-[2.5]" />
+          <ChevronLeft className="w-5 h-5 stroke-[2.25]" />
         </button>
+
+        <span className="text-[11px] font-semibold text-[#71809C] bg-white/80 border border-[#DCE7F9] px-2.5 py-1 rounded-full font-tabular">
+          02 / 03
+        </span>
 
         <button
           onClick={handleSkip}
           type="button"
-          className="text-xs font-semibold text-[#858A9B] hover:text-[#2F5BEA] transition-colors py-1 px-3"
+          className="text-xs font-semibold text-[#71809C] hover:text-[#2457ED] transition-colors py-1.5 px-3 rounded-xl hover:bg-white/80"
         >
           Bỏ qua
         </button>
       </div>
 
-      <div className="flex-1 flex items-center justify-center my-6">
-        <div className="relative w-64 h-64 bg-[#EAF0FF] rounded-3xl flex items-center justify-center shadow-sm border border-[#E8EAF0]">
-          <svg viewBox="0 0 200 200" className="w-48 h-48 drop-shadow-md">
-            <rect x="30" y="45" width="140" height="110" rx="16" fill="#FFFFFF" />
-            <rect x="45" y="115" width="25" height="30" rx="4" fill="#EAF0FF" />
-            <rect x="77" y="90" width="25" height="55" rx="4" fill="#244CD9" opacity="0.6" />
-            <rect x="109" y="65" width="25" height="80" rx="4" fill="#2F5BEA" />
-          </svg>
+      {/* V3 Blue Horizon Budget Showcase */}
+      <div className="flex-1 flex items-center justify-center my-4">
+        <div className="w-full max-w-[310px] v3-card p-5 space-y-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2.5">
+              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#2457ED] to-[#378CFF] text-white flex items-center justify-center shadow-[0_6px_14px_-4px_rgba(36,87,237,0.45)]">
+                <ShieldCheck className="w-5 h-5" />
+              </div>
+              <div>
+                <p className="text-xs font-bold text-[#142348]">Ngân sách tháng</p>
+                <p className="text-[11px] text-[#71809C]">Kiểm soát hạn mức thông minh</p>
+              </div>
+            </div>
+            <span className="text-[11px] font-bold font-tabular px-2.5 py-0.5 rounded-full bg-[#E6FAF2] text-[#0BA877] border border-[#A7F3D0]">
+              An toàn
+            </span>
+          </div>
+
+          <div className="space-y-3">
+            <div className="space-y-1.5">
+              <div className="flex justify-between text-xs font-semibold">
+                <span className="text-[#142348]">Ăn uống</span>
+                <span className="text-[#2457ED] font-tabular">62%</span>
+              </div>
+              <div className="w-full h-2.5 bg-[#EAF3FF] rounded-full overflow-hidden">
+                <div className="h-full w-[62%] bg-gradient-to-r from-[#2457ED] to-[#378CFF] rounded-full" />
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <div className="flex justify-between text-xs font-semibold">
+                <span className="text-[#142348]">Di chuyển</span>
+                <span className="text-[#0BA877] font-tabular">38%</span>
+              </div>
+              <div className="w-full h-2.5 bg-[#E6FAF2] rounded-full overflow-hidden">
+                <div className="h-full w-[38%] bg-[#0BA877] rounded-full" />
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <div className="flex justify-between text-xs font-semibold">
+                <span className="text-[#142348]">Mua sắm</span>
+                <span className="text-[#D97706] font-tabular">82%</span>
+              </div>
+              <div className="w-full h-2.5 bg-[#FFFBEB] rounded-full overflow-hidden">
+                <div className="h-full w-[82%] bg-[#F59E0B] rounded-full" />
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
-      <div className="text-center space-y-2.5 px-2">
-        <h2 className="text-xl sm:text-2xl font-bold text-[#171923]">
+      <div className="text-center space-y-2 px-2">
+        <h2 className="text-[22px] font-bold text-[#142348] tracking-tight leading-snug">
           Kiểm soát ngân sách thông minh
         </h2>
-        <p className="text-xs sm:text-sm text-[#858A9B] leading-relaxed max-w-[280px] mx-auto">
-          Thiết lập hạn mức và nhận cảnh báo khi sắp vượt ngân sách.
+        <p className="text-[13px] text-[#71809C] leading-relaxed max-w-[290px] mx-auto">
+          Thiết lập hạn mức rõ ràng và nhận cảnh báo sớm khi sắp vượt chi tiêu.
         </p>
       </div>
 
-      <div className="space-y-6 pt-6 pb-2">
+      <div className="space-y-5 pt-6 pb-2">
         <div className="flex items-center justify-center gap-2">
-          <span className="w-2 h-2 rounded-full bg-[#E8EAF0]" />
-          <span className="w-6 h-2 rounded-full bg-[#2F5BEA] transition-all" />
-          <span className="w-2 h-2 rounded-full bg-[#E8EAF0]" />
+          <span className="w-2 h-2 rounded-full bg-[#C8DBF8]" />
+          <span className="w-7 h-2 rounded-full bg-gradient-to-r from-[#2457ED] to-[#378CFF] transition-all" />
+          <span className="w-2 h-2 rounded-full bg-[#C8DBF8]" />
         </div>
 
         <PrimaryButton onClick={handleNext}>

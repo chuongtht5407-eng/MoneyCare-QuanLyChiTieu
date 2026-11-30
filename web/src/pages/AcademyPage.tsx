@@ -63,6 +63,7 @@ import {
   fetchDailyRecord,
   submitDailyQuiz,
   calculateLevelInfo,
+  getEffectiveCurrentStreak,
   getVietnamDateKey,
   AcademyProgress,
   AcademyDailyRecord,
@@ -127,9 +128,29 @@ export const AcademyPage: React.FC = () => {
   const rawLessonParam = searchParams.get('lesson');
   const rawCaseParam = searchParams.get('case');
 
-  const today = useMemo(() => new Date(), []);
-  const dateKey = useMemo(() => getVietnamDateKey(today), [today]);
-  const currentQuestion: QuizQuestion = useMemo(() => getDailyQuestion(today), [today]);
+  const [dateKey, setDateKey] = useState<string>(() => getVietnamDateKey(new Date()));
+  const currentQuestion: QuizQuestion = useMemo(() => {
+    const [y, m, d] = dateKey.split('-').map(Number);
+    // Use midday UTC+7 (05:00 UTC) for deterministic Asia/Ho_Chi_Minh date mapping
+    return getDailyQuestion(new Date(Date.UTC(y, m - 1, d, 5, 0, 0)));
+  }, [dateKey]);
+
+  // Keep Asia/Ho_Chi_Minh dateKey fresh if user stays on page past 00:00 VN
+  useEffect(() => {
+    const refreshDateKey = () => {
+      const latest = getVietnamDateKey(new Date());
+      setDateKey((prev) => (prev === latest ? prev : latest));
+    };
+    const interval = window.setInterval(refreshDateKey, 60_000);
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') refreshDateKey();
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      window.clearInterval(interval);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, []);
 
   // 1. Academy XP, Level, Streak & Daily Quiz State (Phase 1 — preserved)
   const [loading, setLoading] = useState<boolean>(true);
@@ -145,6 +166,7 @@ export const AcademyPage: React.FC = () => {
   const [selectedOptionId, setSelectedOptionId] = useState<'A' | 'B' | 'C' | null>(null);
   const [isConfirmed, setIsConfirmed] = useState<boolean>(false);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+  const isSubmittingRef = useRef<boolean>(false);
   const [isQuizExpanded, setIsQuizExpanded] = useState<boolean>(false);
   const [earnedXpNotice, setEarnedXpNotice] = useState<number | null>(null);
 
@@ -306,6 +328,14 @@ export const AcademyPage: React.FC = () => {
   }, [activeTab, rawCaseParam, setSearchParams]);
 
   const levelInfo = calculateLevelInfo(progress.totalXP);
+  const effectiveStreak = getEffectiveCurrentStreak(progress, dateKey);
+  const displayProgress: AcademyProgress = useMemo(
+    () => ({
+      ...progress,
+      currentStreak: effectiveStreak,
+    }),
+    [progress, effectiveStreak]
+  );
 
   // Derived safe Roadmap lesson & next lesson in the same chapter
   const safeLesson = useMemo(() => {
@@ -537,8 +567,9 @@ export const AcademyPage: React.FC = () => {
   };
 
   const handleConfirmAnswer = async () => {
-    if (!selectedOptionId || isConfirmed || isSubmitting) return;
+    if (!selectedOptionId || isConfirmed || isSubmitting || isSubmittingRef.current) return;
 
+    isSubmittingRef.current = true;
     const isCorrect = selectedOptionId === currentQuestion.correctAnswerId;
     setIsSubmitting(true);
 
@@ -558,6 +589,7 @@ export const AcademyPage: React.FC = () => {
         setEarnedXpNotice(result.earnedXP);
       }
     } finally {
+      isSubmittingRef.current = false;
       setIsSubmitting(false);
     }
   };
@@ -577,22 +609,22 @@ export const AcademyPage: React.FC = () => {
   };
 
   return (
-    <div className="flex-1 flex flex-col justify-between bg-[#F7F8FC] text-[#171923] min-h-full">
+    <div className="flex-1 flex flex-col justify-between horizon-page-bg text-[#142348] min-h-full">
       {/* 1. Academy Header & 3 Fixed Tabs */}
       <AcademyHeader
         levelInfo={levelInfo}
-        currentStreak={progress.currentStreak}
+        currentStreak={effectiveStreak}
         activeTab={activeTab}
         onBack={() => navigate('/home')}
         onTabChange={handleTabChange}
       />
 
       {/* 2. Main Scrollable Content Area (pb-16 clears BottomNavigation's floating + button) */}
-      <main className="p-4 pb-16 space-y-4 flex-1 overflow-x-hidden">
+      <main className="p-4 pb-16 space-y-4 flex-1 overflow-x-clip">
         {/* TAB 1: HÔM NAY (Phase 1 — Preserved intact) */}
         {activeTab === 'today' && (
           <TodayMissionTab
-            progress={progress}
+            progress={displayProgress}
             levelInfo={levelInfo}
             dateKey={dateKey}
             loading={loading}

@@ -2,36 +2,87 @@
 
 @layer base {
   :root {
-    --primary-blue: #2F5BEA;
-    --primary-dark: #2149D8;
-    --primary-light: #EAF0FF;
-    --primary-hover: #244CD9;
-    --bg-main: #F7F8FC;
+    /* MoneyCare Blue Horizon V3 Palette */
+    --primary-blue: #2457ED;
+    --primary-dark: #123FC7;
+    --primary-bright: #378CFF;
+    --primary-sky: #79BDFF;
+    --primary-accent: #79BDFF;
+    --primary-light: #EAF3FF;
+    --primary-hover: #1C48D1;
+    --bg-main: #EEF5FF;
     --surface: #FFFFFF;
-    --text-primary: #171923;
-    --text-secondary: #858A9B;
-    --border: #E8EAF0;
-    --success: #16A66A;
-    --expense: #EF4444;
+    --surface-muted: #EAF3FF;
+    --text-primary: #142348;
+    --text-secondary: #71809C;
+    --border: #DCE7F9;
+    --success: #0BA877;
+    --expense: #F04452;
     --warning: #F59E0B;
   }
 
-  body {
-    background-color: #0F0F1A;
-    font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;
-    color: #171923;
+  html,
+  body,
+  #root {
+    height: 100%;
+    width: 100%;
     margin: 0;
     padding: 0;
+    overflow-x: hidden;
+  }
+
+  body {
+    background: #123FC7;
+    font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+    color: #142348;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
+
+  @media (min-width: 640px) {
+    body {
+      background: radial-gradient(circle at top, #172754 0%, #0D1429 65%, #090E1C 100%);
+    }
+  }
+}
+
+/* Tabular numerals for crisp aligned currency amounts */
+.font-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* MoneyCare Blue Horizon V3 Backgrounds */
+.horizon-bg {
+  background: linear-gradient(170deg, #123FC7 0%, #2457ED 32%, #378CFF 68%, #5AA6FF 100%);
+}
+
+.horizon-header-bg {
+  background: linear-gradient(135deg, #123FC7 0%, #2457ED 55%, #378CFF 100%);
+}
+
+.horizon-page-bg {
+  background: linear-gradient(180deg, #EAF3FF 0%, #F4F8FF 38%, #F8FBFF 100%);
+}
+
+/* Floating white card on vibrant Blue Horizon */
+.v3-card {
+  background-color: #FFFFFF;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 12px 28px -14px rgba(14, 46, 150, 0.34), 0 2px 6px -1px rgba(18, 63, 199, 0.12);
+}
+
+/* Soft elevated card on light ice-blue pages */
+.fintech-card {
+  background-color: var(--surface);
+  border: 1px solid rgba(216, 229, 250, 0.9);
+  box-shadow: 0 8px 22px -14px rgba(20, 35, 72, 0.16), 0 1px 3px rgba(20, 35, 72, 0.04);
 }
 
 /* Animations */
 @keyframes fadeIn {
   from {
     opacity: 0;
-    transform: scale(0.96);
+    transform: scale(0.97);
   }
   to {
     opacity: 1;
@@ -42,7 +93,18 @@
 @keyframes slideUp {
   from {
     opacity: 0;
-    transform: translateY(16px);
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes balanceReveal {
+  from {
+    opacity: 0.72;
+    transform: translateY(3px);
   }
   to {
     opacity: 1;
@@ -51,11 +113,15 @@
 }
 
 .animate-fade-in {
-  animation: fadeIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: fadeIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .animate-slide-up {
-  animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: slideUp 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-balance-reveal {
+  animation: balanceReveal 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 @keyframes academyTabEnter {
@@ -80,6 +146,7 @@
 @media (prefers-reduced-motion: reduce) {
   .animate-fade-in,
   .animate-slide-up,
+  .animate-balance-reveal,
   .academy-tab-enter,
   .academy-fade-in {
     animation: none !important;

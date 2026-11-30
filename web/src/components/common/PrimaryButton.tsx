@@ -17,17 +17,17 @@ export const PrimaryButton: React.FC<PrimaryButtonProps> = ({
   ...props
 }) => {
   const baseStyle =
-    'py-3.5 px-6 rounded-xl font-bold text-sm sm:text-base transition-all duration-200 flex items-center justify-center gap-2 active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none shadow-sm';
+    'py-3.5 px-5 rounded-[16px] font-bold text-sm sm:text-[15px] tracking-[-0.01em] transition-all duration-150 flex items-center justify-center gap-2 active:scale-[0.985] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2457ED] disabled:opacity-55 disabled:pointer-events-none cursor-pointer';
 
   const variants = {
     primary:
-      'bg-[#2F5BEA] hover:bg-[#244CD9] text-white shadow-[#2F5BEA]/30 shadow-md',
+      'bg-gradient-to-r from-[#2457ED] via-[#2B65F5] to-[#378CFF] hover:brightness-105 text-white shadow-[0_12px_24px_-8px_rgba(36,87,237,0.52)]',
     secondary:
-      'bg-[#F0F2F5] hover:bg-[#E4E7EC] text-[#171923] shadow-none',
+      'bg-[#EAF3FF] hover:bg-[#DCEBFF] text-[#142348] shadow-none',
     danger:
-      'bg-[#EF4444] hover:bg-[#DC2626] text-white shadow-[#EF4444]/30',
+      'bg-gradient-to-r from-[#F04452] to-[#E13241] hover:brightness-105 text-white shadow-[0_10px_20px_-8px_rgba(240,68,82,0.45)]',
     outline:
-      'bg-transparent border-2 border-[#2F5BEA] text-[#2F5BEA] hover:bg-[#2F5BEA]/5 shadow-none',
+      'bg-white border border-[#2457ED] text-[#2457ED] hover:bg-[#EAF3FF] shadow-none',
   };
 
   return (

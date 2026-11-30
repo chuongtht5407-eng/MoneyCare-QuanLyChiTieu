@@ -16,38 +16,40 @@ export const AIChatHeader: React.FC<AIChatHeaderProps> = ({
   const navigate = useNavigate();
 
   return (
-    <div className="flex items-center justify-between py-3.5 px-4 bg-white border-b border-[#E8EAF0] sticky top-0 z-30 shadow-2xs">
-      <div className="flex items-center gap-2">
+    <header className="relative overflow-hidden flex items-center justify-between gap-2 py-3.5 px-4 horizon-header-bg text-white shrink-0 z-30 shadow-[0_10px_24px_-12px_rgba(18,63,199,0.5)]">
+      <div className="pointer-events-none absolute -top-8 -right-8 w-28 h-28 rounded-full bg-[#79BDFF]/25 blur-xl" />
+
+      <div className="relative z-10 flex items-center gap-2 min-w-0 flex-1">
         <button
           onClick={() => navigate(-1)}
           type="button"
-          className="w-8 h-8 rounded-full bg-[#F7F8FC] border border-[#E8EAF0] flex items-center justify-center text-[#171923] hover:bg-gray-100 transition-all active:scale-95"
+          className="w-9 h-9 rounded-full bg-white/18 border border-white/25 flex items-center justify-center text-white hover:bg-white/28 transition-colors active:scale-95 shrink-0 cursor-pointer backdrop-blur-xs"
           aria-label="Quay lại"
         >
-          <ChevronLeft className="w-4 h-4 stroke-[2.5]" />
+          <ChevronLeft className="w-4 h-4 stroke-[2.25]" />
         </button>
 
         <button
           onClick={onToggleDrawer}
           type="button"
-          className="w-8 h-8 rounded-full bg-[#F7F8FC] border border-[#E8EAF0] flex items-center justify-center text-[#171923] hover:bg-gray-100 transition-all active:scale-95"
+          className="w-9 h-9 rounded-full bg-white/18 border border-white/25 flex items-center justify-center text-white hover:bg-white/28 transition-colors active:scale-95 shrink-0 cursor-pointer backdrop-blur-xs"
           title="Lịch sử trò chuyện"
           aria-label="Lịch sử trò chuyện"
         >
           <Menu className="w-4 h-4" />
         </button>
 
-        <div className="flex items-center gap-2 ml-1">
-          <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-[#2F5BEA] to-[#60A5FA] text-white flex items-center justify-center shadow-xs">
-            <Sparkles className="w-4 h-4 fill-white" />
+        <div className="flex items-center gap-2.5 min-w-0 ml-0.5">
+          <div className="w-9 h-9 rounded-xl bg-white/20 border border-white/30 text-white flex items-center justify-center shrink-0 backdrop-blur-xs">
+            <Sparkles className="w-4 h-4" />
           </div>
-          <div>
-            <h1 className="text-sm sm:text-base font-bold text-[#171923] tracking-tight leading-tight truncate max-w-[140px] sm:max-w-[200px]">
+          <div className="min-w-0">
+            <h1 className="text-[14px] font-bold text-white tracking-tight leading-snug truncate">
               {activeTitle || 'MoneyCare AI'}
             </h1>
-            <p className="text-[10px] text-[#16A66A] font-semibold flex items-center gap-1">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#16A66A] inline-block animate-pulse" />
-              Sẵn sàng tư vấn
+            <p className="text-[11px] text-white/85 font-semibold flex items-center gap-1.5 leading-none mt-0.5">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#5EEAD4] inline-block shrink-0" />
+              <span className="truncate">Sẵn sàng tư vấn</span>
             </p>
           </div>
         </div>
@@ -56,12 +58,12 @@ export const AIChatHeader: React.FC<AIChatHeaderProps> = ({
       <button
         onClick={onNewChat}
         type="button"
-        className="px-3 py-1.5 bg-[#EAF0FF] hover:bg-[#2F5BEA] text-[#2F5BEA] hover:text-white rounded-xl text-xs font-bold transition-all flex items-center gap-1 active:scale-95 border border-[#2F5BEA]/20"
+        className="relative z-10 px-3 py-1.5 bg-white text-[#123FC7] hover:bg-[#EAF3FF] rounded-full text-xs font-bold transition-colors flex items-center gap-1 active:scale-95 shrink-0 shadow-xs cursor-pointer"
         title="Cuộc trò chuyện mới"
       >
         <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
         <span>Tạo mới</span>
       </button>
-    </div>
+    </header>
   );
 };

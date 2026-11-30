@@ -253,10 +253,10 @@ function getCardStatusMeta(
 }
 
 function metricToneClass(tone?: 'blue' | 'green' | 'red' | 'dark'): string {
-  if (tone === 'blue') return 'text-[#2F5BEA]';
-  if (tone === 'green') return 'text-[#16A66A]';
-  if (tone === 'red') return 'text-[#EF4444]';
-  return 'text-[#171923]';
+  if (tone === 'blue') return 'text-[#2457ED]';
+  if (tone === 'green') return 'text-[#0BA877]';
+  if (tone === 'red') return 'text-[#F04452]';
+  return 'text-[#142348]';
 }
 
 export const HardCasesTab: React.FC<HardCasesTabProps> = (props) => {
@@ -264,12 +264,12 @@ export const HardCasesTab: React.FC<HardCasesTabProps> = (props) => {
 
   return (
     <div className="space-y-4 academy-tab-enter">
-      {/* Header Hero Card (White + MoneyCare Blue) */}
+      {/* Header Hero Card (V3 Blue Horizon-to-Violet) */}
       <section
         aria-label="Giới thiệu tab Hồ sơ khó"
-        className="relative overflow-hidden rounded-[22px] bg-gradient-to-br from-[#214CE0] via-[#2F5BEA] to-[#528BFF] text-white p-4 shadow-sm"
+        className="relative overflow-hidden rounded-[24px] bg-gradient-to-br from-[#123FC7] via-[#2457ED] to-[#7C5CFC] text-white p-4 shadow-[0_14px_28px_-14px_rgba(36,87,237,0.58)]"
       >
-        <div className="pointer-events-none absolute -top-8 -right-8 w-28 h-28 rounded-full bg-white/10" />
+        <div className="pointer-events-none absolute -top-8 -right-8 w-28 h-28 rounded-full bg-white/12" />
         <div className="pointer-events-none absolute -bottom-10 right-14 w-24 h-24 rounded-full bg-white/10" />
 
         <div className="relative z-10 flex items-center justify-between gap-2">
@@ -295,16 +295,16 @@ export const HardCasesTab: React.FC<HardCasesTabProps> = (props) => {
       {accessNotice && (
         <div
           role="alert"
-          className="bg-[#FFFBEB] border border-[#FDE68A] text-[#92400E] rounded-2xl p-3 text-xs flex items-start justify-between gap-2"
+          className="bg-[#FFF7E6] border border-[#FDE2A8] text-[#92400E] rounded-2xl p-3 text-xs flex items-start justify-between gap-2"
         >
           <div className="flex items-start gap-2">
-            <Lock className="w-4 h-4 text-[#D97706] shrink-0 mt-0.5" />
+            <Lock className="w-4 h-4 text-[#F59E0B] shrink-0 mt-0.5" />
             <span>{accessNotice}</span>
           </div>
           <button
             onClick={onDismissAccessNotice}
             type="button"
-            className="text-[11px] font-bold text-[#92400E] underline shrink-0"
+            className="text-[11px] font-bold text-[#92400E] underline shrink-0 cursor-pointer"
           >
             Đóng
           </button>
@@ -320,7 +320,7 @@ export const HardCasesTab: React.FC<HardCasesTabProps> = (props) => {
             <div
               key={profile.id}
               data-hard-case-id={profile.id}
-              className="bg-white rounded-[22px] p-4 border-2 border-[#DCE6FF] shadow-xs space-y-3"
+              className="fintech-card rounded-[22px] p-4 space-y-3 hover:border-[#79BDFF] transition-colors"
             >
               <div className="flex items-start gap-3">
                 {renderProfileIcon(profile)}
@@ -341,8 +341,8 @@ export const HardCasesTab: React.FC<HardCasesTabProps> = (props) => {
                     </span>
 
                     {meta.isPlaying && meta.playingBadge && (
-                      <span className="inline-flex items-center gap-1 text-[10px] font-bold text-[#2F5BEA] bg-[#EAF0FF] px-2 py-0.5 rounded-full">
-                        <Play className="w-3 h-3 fill-[#2F5BEA]" />
+                      <span className="inline-flex items-center gap-1 text-[10px] font-bold text-[#2457ED] bg-[#EAF3FF] px-2 py-0.5 rounded-full">
+                        <Play className="w-3 h-3 fill-[#2457ED]" />
                         {meta.playingBadge}
                       </span>
                     )}
@@ -351,10 +351,10 @@ export const HardCasesTab: React.FC<HardCasesTabProps> = (props) => {
                       <span
                         className={`inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full ${
                           meta.completedTone === 'good'
-                            ? 'text-[#16A66A] bg-[#ECFDF5]'
+                            ? 'text-[#0BA877] bg-[#E6FAF2]'
                             : meta.completedTone === 'warn'
-                            ? 'text-[#B45309] bg-[#FFFBEB]'
-                            : 'text-[#EF4444] bg-[#FEF2F2]'
+                            ? 'text-[#B86E08] bg-[#FFF7E6]'
+                            : 'text-[#F04452] bg-[#FFF0F2]'
                         }`}
                       >
                         {meta.completedTone === 'good' ? (
@@ -367,24 +367,24 @@ export const HardCasesTab: React.FC<HardCasesTabProps> = (props) => {
                     )}
                   </div>
 
-                  <h3 className="text-sm sm:text-[15px] font-extrabold text-[#171923] leading-snug">
+                  <h3 className="text-sm sm:text-[15px] font-extrabold text-[#142348] leading-snug">
                     {profile.title}
                   </h3>
-                  <p className="text-xs text-[#64748B] leading-relaxed">{profile.description}</p>
+                  <p className="text-xs text-[#71809C] leading-relaxed">{profile.description}</p>
                 </div>
               </div>
 
               {/* Live Mini Status Pill when in-progress or completed */}
               {meta.metrics && (
-                <div className="bg-[#F4F7FF] border border-[#DCE6FF] rounded-xl px-2.5 py-2 grid grid-cols-3 gap-1.5 text-center text-[11px]">
+                <div className="bg-[#F4F8FF] border border-[#DCE7F9] rounded-xl px-2.5 py-2 grid grid-cols-3 gap-1.5 text-center text-[11px]">
                   {meta.metrics.map((m, idx) => (
                     <div
                       key={m.label}
-                      className={`min-w-0 ${idx === 1 ? 'border-x border-[#DCE6FF] px-1' : ''}`}
+                      className={`min-w-0 ${idx === 1 ? 'border-x border-[#DCE7F9] px-1' : ''}`}
                     >
-                      <p className="text-[10px] font-semibold text-[#64748B] truncate">{m.label}</p>
+                      <p className="text-[10px] font-medium text-[#71809C] truncate">{m.label}</p>
                       <p
-                        className={`font-extrabold tabular-nums whitespace-nowrap ${metricToneClass(
+                        className={`font-bold font-tabular whitespace-nowrap ${metricToneClass(
                           m.tone
                         )}`}
                       >
@@ -398,7 +398,7 @@ export const HardCasesTab: React.FC<HardCasesTabProps> = (props) => {
               <button
                 type="button"
                 onClick={() => onOpenHardCase(profile.id)}
-                className="w-full py-3 px-4 rounded-xl bg-[#2F5BEA] hover:bg-[#244CD9] text-white text-xs sm:text-sm font-bold transition-all active:scale-[0.98] shadow-2xs flex items-center justify-center gap-2"
+                className="w-full py-3 px-4 rounded-[14px] bg-gradient-to-r from-[#2457ED] to-[#378CFF] hover:brightness-105 text-white text-[13px] font-bold transition-all active:scale-[0.98] flex items-center justify-center gap-2 shadow-[0_8px_18px_-10px_rgba(36,87,237,0.6)] cursor-pointer"
               >
                 <span>{meta.ctaLabel}</span>
                 <ArrowRight className="w-4 h-4 shrink-0" />
@@ -409,10 +409,10 @@ export const HardCasesTab: React.FC<HardCasesTabProps> = (props) => {
       </section>
 
       {/* Honest Device-Local & Simulated-Money Disclosure */}
-      <div className="bg-white border border-[#E8EAF0] rounded-2xl p-3 text-[11px] text-[#64748B] flex items-start gap-2 leading-relaxed">
-        <Info className="w-4 h-4 text-[#2F5BEA] shrink-0 mt-0.5" />
+      <div className="fintech-card rounded-[20px] p-3.5 text-[11px] text-[#71809C] flex items-start gap-2.5 leading-relaxed">
+        <Info className="w-4 h-4 text-[#2457ED] shrink-0 mt-0.5" />
         <span>
-          <strong>Tiến độ trò chơi được lưu trên thiết bị này, chưa đồng bộ Cloud.</strong> Tiền trong Hồ sơ khó là tiền giả lập, không làm thay đổi số dư MoneyCare, giao dịch, ngân sách, XP hay Streak của bạn.
+          <strong className="text-[#142348]">Tiến độ trò chơi được lưu trên thiết bị này, chưa đồng bộ Cloud.</strong> Tiền trong Hồ sơ khó là tiền giả lập, không làm thay đổi số dư MoneyCare, giao dịch, ngân sách, XP hay Streak của bạn.
         </span>
       </div>
     </div>

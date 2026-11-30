@@ -48,15 +48,15 @@ function EmergencyBriefcaseHeroSvg() {
     >
       <circle cx="66" cy="56" r="44" fill="#EDE9FE" />
       {/* Handle */}
-      <path d="M50 38V31C50 27.5 53 25 56.5 25H75.5C79 25 82 27.5 82 31V38" stroke="#2F5BEA" strokeWidth="3.5" strokeLinecap="round" />
+      <path d="M50 38V31C50 27.5 53 25 56.5 25H75.5C79 25 82 27.5 82 31V38" stroke="#2457ED" strokeWidth="3.5" strokeLinecap="round" />
       {/* Briefcase Body */}
-      <rect x="24" y="38" width="84" height="50" rx="12" fill="#FFFFFF" stroke="#2F5BEA" strokeWidth="3" />
-      <path d="M24 56C44 63 88 63 108 56" stroke="#2F5BEA" strokeWidth="2.6" />
+      <rect x="24" y="38" width="84" height="50" rx="12" fill="#FFFFFF" stroke="#2457ED" strokeWidth="3" />
+      <path d="M24 56C44 63 88 63 108 56" stroke="#2457ED" strokeWidth="2.6" />
       {/* Shield Clasp */}
       <rect x="57" y="51" width="18" height="16" rx="5" fill="#6D28D9" />
       <path d="M63 59L65.5 61.5L70 56.5" stroke="#FFFFFF" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
       {/* 30 Days Badge */}
-      <rect x="78" y="20" width="38" height="18" rx="9" fill="#2F5BEA" />
+      <rect x="78" y="20" width="38" height="18" rx="9" fill="#2457ED" />
       <text x="97" y="32" textAnchor="middle" fill="#FFFFFF" fontSize="9" fontWeight="800">
         30 NGÀY
       </text>
@@ -96,7 +96,7 @@ export const JobLossGameView: React.FC<JobLossGameViewProps> = ({
           <button
             type="button"
             onClick={onBackToHardCases}
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-[#2F5BEA] hover:text-[#2149D8] bg-white border border-[#E8EAF0] px-3 py-2 rounded-xl shadow-2xs active:scale-95 transition-all whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-[#2457ED] hover:text-[#1B46D4] bg-white border border-[#DCE7F9] px-3 py-2 rounded-xl shadow-2xs active:scale-95 transition-all whitespace-nowrap shrink-0"
           >
             <ChevronLeft className="w-4 h-4 stroke-[2.5]" />
             <span>Quay về Hồ sơ khó</span>
@@ -107,17 +107,17 @@ export const JobLossGameView: React.FC<JobLossGameViewProps> = ({
           </span>
         </div>
 
-        <section className="bg-white rounded-[24px] p-4 sm:p-5 border border-[#E8EAF0] shadow-xs text-center space-y-4">
+        <section className="bg-white rounded-[24px] p-4 sm:p-5 fintech-card text-center space-y-4">
           <div className="flex items-center justify-center gap-2">
             <EmergencyBriefcaseHeroSvg />
             <ViBeMascot variant="hero" className="w-24 h-22 shrink-0" />
           </div>
 
           <div className="space-y-1.5">
-            <h2 className="text-lg sm:text-xl font-extrabold text-[#171923] tracking-tight">
+            <h2 className="text-lg sm:text-xl font-extrabold text-[#142348] tracking-tight">
               Mất việc bất ngờ – 30 ngày giữ vững tài chính
             </h2>
-            <p className="text-xs sm:text-[13px] text-[#64748B] leading-relaxed">
+            <p className="text-xs sm:text-[13px] text-[#71809C] leading-relaxed">
               Thu nhập chính đột ngột dừng lại trong khi tiền nhà, điện nước và ăn uống vẫn phải thanh toán. Với quỹ dự phòng giả lập <strong>6.000.000 đ</strong>, bạn sẽ xoay xở qua <strong>6 chặng (30 ngày)</strong> như thế nào?
             </p>
           </div>
@@ -128,28 +128,28 @@ export const JobLossGameView: React.FC<JobLossGameViewProps> = ({
               <p className="text-xs sm:text-sm font-extrabold text-[#6D28D9] tabular-nums whitespace-nowrap">
                 6.000.000 đ
               </p>
-              <p className="text-[10px] font-semibold text-[#64748B]">Quỹ dự phòng</p>
+              <p className="text-[10px] font-semibold text-[#71809C]">Quỹ dự phòng</p>
             </div>
 
             <div className="bg-[#F4F7FF] border border-[#DCE6FF] rounded-2xl px-1.5 py-2.5 space-y-1 min-w-0">
-              <Calendar className="w-4 h-4 text-[#2F5BEA] mx-auto" />
-              <p className="text-xs sm:text-sm font-extrabold text-[#171923] tabular-nums whitespace-nowrap">
+              <Calendar className="w-4 h-4 text-[#2457ED] mx-auto" />
+              <p className="text-xs sm:text-sm font-extrabold text-[#142348] tabular-nums whitespace-nowrap">
                 6 chặng
               </p>
-              <p className="text-[10px] font-semibold text-[#64748B]">30 ngày</p>
+              <p className="text-[10px] font-semibold text-[#71809C]">30 ngày</p>
             </div>
 
             <div className="bg-[#ECFDF5] border border-[#BBF7D0] rounded-2xl px-1.5 py-2.5 space-y-1 min-w-0">
-              <Heart className="w-4 h-4 text-[#16A66A] mx-auto" />
-              <p className="text-xs sm:text-sm font-extrabold text-[#16A66A] tabular-nums whitespace-nowrap">
+              <Heart className="w-4 h-4 text-[#0BA877] mx-auto" />
+              <p className="text-xs sm:text-sm font-extrabold text-[#0BA877] tabular-nums whitespace-nowrap">
                 100/100
               </p>
-              <p className="text-[10px] font-semibold text-[#64748B]">Thiết yếu</p>
+              <p className="text-[10px] font-semibold text-[#71809C]">Thiết yếu</p>
             </div>
           </div>
 
-          <div className="bg-[#FAFBFD] border border-[#E8EAF0] rounded-2xl p-3.5 text-left space-y-1.5 text-xs text-[#475569]">
-            <p className="font-extrabold text-[#171923]">Mục tiêu vượt khó 30 ngày:</p>
+          <div className="bg-[#FAFBFD] border border-[#DCE7F9] rounded-2xl p-3.5 text-left space-y-1.5 text-xs text-[#475569]">
+            <p className="font-extrabold text-[#142348]">Mục tiêu vượt khó 30 ngày:</p>
             <ul className="space-y-1 list-disc pl-4">
               <li>Duy trì đầy đủ nhu cầu thiết yếu (ăn uống, nhà ở, sức khỏe) và tránh nợ rủi ro.</li>
               <li>Chủ động đẩy <strong>Tiến độ tìm việc</strong> — các cơ hội thu nhập có điều kiện chỉ trả tiền khi bạn đủ sẵn sàng.</li>
@@ -166,7 +166,7 @@ export const JobLossGameView: React.FC<JobLossGameViewProps> = ({
               setSelectedOptionId(null);
               onStartGame();
             }}
-            className="w-full py-3.5 px-4 rounded-2xl bg-[#2F5BEA] hover:bg-[#244CD9] text-white text-sm font-extrabold transition-all active:scale-[0.98] shadow-sm flex items-center justify-center gap-2"
+            className="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-[#2457ED] to-[#378CFF] hover:brightness-[1.03] text-white text-sm font-extrabold transition-all active:scale-[0.98] shadow-[0_8px_20px_-6px_rgba(36,87,237,0.45)] flex items-center justify-center gap-2"
           >
             <Briefcase className="w-4 h-4 shrink-0" />
             <span>Bắt đầu 30 ngày thử thách</span>
@@ -191,26 +191,26 @@ export const JobLossGameView: React.FC<JobLossGameViewProps> = ({
           <button
             type="button"
             onClick={onBackToHardCases}
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-[#2F5BEA] hover:text-[#2149D8] bg-white border border-[#E8EAF0] px-3 py-2 rounded-xl shadow-2xs active:scale-95 transition-all whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-[#2457ED] hover:text-[#1B46D4] bg-white border border-[#DCE7F9] px-3 py-2 rounded-xl shadow-2xs active:scale-95 transition-all whitespace-nowrap shrink-0"
           >
             <ChevronLeft className="w-4 h-4 stroke-[2.5]" />
             <span>Quay về Hồ sơ khó</span>
           </button>
 
-          <span className="text-[11px] font-bold text-[#64748B] bg-white border border-[#E8EAF0] px-2.5 py-1.5 rounded-xl whitespace-nowrap shrink-0">
+          <span className="text-[11px] font-bold text-[#71809C] bg-white border border-[#DCE7F9] px-2.5 py-1.5 rounded-xl whitespace-nowrap shrink-0">
             Tổng kết 30 ngày
           </span>
         </div>
 
-        <section className="bg-white rounded-[24px] p-4 sm:p-5 border border-[#E8EAF0] shadow-xs space-y-4">
+        <section className="bg-white rounded-[24px] p-4 sm:p-5 fintech-card space-y-4">
           <div className="text-center space-y-2">
             <div
               className={`w-14 h-14 rounded-full mx-auto flex items-center justify-center ${
                 isStrong
-                  ? 'bg-[#ECFDF5] text-[#16A66A]'
+                  ? 'bg-[#ECFDF5] text-[#0BA877]'
                   : isMedium
                   ? 'bg-[#FFFBEB] text-[#D97706]'
-                  : 'bg-[#FEF2F2] text-[#EF4444]'
+                  : 'bg-[#FEF2F2] text-[#F04452]'
               }`}
             >
               {isStrong ? (
@@ -225,19 +225,19 @@ export const JobLossGameView: React.FC<JobLossGameViewProps> = ({
             <span
               className={`inline-block text-[11px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full ${
                 isStrong
-                  ? 'bg-[#ECFDF5] text-[#16A66A]'
+                  ? 'bg-[#ECFDF5] text-[#0BA877]'
                   : isMedium
                   ? 'bg-[#FFFBEB] text-[#B45309]'
-                  : 'bg-[#FEF2F2] text-[#EF4444]'
+                  : 'bg-[#FEF2F2] text-[#F04452]'
               }`}
             >
               {outcome.badgeText}
             </span>
 
-            <h2 className="text-lg font-extrabold text-[#171923] leading-snug">
+            <h2 className="text-lg font-extrabold text-[#142348] leading-snug">
               {outcome.title}
             </h2>
-            <p className="text-xs sm:text-[13px] text-[#64748B] leading-relaxed">
+            <p className="text-xs sm:text-[13px] text-[#71809C] leading-relaxed">
               {outcome.summary}
             </p>
           </div>
@@ -245,22 +245,22 @@ export const JobLossGameView: React.FC<JobLossGameViewProps> = ({
           {/* 6 Financial & Readiness Metrics */}
           <div className="grid grid-cols-2 gap-2.5">
             <div className="bg-[#F4F7FF] border border-[#DCE6FF] rounded-2xl p-3 min-w-0">
-              <p className="text-[11px] font-semibold text-[#64748B]">Tiền mặt còn lại</p>
-              <p className="text-sm sm:text-base font-extrabold text-[#2F5BEA] mt-0.5 tabular-nums whitespace-nowrap">
+              <p className="text-[11px] font-semibold text-[#71809C]">Tiền mặt còn lại</p>
+              <p className="text-sm sm:text-base font-extrabold text-[#2457ED] mt-0.5 tabular-nums whitespace-nowrap">
                 {formatJobLossVnd(gameState.cash)}
               </p>
             </div>
 
             <div className="bg-[#ECFDF5] border border-[#BBF7D0] rounded-2xl p-3 min-w-0">
-              <p className="text-[11px] font-semibold text-[#64748B]">Thu nhập tạm thời</p>
-              <p className="text-sm sm:text-base font-extrabold text-[#16A66A] mt-0.5 tabular-nums whitespace-nowrap">
+              <p className="text-[11px] font-semibold text-[#71809C]">Thu nhập tạm thời</p>
+              <p className="text-sm sm:text-base font-extrabold text-[#0BA877] mt-0.5 tabular-nums whitespace-nowrap">
                 +{formatJobLossVnd(gameState.totalTempIncome)}
               </p>
             </div>
 
-            <div className="bg-[#FAFBFD] border border-[#E8EAF0] rounded-2xl p-3 min-w-0">
-              <p className="text-[11px] font-semibold text-[#64748B]">Chi thiết yếu / Không thiết yếu</p>
-              <p className="text-xs sm:text-sm font-extrabold text-[#171923] mt-0.5 tabular-nums whitespace-nowrap">
+            <div className="bg-[#FAFBFD] border border-[#DCE7F9] rounded-2xl p-3 min-w-0">
+              <p className="text-[11px] font-semibold text-[#71809C]">Chi thiết yếu / Không thiết yếu</p>
+              <p className="text-xs sm:text-sm font-extrabold text-[#142348] mt-0.5 tabular-nums whitespace-nowrap">
                 {formatJobLossVnd(gameState.totalEssentialSpent)}
               </p>
               <p className="text-[10px] font-semibold text-[#EA580C] tabular-nums whitespace-nowrap">
@@ -275,31 +275,31 @@ export const JobLossGameView: React.FC<JobLossGameViewProps> = ({
                   : 'bg-[#ECFDF5] border-[#BBF7D0]'
               }`}
             >
-              <p className="text-[11px] font-semibold text-[#64748B]">Nợ / Hóa đơn còn nợ</p>
+              <p className="text-[11px] font-semibold text-[#71809C]">Nợ / Hóa đơn còn nợ</p>
               <p
                 className={`text-xs sm:text-sm font-extrabold mt-0.5 tabular-nums whitespace-nowrap ${
-                  gameState.debt > 0 ? 'text-[#EF4444]' : 'text-[#16A66A]'
+                  gameState.debt > 0 ? 'text-[#F04452]' : 'text-[#0BA877]'
                 }`}
               >
                 Nợ: {formatJobLossVnd(gameState.debt)}
               </p>
-              <p className="text-[10px] font-semibold text-[#64748B] tabular-nums whitespace-nowrap">
+              <p className="text-[10px] font-semibold text-[#71809C] tabular-nums whitespace-nowrap">
                 Hóa đơn: {formatJobLossVnd(gameState.unpaidBills)}
               </p>
             </div>
 
             <div className="bg-[#EDE9FE]/60 border border-[#DDD6FE] rounded-2xl p-3 min-w-0">
-              <p className="text-[11px] font-semibold text-[#64748B]">Tiến độ tìm việc</p>
+              <p className="text-[11px] font-semibold text-[#71809C]">Tiến độ tìm việc</p>
               <p className="text-sm sm:text-base font-extrabold text-[#6D28D9] mt-0.5 tabular-nums whitespace-nowrap">
                 {gameState.jobSearchProgress}%
               </p>
             </div>
 
-            <div className="bg-[#FAFBFD] border border-[#E8EAF0] rounded-2xl p-3 min-w-0">
-              <p className="text-[11px] font-semibold text-[#64748B]">Nhu cầu thiết yếu</p>
+            <div className="bg-[#FAFBFD] border border-[#DCE7F9] rounded-2xl p-3 min-w-0">
+              <p className="text-[11px] font-semibold text-[#71809C]">Nhu cầu thiết yếu</p>
               <p
                 className={`text-sm sm:text-base font-extrabold mt-0.5 tabular-nums whitespace-nowrap ${
-                  gameState.essentialsScore >= 75 ? 'text-[#16A66A]' : 'text-[#EA580C]'
+                  gameState.essentialsScore >= 75 ? 'text-[#0BA877]' : 'text-[#EA580C]'
                 }`}
               >
                 {gameState.essentialsScore}/100
@@ -314,38 +314,38 @@ export const JobLossGameView: React.FC<JobLossGameViewProps> = ({
             </p>
           </div>
 
-          <div className="bg-[#FAFBFD] border border-[#E8EAF0] rounded-2xl p-3 text-xs text-[#475569] leading-relaxed flex items-start gap-2">
-            <Sparkles className="w-4 h-4 text-[#2F5BEA] shrink-0 mt-0.5" />
+          <div className="bg-[#FAFBFD] border border-[#DCE7F9] rounded-2xl p-3 text-xs text-[#475569] leading-relaxed flex items-start gap-2">
+            <Sparkles className="w-4 h-4 text-[#2457ED] shrink-0 mt-0.5" />
             <span>{outcome.takeaway}</span>
           </div>
 
           {/* 6-Stage Log */}
           <div className="space-y-2">
-            <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#64748B]">
+            <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#71809C]">
               Nhật ký 6 chặng (30 ngày)
             </h3>
             <div className="space-y-1.5">
               {gameState.history.map((item) => (
                 <div
                   key={item.stageNumber}
-                  className="bg-[#FAFBFD] border border-[#E8EAF0] rounded-xl p-2.5 text-xs flex items-start justify-between gap-2"
+                  className="bg-[#FAFBFD] border border-[#DCE7F9] rounded-xl p-2.5 text-xs flex items-start justify-between gap-2"
                 >
                   <div className="min-w-0">
-                    <p className="font-bold text-[#171923]">
+                    <p className="font-bold text-[#142348]">
                       {item.dayRangeLabel} • Phương án {item.optionId}
                     </p>
-                    <p className="text-[11px] text-[#64748B] truncate">{item.optionLabel}</p>
+                    <p className="text-[11px] text-[#71809C] truncate">{item.optionLabel}</p>
                   </div>
                   <div className="text-right shrink-0 tabular-nums whitespace-nowrap">
                     {item.incomeReceived > 0 && (
-                      <p className="font-bold text-[#16A66A]">
+                      <p className="font-bold text-[#0BA877]">
                         +{formatJobLossVnd(item.incomeReceived)}
                       </p>
                     )}
-                    <p className="font-bold text-[#EF4444]">
+                    <p className="font-bold text-[#F04452]">
                       -{formatJobLossVnd(item.essentialCost + item.nonEssentialCost)}
                     </p>
-                    <p className="text-[10px] font-semibold text-[#64748B]">
+                    <p className="text-[10px] font-semibold text-[#71809C]">
                       Quỹ: {formatJobLossVnd(item.cashAfter)}
                     </p>
                   </div>
@@ -358,7 +358,7 @@ export const JobLossGameView: React.FC<JobLossGameViewProps> = ({
             <button
               type="button"
               onClick={onRestartGame}
-              className="w-full py-3.5 px-4 rounded-2xl bg-[#2F5BEA] hover:bg-[#244CD9] text-white text-sm font-extrabold transition-all active:scale-[0.98] shadow-sm flex items-center justify-center gap-2"
+              className="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-[#2457ED] to-[#378CFF] hover:brightness-[1.03] text-white text-sm font-extrabold transition-all active:scale-[0.98] shadow-[0_8px_20px_-6px_rgba(36,87,237,0.45)] flex items-center justify-center gap-2"
             >
               <RotateCcw className="w-4 h-4 shrink-0" />
               <span>Chơi lại từ đầu</span>
@@ -367,15 +367,15 @@ export const JobLossGameView: React.FC<JobLossGameViewProps> = ({
             <button
               type="button"
               onClick={onBackToHardCases}
-              className="w-full py-3 px-4 rounded-2xl bg-white hover:bg-[#F4F7FF] text-[#2F5BEA] border border-[#DCE6FF] text-xs sm:text-sm font-bold transition-all active:scale-[0.98]"
+              className="w-full py-3 px-4 rounded-2xl bg-white hover:bg-[#F4F7FF] text-[#2457ED] border border-[#DCE6FF] text-xs sm:text-sm font-bold transition-all active:scale-[0.98]"
             >
               Quay về Hồ sơ khó
             </button>
           </div>
         </section>
 
-        <div className="bg-white border border-[#E8EAF0] rounded-2xl p-3 text-[11px] text-[#64748B] flex items-start gap-2">
-          <Info className="w-4 h-4 text-[#2F5BEA] shrink-0 mt-0.5" />
+        <div className="bg-white border border-[#DCE7F9] rounded-2xl p-3 text-[11px] text-[#71809C] flex items-start gap-2">
+          <Info className="w-4 h-4 text-[#2457ED] shrink-0 mt-0.5" />
           <span>
             Tiến độ trò chơi được lưu trên thiết bị này, chưa đồng bộ Cloud. Không làm thay đổi số dư thật hay XP.
           </span>
@@ -405,7 +405,7 @@ export const JobLossGameView: React.FC<JobLossGameViewProps> = ({
         <button
           type="button"
           onClick={onBackToHardCases}
-          className="inline-flex items-center gap-1 text-xs font-bold text-[#2F5BEA] hover:text-[#2149D8] bg-white border border-[#E8EAF0] px-2.5 py-2 rounded-xl shadow-2xs active:scale-95 transition-all whitespace-nowrap shrink-0"
+          className="inline-flex items-center gap-1 text-xs font-bold text-[#2457ED] hover:text-[#1B46D4] bg-white border border-[#DCE7F9] px-2.5 py-2 rounded-xl shadow-2xs active:scale-95 transition-all whitespace-nowrap shrink-0"
         >
           <ChevronLeft className="w-4 h-4 stroke-[2.5]" />
           <span>Hồ sơ khó</span>
@@ -418,7 +418,7 @@ export const JobLossGameView: React.FC<JobLossGameViewProps> = ({
         <button
           type="button"
           onClick={() => setConfirmRestartOpen((prev) => !prev)}
-          className="inline-flex items-center gap-1 text-[11px] font-bold text-[#64748B] hover:text-[#171923] bg-white border border-[#E8EAF0] px-2.5 py-2 rounded-xl active:scale-95 transition-all whitespace-nowrap shrink-0"
+          className="inline-flex items-center gap-1 text-[11px] font-bold text-[#71809C] hover:text-[#142348] bg-white border border-[#DCE7F9] px-2.5 py-2 rounded-xl active:scale-95 transition-all whitespace-nowrap shrink-0"
         >
           <RotateCcw className="w-3.5 h-3.5" />
           <span>Chơi lại</span>
@@ -444,7 +444,7 @@ export const JobLossGameView: React.FC<JobLossGameViewProps> = ({
             <button
               type="button"
               onClick={() => setConfirmRestartOpen(false)}
-              className="px-3 py-1.5 rounded-xl bg-white border border-[#E8EAF0] text-[#475569] font-bold"
+              className="px-3 py-1.5 rounded-xl bg-white border border-[#DCE7F9] text-[#475569] font-bold"
             >
               Hủy
             </button>
@@ -461,7 +461,7 @@ export const JobLossGameView: React.FC<JobLossGameViewProps> = ({
             <div
               key={s.stageNumber}
               className={`h-2 rounded-full transition-all ${
-                isDone ? 'bg-[#16A66A]' : isCurrent ? 'bg-[#6D28D9]' : 'bg-[#E2E8F0]'
+                isDone ? 'bg-[#0BA877]' : isCurrent ? 'bg-[#6D28D9]' : 'bg-[#E2E8F0]'
               }`}
             />
           );
@@ -469,17 +469,17 @@ export const JobLossGameView: React.FC<JobLossGameViewProps> = ({
       </div>
 
       {/* Emergency Fund HUD */}
-      <section className="bg-white rounded-[22px] p-3.5 border border-[#E8EAF0] shadow-xs space-y-2.5">
+      <section className="bg-white rounded-[22px] p-3.5 fintech-card space-y-2.5">
         <div className="flex items-center justify-between gap-2">
           <div className="min-w-0">
-            <p className="text-[11px] font-bold text-[#64748B]">Quỹ dự phòng còn lại</p>
+            <p className="text-[11px] font-bold text-[#71809C]">Quỹ dự phòng còn lại</p>
             <p
               className={`text-xl sm:text-2xl font-extrabold tracking-tight tabular-nums whitespace-nowrap ${
                 gameState.cash >= 1_500_000
-                  ? 'text-[#2F5BEA]'
+                  ? 'text-[#2457ED]'
                   : gameState.cash > 0
                   ? 'text-[#D97706]'
-                  : 'text-[#EF4444]'
+                  : 'text-[#F04452]'
               }`}
             >
               {formatJobLossVnd(gameState.cash)}
@@ -487,10 +487,10 @@ export const JobLossGameView: React.FC<JobLossGameViewProps> = ({
           </div>
 
           <div className="text-right shrink-0">
-            <p className="text-[11px] font-bold text-[#64748B]">Nợ / Hóa đơn nợ</p>
+            <p className="text-[11px] font-bold text-[#71809C]">Nợ / Hóa đơn nợ</p>
             <p
               className={`text-sm font-extrabold tabular-nums whitespace-nowrap ${
-                gameState.debt + gameState.unpaidBills > 0 ? 'text-[#EF4444]' : 'text-[#16A66A]'
+                gameState.debt + gameState.unpaidBills > 0 ? 'text-[#F04452]' : 'text-[#0BA877]'
               }`}
             >
               {formatJobLossVnd(gameState.debt + gameState.unpaidBills)}
@@ -503,7 +503,7 @@ export const JobLossGameView: React.FC<JobLossGameViewProps> = ({
           <div className="space-y-1">
             <div className="flex items-center justify-between text-[10px] font-bold">
               <span className="text-[#6D28D9]">Tìm việc</span>
-              <span className="text-[#171923] tabular-nums">{gameState.jobSearchProgress}%</span>
+              <span className="text-[#142348] tabular-nums">{gameState.jobSearchProgress}%</span>
             </div>
             <div className="h-1.5 bg-[#EDE9FE] rounded-full overflow-hidden">
               <div
@@ -515,17 +515,17 @@ export const JobLossGameView: React.FC<JobLossGameViewProps> = ({
 
           <div className="space-y-1">
             <div className="flex items-center justify-between text-[10px] font-bold">
-              <span className="text-[#16A66A]">Thiết yếu</span>
-              <span className="text-[#171923] tabular-nums">{gameState.essentialsScore}/100</span>
+              <span className="text-[#0BA877]">Thiết yếu</span>
+              <span className="text-[#142348] tabular-nums">{gameState.essentialsScore}/100</span>
             </div>
             <div className="h-1.5 bg-[#E2E8F0] rounded-full overflow-hidden">
               <div
                 className={`h-full rounded-full transition-all ${
                   gameState.essentialsScore >= 75
-                    ? 'bg-[#16A66A]'
+                    ? 'bg-[#0BA877]'
                     : gameState.essentialsScore >= 55
                     ? 'bg-[#F59E0B]'
-                    : 'bg-[#EF4444]'
+                    : 'bg-[#F04452]'
                 }`}
                 style={{ width: `${gameState.essentialsScore}%` }}
               />
@@ -533,12 +533,12 @@ export const JobLossGameView: React.FC<JobLossGameViewProps> = ({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-[11px] text-[#64748B]">
+        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-[11px] text-[#71809C]">
           <span className="tabular-nums whitespace-nowrap">
-            Thu tạm: <strong className="text-[#16A66A]">+{formatJobLossVnd(gameState.totalTempIncome)}</strong>
+            Thu tạm: <strong className="text-[#0BA877]">+{formatJobLossVnd(gameState.totalTempIncome)}</strong>
           </span>
           <span className="tabular-nums whitespace-nowrap">
-            Hóa đơn nợ: <strong className={gameState.unpaidBills > 0 ? 'text-[#EF4444]' : 'text-[#171923]'}>{formatJobLossVnd(gameState.unpaidBills)}</strong>
+            Hóa đơn nợ: <strong className={gameState.unpaidBills > 0 ? 'text-[#F04452]' : 'text-[#142348]'}>{formatJobLossVnd(gameState.unpaidBills)}</strong>
           </span>
         </div>
       </section>
@@ -552,15 +552,15 @@ export const JobLossGameView: React.FC<JobLossGameViewProps> = ({
       </div>
 
       {/* Scenario Card */}
-      <section className="bg-white rounded-[22px] p-4 border border-[#E8EAF0] shadow-xs space-y-3">
+      <section className="bg-white rounded-[22px] p-4 fintech-card space-y-3">
         <div className="space-y-1">
           <span className="inline-block text-[10px] font-extrabold uppercase tracking-wider text-[#6D28D9] bg-[#EDE9FE] px-2.5 py-0.5 rounded-full">
             {stage.dayRangeLabel} • {stage.tag}
           </span>
-          <h3 className="text-base font-extrabold text-[#171923] leading-snug">
+          <h3 className="text-base font-extrabold text-[#142348] leading-snug">
             {stage.title}
           </h3>
-          <p className="text-xs sm:text-[13px] text-[#64748B] leading-relaxed">
+          <p className="text-xs sm:text-[13px] text-[#71809C] leading-relaxed">
             {stage.description}
           </p>
         </div>
@@ -582,10 +582,10 @@ export const JobLossGameView: React.FC<JobLossGameViewProps> = ({
                 }}
                 className={`w-full text-left rounded-2xl p-3.5 border-2 transition-all space-y-1.5 ${
                   isPicked
-                    ? 'bg-[#F4F7FF] border-[#2F5BEA] shadow-2xs'
+                    ? 'bg-[#F4F7FF] border-[#2457ED] shadow-2xs'
                     : confirmedRecord
-                    ? 'bg-[#FAFBFD] border-[#E8EAF0] opacity-55'
-                    : 'bg-white border-[#E8EAF0] hover:border-[#BFD3FF] active:scale-[0.99]'
+                    ? 'bg-[#FAFBFD] border-[#DCE7F9] opacity-55'
+                    : 'bg-white border-[#DCE7F9] hover:border-[#BFD3FF] active:scale-[0.99]'
                 }`}
               >
                 <div className="flex items-start justify-between gap-2">
@@ -593,30 +593,30 @@ export const JobLossGameView: React.FC<JobLossGameViewProps> = ({
                     <span
                       className={`w-6 h-6 rounded-full text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5 ${
                         isPicked
-                          ? 'bg-[#2F5BEA] text-white'
+                          ? 'bg-[#2457ED] text-white'
                           : 'bg-[#F1F5F9] text-[#475569]'
                       }`}
                     >
                       {opt.id}
                     </span>
-                    <span className="text-xs sm:text-[13px] font-extrabold text-[#171923] leading-snug">
+                    <span className="text-xs sm:text-[13px] font-extrabold text-[#142348] leading-snug">
                       {opt.label}
                     </span>
                   </div>
 
                   <div className="text-right shrink-0 space-y-0.5 tabular-nums whitespace-nowrap">
                     {opt.guaranteedIncome > 0 && !opt.isRiskyDebt && (
-                      <span className="block text-[11px] font-extrabold text-[#16A66A] bg-[#ECFDF5] px-2 py-0.5 rounded-lg">
+                      <span className="block text-[11px] font-extrabold text-[#0BA877] bg-[#ECFDF5] px-2 py-0.5 rounded-lg">
                         +{formatJobLossVnd(opt.guaranteedIncome)}
                       </span>
                     )}
-                    <span className="block text-[11px] font-extrabold text-[#EF4444] bg-[#FEF2F2] px-2 py-0.5 rounded-lg">
+                    <span className="block text-[11px] font-extrabold text-[#F04452] bg-[#FEF2F2] px-2 py-0.5 rounded-lg">
                       -{formatJobLossVnd(totalOutflow)}
                     </span>
                   </div>
                 </div>
 
-                <p className="text-[11px] text-[#64748B] leading-relaxed pl-8">
+                <p className="text-[11px] text-[#71809C] leading-relaxed pl-8">
                   {opt.description}
                 </p>
 
@@ -624,7 +624,7 @@ export const JobLossGameView: React.FC<JobLossGameViewProps> = ({
                   <span
                     className={`px-2 py-0.5 rounded-full ${
                       opt.isRiskyDebt || opt.missedEssential
-                        ? 'bg-[#FEF2F2] text-[#EF4444]'
+                        ? 'bg-[#FEF2F2] text-[#F04452]'
                         : 'bg-[#F1F5F9] text-[#475569]'
                     }`}
                   >
@@ -644,7 +644,7 @@ export const JobLossGameView: React.FC<JobLossGameViewProps> = ({
             onClick={handleConfirm}
             className={`w-full py-3.5 px-4 rounded-2xl text-sm font-extrabold transition-all flex items-center justify-center gap-2 ${
               selectedOptionId
-                ? 'bg-[#2F5BEA] hover:bg-[#244CD9] text-white shadow-sm active:scale-[0.98]'
+                ? 'bg-gradient-to-r from-[#2457ED] to-[#378CFF] hover:brightness-[1.03] text-white shadow-[0_8px_20px_-6px_rgba(36,87,237,0.45)] active:scale-[0.98]'
                 : 'bg-[#E2E8F0] text-[#94A3B8] cursor-not-allowed'
             }`}
           >
@@ -663,7 +663,7 @@ export const JobLossGameView: React.FC<JobLossGameViewProps> = ({
                 {confirmedRecord.debtAdded > 0 ? (
                   <AlertTriangle className="w-4 h-4 text-[#D97706] shrink-0" />
                 ) : (
-                  <Receipt className="w-4 h-4 text-[#16A66A] shrink-0" />
+                  <Receipt className="w-4 h-4 text-[#0BA877] shrink-0" />
                 )}
                 <span>Kết quả {confirmedRecord.dayRangeLabel}</span>
               </div>
@@ -673,7 +673,7 @@ export const JobLossGameView: React.FC<JobLossGameViewProps> = ({
             <button
               type="button"
               onClick={onAdvanceStage}
-              className="w-full py-3.5 px-4 rounded-2xl bg-[#2F5BEA] hover:bg-[#244CD9] text-white text-sm font-extrabold transition-all active:scale-[0.98] shadow-sm flex items-center justify-center gap-2"
+              className="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-[#2457ED] to-[#378CFF] hover:brightness-[1.03] text-white text-sm font-extrabold transition-all active:scale-[0.98] shadow-[0_8px_20px_-6px_rgba(36,87,237,0.45)] flex items-center justify-center gap-2"
             >
               <span>
                 {gameState.currentStage < JOB_LOSS_CONFIG.totalStages
@@ -686,8 +686,8 @@ export const JobLossGameView: React.FC<JobLossGameViewProps> = ({
         )}
       </section>
 
-      <div className="bg-white border border-[#E8EAF0] rounded-2xl p-3 text-[11px] text-[#64748B] flex items-start gap-2">
-        <Info className="w-4 h-4 text-[#2F5BEA] shrink-0 mt-0.5" />
+      <div className="bg-white border border-[#DCE7F9] rounded-2xl p-3 text-[11px] text-[#71809C] flex items-start gap-2">
+        <Info className="w-4 h-4 text-[#2457ED] shrink-0 mt-0.5" />
         <span>Tiến độ trò chơi được lưu trên thiết bị này, chưa đồng bộ Cloud.</span>
       </div>
     </div>

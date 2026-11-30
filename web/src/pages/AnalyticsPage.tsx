@@ -1,17 +1,27 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { PageHeader } from '../components/layout/PageHeader';
 import { BottomNavigation } from '../components/BottomNavigation';
-import { FinanceBarChart, BarChartDataPoint } from '../components/finance/FinanceBarChart';
-import { ExpenseDonutChart, CategoryExpenseData } from '../components/finance/ExpenseDonutChart';
-import { ChevronLeft, ChevronRight, ArrowUpRight, ArrowDownRight } from 'lucide-react';
+import {
+  FinanceBarChart,
+  BarChartDataPoint,
+} from '../components/finance/FinanceBarChart';
+import {
+  ExpenseDonutChart,
+  CategoryExpenseData,
+} from '../components/finance/ExpenseDonutChart';
+import {
+  ChevronLeft,
+  ChevronRight,
+  ArrowDownLeft,
+  ArrowUpRight,
+  Target,
+} from 'lucide-react';
 import { useTransactions } from '../hooks/useTransactions';
 import { DEFAULT_CATEGORIES } from '../services/categoryService';
 import {
   formatCurrency,
   calculateMonthlyIncome,
   calculateMonthlyExpense,
-  calculateMonthlyCategoryExpense,
   calculateYearlyChartData,
 } from '../utils/finance';
 
@@ -24,7 +34,6 @@ export const AnalyticsPage: React.FC = () => {
   const [selectedYear, setSelectedYear] = useState<number>(today.getFullYear());
   const [selectedMonth, setSelectedMonth] = useState<number>(today.getMonth() + 1);
 
-  // Month navigation logic
   const handlePrevPeriod = () => {
     if (period === 'month') {
       if (selectedMonth === 1) {
@@ -51,7 +60,7 @@ export const AnalyticsPage: React.FC = () => {
     }
   };
 
-  // Dynamic calculations
+  // Dynamic calculations (unchanged business logic)
   let periodIncome = 0;
   let periodExpense = 0;
   let barChartData: BarChartDataPoint[] = [];
@@ -60,7 +69,6 @@ export const AnalyticsPage: React.FC = () => {
     periodIncome = calculateMonthlyIncome(transactions, selectedYear, selectedMonth);
     periodExpense = calculateMonthlyExpense(transactions, selectedYear, selectedMonth);
 
-    // Build 6-month trailing chart data ending at selected month
     barChartData = Array.from({ length: 6 }).map((_, i) => {
       const idx = 5 - i;
       let m = selectedMonth - idx;
@@ -74,15 +82,14 @@ export const AnalyticsPage: React.FC = () => {
       return { month: `T${m}`, income: inc, expense: exp };
     });
   } else {
-    // Yearly mode: sum 12 months for selected year
     barChartData = calculateYearlyChartData(transactions, selectedYear);
     periodIncome = barChartData.reduce((sum, item) => sum + item.income, 0);
     periodExpense = barChartData.reduce((sum, item) => sum + item.expense, 0);
   }
 
-  // Category breakdown calculation for selected period
-  const categoryTotals: Record<string, number> = {};
+  const netPeriodCashflow = periodIncome - periodExpense;
 
+  const categoryTotals: Record<string, number> = {};
   transactions.forEach((t) => {
     if (t.type !== 'expense') return;
     const d = new Date(t.date);
@@ -97,14 +104,14 @@ export const AnalyticsPage: React.FC = () => {
   });
 
   const categoryColorPalette = [
-    '#2F5BEA',
-    '#60A5FA',
-    '#93C5FD',
-    '#38BDF8',
+    '#2457ED',
+    '#0BA877',
+    '#F04452',
     '#F59E0B',
+    '#7C5CFC',
+    '#378CFF',
     '#EC4899',
-    '#10B981',
-    '#8B5CF6',
+    '#64748B',
   ];
 
   const expenseCategories = DEFAULT_CATEGORIES.filter((c) => c.type === 'expense');
@@ -123,82 +130,131 @@ export const AnalyticsPage: React.FC = () => {
     .filter((d) => d.value > 0);
 
   return (
-    <div className="flex-1 flex flex-col justify-between bg-[#F7F8FC] text-[#171923]">
-      <div>
-        <PageHeader title="Thống kê" showBack={false} />
+    <div className="flex-1 flex flex-col justify-between horizon-page-bg text-[#142348]">
+      <div className="flex-1">
+        {/* Blue Horizon Hero Header */}
+        <section className="relative overflow-hidden horizon-header-bg rounded-b-[28px] px-4 sm:px-5 pt-4 pb-8 text-white shadow-[0_14px_30px_-14px_rgba(18,63,199,0.52)]">
+          <div className="pointer-events-none absolute -top-12 -right-10 w-44 h-44 rounded-full bg-[#79BDFF]/25 blur-2xl" />
+          <div className="pointer-events-none absolute -bottom-10 -left-10 w-36 h-36 rounded-full bg-white/10 blur-2xl" />
 
-        <div className="p-4 space-y-4">
-          {/* Period Toggle Tabs: Tháng vs Năm */}
-          <div className="bg-[#F0F2F5] p-1 rounded-xl grid grid-cols-2 gap-1 text-center font-bold text-xs">
-            <button
-              type="button"
-              onClick={() => setPeriod('month')}
-              className={`py-2.5 rounded-lg transition-all ${
-                period === 'month'
-                  ? 'bg-[#2F5BEA] text-white shadow-xs'
-                  : 'text-[#858A9B] hover:text-[#171923]'
-              }`}
-            >
-              Tháng
-            </button>
-            <button
-              type="button"
-              onClick={() => setPeriod('year')}
-              className={`py-2.5 rounded-lg transition-all ${
-                period === 'year'
-                  ? 'bg-[#2F5BEA] text-white shadow-xs'
-                  : 'text-[#858A9B] hover:text-[#171923]'
-              }`}
-            >
-              Năm
-            </button>
-          </div>
-
-          {/* Date Selector */}
-          <div className="flex items-center justify-between bg-white rounded-2xl p-3 border border-[#E8EAF0] text-xs font-semibold shadow-2xs">
-            <button
-              type="button"
-              onClick={handlePrevPeriod}
-              className="p-1 text-[#858A9B] hover:text-[#2F5BEA] transition-colors"
-              aria-label="Kỳ trước"
-            >
-              <ChevronLeft className="w-4 h-4" />
-            </button>
-            <span className="text-[#171923] font-bold">
-              {period === 'month'
-                ? `Tháng ${selectedMonth < 10 ? '0' : ''}${selectedMonth}/${selectedYear}`
-                : `Năm ${selectedYear}`}
-            </span>
-            <button
-              type="button"
-              onClick={handleNextPeriod}
-              className="p-1 text-[#858A9B] hover:text-[#2F5BEA] transition-colors"
-              aria-label="Kỳ sau"
-            >
-              <ChevronRight className="w-4 h-4" />
-            </button>
-          </div>
-
-          {/* Summary Income & Expense Cards */}
-          <div className="grid grid-cols-2 gap-3">
-            <div className="bg-emerald-50 p-3.5 rounded-2xl border border-emerald-100">
-              <div className="flex items-center gap-1.5 text-xs text-[#16A66A] font-semibold">
-                <ArrowUpRight className="w-3.5 h-3.5" />
-                <span>Thu nhập</span>
+          <div className="relative z-10 space-y-4">
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <h1 className="text-[20px] font-bold tracking-[-0.02em] leading-tight">
+                  Thống kê
+                </h1>
+                <p className="text-xs text-white/80 font-medium mt-0.5">
+                  Phân tích dòng tiền & tỷ trọng chi tiêu
+                </p>
               </div>
-              <p className="text-sm font-bold text-[#171923] mt-1.5 truncate">
-                {formatCurrency(periodIncome)}
-              </p>
+              <button
+                type="button"
+                onClick={() => navigate('/budget')}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/18 border border-white/25 text-white hover:bg-white/28 text-xs font-bold transition-all cursor-pointer backdrop-blur-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 shrink-0"
+              >
+                <Target className="w-3.5 h-3.5 stroke-[2.2]" />
+                <span>Ngân sách</span>
+              </button>
             </div>
 
-            <div className="bg-red-50 p-3.5 rounded-2xl border border-red-100">
-              <div className="flex items-center gap-1.5 text-xs text-[#EF4444] font-semibold">
-                <ArrowDownRight className="w-3.5 h-3.5" />
-                <span>Chi tiêu</span>
+            {/* Glassy Period Toggle Tabs: Tháng vs Năm */}
+            <div
+              role="tablist"
+              aria-label="Kỳ thống kê"
+              className="bg-white/15 border border-white/20 p-1 rounded-[15px] grid grid-cols-2 gap-1 text-center font-bold text-xs backdrop-blur-xs"
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected={period === 'month'}
+                onClick={() => setPeriod('month')}
+                className={`py-2.5 rounded-[11px] transition-all cursor-pointer ${
+                  period === 'month'
+                    ? 'bg-white text-[#123FC7] shadow-sm'
+                    : 'text-white/85 hover:text-white'
+                }`}
+              >
+                Theo tháng
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={period === 'year'}
+                onClick={() => setPeriod('year')}
+                className={`py-2.5 rounded-[11px] transition-all cursor-pointer ${
+                  period === 'year'
+                    ? 'bg-white text-[#123FC7] shadow-sm'
+                    : 'text-white/85 hover:text-white'
+                }`}
+              >
+                Theo năm
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <div className="px-4 sm:px-5 -mt-4 pb-9 space-y-4 relative z-20">
+          {/* Unified Overlapping Period Selector + Summary Card */}
+          <div className="v3-card rounded-[22px] overflow-hidden">
+            <div className="flex items-center justify-between px-3 py-2.5 border-b border-[#EAF1FC]">
+              <button
+                type="button"
+                onClick={handlePrevPeriod}
+                className="w-8 h-8 rounded-xl flex items-center justify-center text-[#71809C] hover:bg-[#EAF3FF] hover:text-[#2457ED] active:scale-95 transition-all cursor-pointer"
+                aria-label="Kỳ trước"
+              >
+                <ChevronLeft className="w-4 h-4 stroke-[2.2]" />
+              </button>
+              <span className="text-[13px] font-bold text-[#142348] font-tabular">
+                {period === 'month'
+                  ? `Tháng ${selectedMonth < 10 ? '0' : ''}${selectedMonth}/${selectedYear}`
+                  : `Năm ${selectedYear}`}
+              </span>
+              <button
+                type="button"
+                onClick={handleNextPeriod}
+                className="w-8 h-8 rounded-xl flex items-center justify-center text-[#71809C] hover:bg-[#EAF3FF] hover:text-[#2457ED] active:scale-95 transition-all cursor-pointer"
+                aria-label="Kỳ sau"
+              >
+                <ChevronRight className="w-4 h-4 stroke-[2.2]" />
+              </button>
+            </div>
+
+            <div className="grid grid-cols-2 divide-x divide-[#EAF1FC]">
+              <div className="px-4 py-3.5 space-y-1">
+                <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#71809C]">
+                  <span className="w-4 h-4 rounded-md bg-[#E6FAF2] text-[#0BA877] flex items-center justify-center">
+                    <ArrowDownLeft className="w-3 h-3 stroke-[2.5]" />
+                  </span>
+                  <span>Thu nhập</span>
+                </div>
+                <p className="text-[15px] font-extrabold text-[#0BA877] font-tabular truncate">
+                  {formatCurrency(periodIncome)}
+                </p>
               </div>
-              <p className="text-sm font-bold text-[#EF4444] mt-1.5 truncate">
-                {formatCurrency(periodExpense)}
-              </p>
+
+              <div className="px-4 py-3.5 space-y-1">
+                <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#71809C]">
+                  <span className="w-4 h-4 rounded-md bg-[#FFF0F2] text-[#F04452] flex items-center justify-center">
+                    <ArrowUpRight className="w-3 h-3 stroke-[2.5]" />
+                  </span>
+                  <span>Chi tiêu</span>
+                </div>
+                <p className="text-[15px] font-extrabold text-[#F04452] font-tabular truncate">
+                  {formatCurrency(periodExpense)}
+                </p>
+              </div>
+            </div>
+
+            <div className="px-4 py-2.5 bg-[#F5F9FF] border-t border-[#EAF1FC] flex items-center justify-between text-xs">
+              <span className="text-[#71809C] font-semibold">Chênh lệch ròng</span>
+              <span
+                className={`font-extrabold font-tabular ${
+                  netPeriodCashflow >= 0 ? 'text-[#0BA877]' : 'text-[#F04452]'
+                }`}
+              >
+                {formatCurrency(netPeriodCashflow, true)}
+              </span>
             </div>
           </div>
 
@@ -210,12 +266,15 @@ export const AnalyticsPage: React.FC = () => {
         </div>
       </div>
 
-      <BottomNavigation activeTab="statistics" onTabClick={(tab) => {
-        if (tab === 'home') navigate('/home');
-        if (tab === 'transactions') navigate('/transactions');
-        if (tab === 'add') navigate('/transactions/new');
-        if (tab === 'profile') navigate('/profile');
-      }} />
+      <BottomNavigation
+        activeTab="statistics"
+        onTabClick={(tab) => {
+          if (tab === 'home') navigate('/home');
+          if (tab === 'transactions') navigate('/transactions');
+          if (tab === 'add') navigate('/transactions/new');
+          if (tab === 'profile') navigate('/profile');
+        }}
+      />
     </div>
   );
 };

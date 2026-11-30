@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { Bell } from 'lucide-react';
 import { BalanceCard } from '../../components/BalanceCard';
 import { FinanceSummaryCard } from '../../components/FinanceSummaryCard';
 import { BudgetProgress } from '../../components/BudgetProgress';
@@ -32,10 +31,6 @@ export const DashboardPage: React.FC = () => {
     } else if (tabName === 'profile') {
       setToastMessage('Màn hình cá nhân sẽ được phát triển ở giai đoạn tiếp theo');
     }
-  };
-
-  const handleNotificationClick = () => {
-    setToastMessage('Bạn không có thông báo mới nào');
   };
 
   const handleSeeAllClick = () => {
@@ -79,19 +74,6 @@ export const DashboardPage: React.FC = () => {
               </h2>
             </div>
           </div>
-
-          {/* Bell Notification Button */}
-          <button
-            onClick={handleNotificationClick}
-            type="button"
-            className="relative w-10 h-10 rounded-full bg-white border border-gray-100 flex items-center justify-center text-gray-700 hover:bg-gray-50 active:scale-95 transition-all shadow-sm"
-            aria-label="Thông báo"
-            title="Thông báo"
-          >
-            <Bell className="w-5 h-5 text-[#16163F]" />
-            {/* Red Notification Badge Dot */}
-            <span className="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-[#EF4444] ring-2 ring-white" />
-          </button>
         </div>
 
         {/* 1. Balance Card */}

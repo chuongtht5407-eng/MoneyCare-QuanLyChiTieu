@@ -22,24 +22,24 @@ export const AIChatInput: React.FC<AIChatInputProps> = ({
   return (
     <form
       onSubmit={handleSubmit}
-      className="p-3 bg-white border-t border-[#E8EAF0] flex items-center gap-2 sticky bottom-0 z-30"
+      className="px-3.5 pt-2.5 pb-1.5 bg-white flex items-center gap-2"
     >
       <input
         type="text"
         value={input}
         onChange={(e) => setInput(e.target.value)}
-        placeholder="Hỏi MoneyCare AI về thu chi, ngân sách..."
-        className="flex-1 py-3 px-4 bg-[#F7F8FC] border border-[#E8EAF0] rounded-xl text-xs sm:text-sm text-[#171923] placeholder:text-[#858A9B] outline-none focus:border-[#2F5BEA] focus:bg-white transition-all"
+        placeholder="Hỏi về chi tiêu, ngân sách..."
+        className="flex-1 min-w-0 h-11 px-4 bg-[#F4F8FF] border border-[#DCE7F9] rounded-[14px] text-[13px] font-medium text-[#142348] placeholder:text-[#71809C] outline-none focus:border-[#2457ED] focus:bg-white focus:ring-2 focus:ring-[#2457ED]/18 transition-all"
         disabled={isLoading}
       />
 
       <button
         type="submit"
         disabled={!input.trim() || isLoading}
-        className="w-11 h-11 rounded-xl bg-[#2F5BEA] hover:bg-[#244CD9] disabled:opacity-40 text-white flex items-center justify-center transition-all shadow-xs shrink-0 active:scale-95"
+        className="w-11 h-11 rounded-[14px] bg-gradient-to-br from-[#2457ED] to-[#378CFF] hover:brightness-105 disabled:from-[#CFD9EC] disabled:to-[#CFD9EC] disabled:text-white/80 text-white flex items-center justify-center transition-all shrink-0 active:scale-95 shadow-[0_6px_14px_-6px_rgba(36,87,237,0.55)] cursor-pointer disabled:shadow-none disabled:cursor-not-allowed"
         aria-label="Gửi câu hỏi"
       >
-        <SendHorizontal className="w-5 h-5" />
+        <SendHorizontal className="w-[18px] h-[18px]" />
       </button>
     </form>
   );

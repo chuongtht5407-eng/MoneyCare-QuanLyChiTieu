@@ -58,29 +58,29 @@ function StickyRiceCartHeroSvg() {
     >
       <circle cx="66" cy="56" r="44" fill="#FEF3C7" />
       {/* Awning roof */}
-      <path d="M22 36L30 22H102L110 36H22Z" fill="#F97316" stroke="#2F5BEA" strokeWidth="2.6" />
-      <path d="M22 36C22 41 28 43 33 41C38 43 44 41 44 36" fill="#FFFFFF" stroke="#2F5BEA" strokeWidth="2" />
-      <path d="M44 36C44 41 50 43 55 41C60 43 66 41 66 36" fill="#FDBA74" stroke="#2F5BEA" strokeWidth="2" />
-      <path d="M66 36C66 41 72 43 77 41C82 43 88 41 88 36" fill="#FFFFFF" stroke="#2F5BEA" strokeWidth="2" />
-      <path d="M88 36C88 41 94 43 99 41C104 43 110 41 110 36" fill="#FDBA74" stroke="#2F5BEA" strokeWidth="2" />
+      <path d="M22 36L30 22H102L110 36H22Z" fill="#F97316" stroke="#2457ED" strokeWidth="2.6" />
+      <path d="M22 36C22 41 28 43 33 41C38 43 44 41 44 36" fill="#FFFFFF" stroke="#2457ED" strokeWidth="2" />
+      <path d="M44 36C44 41 50 43 55 41C60 43 66 41 66 36" fill="#FDBA74" stroke="#2457ED" strokeWidth="2" />
+      <path d="M66 36C66 41 72 43 77 41C82 43 88 41 88 36" fill="#FFFFFF" stroke="#2457ED" strokeWidth="2" />
+      <path d="M88 36C88 41 94 43 99 41C104 43 110 41 110 36" fill="#FDBA74" stroke="#2457ED" strokeWidth="2" />
       {/* Poles */}
-      <line x1="30" y1="41" x2="30" y2="62" stroke="#2F5BEA" strokeWidth="3" />
-      <line x1="102" y1="41" x2="102" y2="62" stroke="#2F5BEA" strokeWidth="3" />
+      <line x1="30" y1="41" x2="30" y2="62" stroke="#2457ED" strokeWidth="3" />
+      <line x1="102" y1="41" x2="102" y2="62" stroke="#2457ED" strokeWidth="3" />
       {/* Steaming Sticky Rice Pot */}
       <path d="M52 50C54 45 78 45 80 50" fill="#FDE047" stroke="#D97706" strokeWidth="2.2" />
-      <rect x="49" y="50" width="34" height="12" rx="4" fill="#FFFFFF" stroke="#2F5BEA" strokeWidth="2.4" />
+      <rect x="49" y="50" width="34" height="12" rx="4" fill="#FFFFFF" stroke="#2457ED" strokeWidth="2.4" />
       <path d="M59 43C57.5 40 60 39 59 37" stroke="#EA580C" strokeWidth="2" strokeLinecap="round" />
       <path d="M67 42C65.5 39 68 38 67 36" stroke="#EA580C" strokeWidth="2" strokeLinecap="round" />
       {/* Cart Body */}
-      <rect x="26" y="62" width="80" height="24" rx="7" fill="#2F5BEA" />
+      <rect x="26" y="62" width="80" height="24" rx="7" fill="#2457ED" />
       <rect x="34" y="67" width="64" height="14" rx="4" fill="#EAF0FF" />
-      <text x="66" y="77" textAnchor="middle" fill="#2F5BEA" fontSize="9.5" fontWeight="800">
+      <text x="66" y="77" textAnchor="middle" fill="#2457ED" fontSize="9.5" fontWeight="800">
         XÔI NÓNG
       </text>
       {/* Wheels */}
-      <circle cx="42" cy="91" r="8" fill="#171923" stroke="#FFFFFF" strokeWidth="2.5" />
+      <circle cx="42" cy="91" r="8" fill="#142348" stroke="#FFFFFF" strokeWidth="2.5" />
       <circle cx="42" cy="91" r="2.5" fill="#FACC15" />
-      <circle cx="90" cy="91" r="8" fill="#171923" stroke="#FFFFFF" strokeWidth="2.5" />
+      <circle cx="90" cy="91" r="8" fill="#142348" stroke="#FFFFFF" strokeWidth="2.5" />
       <circle cx="90" cy="91" r="2.5" fill="#FACC15" />
     </svg>
   );
@@ -136,7 +136,7 @@ export const StickyRiceGameView: React.FC<StickyRiceGameViewProps> = ({
           <button
             type="button"
             onClick={onBackToHardCases}
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-[#2F5BEA] hover:text-[#2149D8] bg-white border border-[#E8EAF0] px-3 py-2 rounded-xl shadow-2xs active:scale-95 transition-all whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-[#2457ED] hover:text-[#1B46D4] bg-white border border-[#DCE7F9] px-3 py-2 rounded-xl shadow-2xs active:scale-95 transition-all whitespace-nowrap shrink-0"
           >
             <ChevronLeft className="w-4 h-4 stroke-[2.5]" />
             <span>Quay về Hồ sơ khó</span>
@@ -147,17 +147,17 @@ export const StickyRiceGameView: React.FC<StickyRiceGameViewProps> = ({
           </span>
         </div>
 
-        <section className="bg-white rounded-[24px] p-4 sm:p-5 border border-[#E8EAF0] shadow-xs text-center space-y-4">
+        <section className="bg-white rounded-[24px] p-4 sm:p-5 fintech-card text-center space-y-4">
           <div className="flex items-center justify-center gap-2">
             <StickyRiceCartHeroSvg />
             <ViBeMascot variant="hero" className="w-24 h-22 shrink-0" />
           </div>
 
           <div className="space-y-1.5">
-            <h2 className="text-lg sm:text-xl font-extrabold text-[#171923] tracking-tight">
+            <h2 className="text-lg sm:text-xl font-extrabold text-[#142348] tracking-tight">
               Gánh xôi khởi nghiệp – 7 ngày làm chủ
             </h2>
-            <p className="text-xs sm:text-[13px] text-[#64748B] leading-relaxed">
+            <p className="text-xs sm:text-[13px] text-[#71809C] leading-relaxed">
               Bạn là sinh viên mở xe xôi buổi sáng với vốn giả lập <strong>1.000.000 đ</strong>. Mỗi ngày hãy quyết định lượng nhập nguyên liệu, giá bán và cách ứng phó sự cố để giữ dòng tiền dương và kinh doanh có lãi!
             </p>
           </div>
@@ -168,28 +168,28 @@ export const StickyRiceGameView: React.FC<StickyRiceGameViewProps> = ({
               <p className="text-xs sm:text-sm font-extrabold text-[#B45309] tabular-nums whitespace-nowrap">
                 1.000.000 đ
               </p>
-              <p className="text-[10px] font-semibold text-[#64748B]">Vốn ban đầu</p>
+              <p className="text-[10px] font-semibold text-[#71809C]">Vốn ban đầu</p>
             </div>
 
             <div className="bg-[#F4F7FF] border border-[#DCE6FF] rounded-2xl px-1.5 py-2.5 space-y-1 min-w-0">
-              <Calendar className="w-4 h-4 text-[#2F5BEA] mx-auto" />
-              <p className="text-xs sm:text-sm font-extrabold text-[#171923] tabular-nums whitespace-nowrap">
+              <Calendar className="w-4 h-4 text-[#2457ED] mx-auto" />
+              <p className="text-xs sm:text-sm font-extrabold text-[#142348] tabular-nums whitespace-nowrap">
                 7 ngày
               </p>
-              <p className="text-[10px] font-semibold text-[#64748B]">Kinh doanh</p>
+              <p className="text-[10px] font-semibold text-[#71809C]">Kinh doanh</p>
             </div>
 
             <div className="bg-[#ECFDF5] border border-[#BBF7D0] rounded-2xl px-1.5 py-2.5 space-y-1 min-w-0">
-              <TrendingUp className="w-4 h-4 text-[#16A66A] mx-auto" />
-              <p className="text-xs sm:text-sm font-extrabold text-[#16A66A] tabular-nums whitespace-nowrap">
+              <TrendingUp className="w-4 h-4 text-[#0BA877] mx-auto" />
+              <p className="text-xs sm:text-sm font-extrabold text-[#0BA877] tabular-nums whitespace-nowrap">
                 Có lãi
               </p>
-              <p className="text-[10px] font-semibold text-[#64748B]">Mục tiêu</p>
+              <p className="text-[10px] font-semibold text-[#71809C]">Mục tiêu</p>
             </div>
           </div>
 
-          <div className="bg-[#FAFBFD] border border-[#E8EAF0] rounded-2xl p-3.5 text-left space-y-1.5 text-xs text-[#475569]">
-            <p className="font-extrabold text-[#171923]">Mục tiêu & nguyên tắc kinh doanh:</p>
+          <div className="bg-[#FAFBFD] border border-[#DCE7F9] rounded-2xl p-3.5 text-left space-y-1.5 text-xs text-[#475569]">
+            <p className="font-extrabold text-[#142348]">Mục tiêu & nguyên tắc kinh doanh:</p>
             <ul className="space-y-1 list-disc pl-4">
               <li>Mỗi ngày gồm 4 bước: Nhập nguyên liệu → Định giá → Xử lý tình huống → Chốt sổ.</li>
               <li>Chi phí cố định vận hành <strong>50.000 đ/ngày</strong> + chi phí biến đổi từng suất; không thể nhập hàng vượt quá tiền mặt hiện có.</li>
@@ -203,7 +203,7 @@ export const StickyRiceGameView: React.FC<StickyRiceGameViewProps> = ({
           <button
             type="button"
             onClick={onStartGame}
-            className="w-full py-3.5 px-4 rounded-2xl bg-[#2F5BEA] hover:bg-[#244CD9] text-white text-sm font-extrabold transition-all active:scale-[0.98] shadow-sm flex items-center justify-center gap-2"
+            className="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-[#2457ED] to-[#378CFF] hover:brightness-[1.03] text-white text-sm font-extrabold transition-all active:scale-[0.98] shadow-[0_8px_20px_-6px_rgba(36,87,237,0.45)] flex items-center justify-center gap-2"
           >
             <Store className="w-4 h-4 shrink-0" />
             <span>Bắt đầu kinh doanh</span>
@@ -228,26 +228,26 @@ export const StickyRiceGameView: React.FC<StickyRiceGameViewProps> = ({
           <button
             type="button"
             onClick={onBackToHardCases}
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-[#2F5BEA] hover:text-[#2149D8] bg-white border border-[#E8EAF0] px-3 py-2 rounded-xl shadow-2xs active:scale-95 transition-all whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-[#2457ED] hover:text-[#1B46D4] bg-white border border-[#DCE7F9] px-3 py-2 rounded-xl shadow-2xs active:scale-95 transition-all whitespace-nowrap shrink-0"
           >
             <ChevronLeft className="w-4 h-4 stroke-[2.5]" />
             <span>Quay về Hồ sơ khó</span>
           </button>
 
-          <span className="text-[11px] font-bold text-[#64748B] bg-white border border-[#E8EAF0] px-2.5 py-1.5 rounded-xl whitespace-nowrap shrink-0">
+          <span className="text-[11px] font-bold text-[#71809C] bg-white border border-[#DCE7F9] px-2.5 py-1.5 rounded-xl whitespace-nowrap shrink-0">
             Tổng kết 7/7 ngày
           </span>
         </div>
 
-        <section className="bg-white rounded-[24px] p-4 sm:p-5 border border-[#E8EAF0] shadow-xs space-y-4">
+        <section className="bg-white rounded-[24px] p-4 sm:p-5 fintech-card space-y-4">
           <div className="text-center space-y-2">
             <div
               className={`w-14 h-14 rounded-full mx-auto flex items-center justify-center ${
                 isProfit
-                  ? 'bg-[#ECFDF5] text-[#16A66A]'
+                  ? 'bg-[#ECFDF5] text-[#0BA877]'
                   : isLow
                   ? 'bg-[#FFFBEB] text-[#D97706]'
-                  : 'bg-[#FEF2F2] text-[#EF4444]'
+                  : 'bg-[#FEF2F2] text-[#F04452]'
               }`}
             >
               {isProfit ? (
@@ -262,19 +262,19 @@ export const StickyRiceGameView: React.FC<StickyRiceGameViewProps> = ({
             <span
               className={`inline-block text-[11px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full ${
                 isProfit
-                  ? 'bg-[#ECFDF5] text-[#16A66A]'
+                  ? 'bg-[#ECFDF5] text-[#0BA877]'
                   : isLow
                   ? 'bg-[#FFFBEB] text-[#B45309]'
-                  : 'bg-[#FEF2F2] text-[#EF4444]'
+                  : 'bg-[#FEF2F2] text-[#F04452]'
               }`}
             >
               {outcome.badgeText}
             </span>
 
-            <h2 className="text-lg font-extrabold text-[#171923] leading-snug">
+            <h2 className="text-lg font-extrabold text-[#142348] leading-snug">
               {outcome.title}
             </h2>
-            <p className="text-xs sm:text-[13px] text-[#64748B] leading-relaxed">
+            <p className="text-xs sm:text-[13px] text-[#71809C] leading-relaxed">
               {outcome.summary}
             </p>
           </div>
@@ -282,15 +282,15 @@ export const StickyRiceGameView: React.FC<StickyRiceGameViewProps> = ({
           {/* 6 Required Business Metrics */}
           <div className="grid grid-cols-2 gap-2.5">
             <div className="bg-[#F4F7FF] border border-[#DCE6FF] rounded-2xl p-3 min-w-0">
-              <p className="text-[11px] font-semibold text-[#64748B]">Tổng doanh thu 7 ngày</p>
-              <p className="text-sm sm:text-base font-extrabold text-[#2F5BEA] mt-0.5 tabular-nums whitespace-nowrap">
+              <p className="text-[11px] font-semibold text-[#71809C]">Tổng doanh thu 7 ngày</p>
+              <p className="text-sm sm:text-base font-extrabold text-[#2457ED] mt-0.5 tabular-nums whitespace-nowrap">
                 {formatStickyRiceVnd(gameState.totalRevenue)}
               </p>
             </div>
 
-            <div className="bg-[#FAFBFD] border border-[#E8EAF0] rounded-2xl p-3 min-w-0">
-              <p className="text-[11px] font-semibold text-[#64748B]">Tổng chi phí</p>
-              <p className="text-sm sm:text-base font-extrabold text-[#171923] mt-0.5 tabular-nums whitespace-nowrap">
+            <div className="bg-[#FAFBFD] border border-[#DCE7F9] rounded-2xl p-3 min-w-0">
+              <p className="text-[11px] font-semibold text-[#71809C]">Tổng chi phí</p>
+              <p className="text-sm sm:text-base font-extrabold text-[#142348] mt-0.5 tabular-nums whitespace-nowrap">
                 {formatStickyRiceVnd(gameState.totalCost)}
               </p>
             </div>
@@ -302,10 +302,10 @@ export const StickyRiceGameView: React.FC<StickyRiceGameViewProps> = ({
                   : 'bg-[#FEF2F2] border-[#FECACA]'
               }`}
             >
-              <p className="text-[11px] font-semibold text-[#64748B]">Tổng lợi nhuận / lỗ</p>
+              <p className="text-[11px] font-semibold text-[#71809C]">Tổng lợi nhuận / lỗ</p>
               <p
                 className={`text-sm sm:text-base font-extrabold mt-0.5 tabular-nums whitespace-nowrap ${
-                  gameState.totalProfit >= 0 ? 'text-[#16A66A]' : 'text-[#EF4444]'
+                  gameState.totalProfit >= 0 ? 'text-[#0BA877]' : 'text-[#F04452]'
                 }`}
               >
                 {formatSignedStickyRiceVnd(gameState.totalProfit)}
@@ -313,22 +313,22 @@ export const StickyRiceGameView: React.FC<StickyRiceGameViewProps> = ({
             </div>
 
             <div className="bg-[#FEF3C7]/60 border border-[#FDE68A] rounded-2xl p-3 min-w-0">
-              <p className="text-[11px] font-semibold text-[#64748B]">Tiền mặt còn lại</p>
+              <p className="text-[11px] font-semibold text-[#71809C]">Tiền mặt còn lại</p>
               <p className="text-sm sm:text-base font-extrabold text-[#B45309] mt-0.5 tabular-nums whitespace-nowrap">
                 {formatStickyRiceVnd(gameState.cash)}
               </p>
             </div>
 
-            <div className="bg-[#FAFBFD] border border-[#E8EAF0] rounded-2xl p-3 min-w-0">
-              <p className="text-[11px] font-semibold text-[#64748B]">Số ngày có lãi</p>
-              <p className="text-sm sm:text-base font-extrabold text-[#171923] mt-0.5 tabular-nums whitespace-nowrap">
+            <div className="bg-[#FAFBFD] border border-[#DCE7F9] rounded-2xl p-3 min-w-0">
+              <p className="text-[11px] font-semibold text-[#71809C]">Số ngày có lãi</p>
+              <p className="text-sm sm:text-base font-extrabold text-[#142348] mt-0.5 tabular-nums whitespace-nowrap">
                 {gameState.profitableDays} / 7 ngày
               </p>
             </div>
 
-            <div className="bg-[#FAFBFD] border border-[#E8EAF0] rounded-2xl p-3 min-w-0">
-              <p className="text-[11px] font-semibold text-[#64748B]">Số suất xôi đã bán</p>
-              <p className="text-sm sm:text-base font-extrabold text-[#171923] mt-0.5 tabular-nums whitespace-nowrap">
+            <div className="bg-[#FAFBFD] border border-[#DCE7F9] rounded-2xl p-3 min-w-0">
+              <p className="text-[11px] font-semibold text-[#71809C]">Số suất xôi đã bán</p>
+              <p className="text-sm sm:text-base font-extrabold text-[#142348] mt-0.5 tabular-nums whitespace-nowrap">
                 {gameState.totalPortionsSold} suất
                 {gameState.totalPortionsUnsold > 0 && (
                   <span className="text-[10px] font-semibold text-[#EA580C] ml-1">
@@ -347,27 +347,27 @@ export const StickyRiceGameView: React.FC<StickyRiceGameViewProps> = ({
             </p>
           </div>
 
-          <div className="bg-[#FAFBFD] border border-[#E8EAF0] rounded-2xl p-3 text-xs text-[#475569] leading-relaxed flex items-start gap-2">
-            <Sparkles className="w-4 h-4 text-[#2F5BEA] shrink-0 mt-0.5" />
+          <div className="bg-[#FAFBFD] border border-[#DCE7F9] rounded-2xl p-3 text-xs text-[#475569] leading-relaxed flex items-start gap-2">
+            <Sparkles className="w-4 h-4 text-[#2457ED] shrink-0 mt-0.5" />
             <span>{outcome.takeaway}</span>
           </div>
 
           {/* 7-Day Business Ledger */}
           <div className="space-y-2">
-            <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#64748B]">
+            <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#71809C]">
               Nhật ký kinh doanh 7 ngày
             </h3>
             <div className="space-y-1.5">
               {gameState.history.map((item) => (
                 <div
                   key={item.dayNumber}
-                  className="bg-[#FAFBFD] border border-[#E8EAF0] rounded-xl p-2.5 text-xs flex items-start justify-between gap-2"
+                  className="bg-[#FAFBFD] border border-[#DCE7F9] rounded-xl p-2.5 text-xs flex items-start justify-between gap-2"
                 >
                   <div className="min-w-0">
-                    <p className="font-bold text-[#171923]">
+                    <p className="font-bold text-[#142348]">
                       Ngày {item.dayNumber}: Bán {item.soldPortions}/{item.preparedPortions} suất ({formatStickyRiceVnd(item.unitPrice)})
                     </p>
-                    <p className="text-[11px] text-[#64748B] truncate">
+                    <p className="text-[11px] text-[#71809C] truncate">
                       Doanh thu {formatStickyRiceVnd(item.revenue)} • Chi phí {formatStickyRiceVnd(item.totalCost)}
                       {item.unsoldPortions > 0 ? ` • Tồn ${item.unsoldPortions}` : ''}
                     </p>
@@ -375,12 +375,12 @@ export const StickyRiceGameView: React.FC<StickyRiceGameViewProps> = ({
                   <div className="text-right shrink-0 tabular-nums whitespace-nowrap">
                     <p
                       className={`font-extrabold ${
-                        item.profit >= 0 ? 'text-[#16A66A]' : 'text-[#EF4444]'
+                        item.profit >= 0 ? 'text-[#0BA877]' : 'text-[#F04452]'
                       }`}
                     >
                       {formatSignedStickyRiceVnd(item.profit)}
                     </p>
-                    <p className="text-[10px] font-semibold text-[#64748B]">
+                    <p className="text-[10px] font-semibold text-[#71809C]">
                       Quỹ: {formatStickyRiceVnd(item.endingCash)}
                     </p>
                   </div>
@@ -393,7 +393,7 @@ export const StickyRiceGameView: React.FC<StickyRiceGameViewProps> = ({
             <button
               type="button"
               onClick={onRestartGame}
-              className="w-full py-3.5 px-4 rounded-2xl bg-[#2F5BEA] hover:bg-[#244CD9] text-white text-sm font-extrabold transition-all active:scale-[0.98] shadow-sm flex items-center justify-center gap-2"
+              className="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-[#2457ED] to-[#378CFF] hover:brightness-[1.03] text-white text-sm font-extrabold transition-all active:scale-[0.98] shadow-[0_8px_20px_-6px_rgba(36,87,237,0.45)] flex items-center justify-center gap-2"
             >
               <RotateCcw className="w-4 h-4 shrink-0" />
               <span>Chơi lại từ đầu</span>
@@ -402,15 +402,15 @@ export const StickyRiceGameView: React.FC<StickyRiceGameViewProps> = ({
             <button
               type="button"
               onClick={onBackToHardCases}
-              className="w-full py-3 px-4 rounded-2xl bg-white hover:bg-[#F4F7FF] text-[#2F5BEA] border border-[#DCE6FF] text-xs sm:text-sm font-bold transition-all active:scale-[0.98]"
+              className="w-full py-3 px-4 rounded-2xl bg-white hover:bg-[#F4F7FF] text-[#2457ED] border border-[#DCE6FF] text-xs sm:text-sm font-bold transition-all active:scale-[0.98]"
             >
               Quay về Hồ sơ khó
             </button>
           </div>
         </section>
 
-        <div className="bg-white border border-[#E8EAF0] rounded-2xl p-3 text-[11px] text-[#64748B] flex items-start gap-2">
-          <Info className="w-4 h-4 text-[#2F5BEA] shrink-0 mt-0.5" />
+        <div className="bg-white border border-[#DCE7F9] rounded-2xl p-3 text-[11px] text-[#71809C] flex items-start gap-2">
+          <Info className="w-4 h-4 text-[#2457ED] shrink-0 mt-0.5" />
           <span>
             Tiến độ trò chơi được lưu trên thiết bị này, chưa đồng bộ Cloud. Không làm thay đổi số dư thật hay XP.
           </span>
@@ -457,7 +457,7 @@ export const StickyRiceGameView: React.FC<StickyRiceGameViewProps> = ({
         <button
           type="button"
           onClick={onBackToHardCases}
-          className="inline-flex items-center gap-1 text-xs font-bold text-[#2F5BEA] hover:text-[#2149D8] bg-white border border-[#E8EAF0] px-2.5 py-2 rounded-xl shadow-2xs active:scale-95 transition-all whitespace-nowrap shrink-0"
+          className="inline-flex items-center gap-1 text-xs font-bold text-[#2457ED] hover:text-[#1B46D4] bg-white border border-[#DCE7F9] px-2.5 py-2 rounded-xl shadow-2xs active:scale-95 transition-all whitespace-nowrap shrink-0"
         >
           <ChevronLeft className="w-4 h-4 stroke-[2.5]" />
           <span>Hồ sơ khó</span>
@@ -470,7 +470,7 @@ export const StickyRiceGameView: React.FC<StickyRiceGameViewProps> = ({
         <button
           type="button"
           onClick={() => setConfirmRestartOpen((prev) => !prev)}
-          className="inline-flex items-center gap-1 text-[11px] font-bold text-[#64748B] hover:text-[#171923] bg-white border border-[#E8EAF0] px-2.5 py-2 rounded-xl active:scale-95 transition-all whitespace-nowrap shrink-0"
+          className="inline-flex items-center gap-1 text-[11px] font-bold text-[#71809C] hover:text-[#142348] bg-white border border-[#DCE7F9] px-2.5 py-2 rounded-xl active:scale-95 transition-all whitespace-nowrap shrink-0"
         >
           <RotateCcw className="w-3.5 h-3.5" />
           <span>Chơi lại</span>
@@ -497,7 +497,7 @@ export const StickyRiceGameView: React.FC<StickyRiceGameViewProps> = ({
             <button
               type="button"
               onClick={() => setConfirmRestartOpen(false)}
-              className="px-3 py-1.5 rounded-xl bg-white border border-[#E8EAF0] text-[#475569] font-bold"
+              className="px-3 py-1.5 rounded-xl bg-white border border-[#DCE7F9] text-[#475569] font-bold"
             >
               Hủy
             </button>
@@ -514,7 +514,7 @@ export const StickyRiceGameView: React.FC<StickyRiceGameViewProps> = ({
             <div
               key={day.dayNumber}
               className={`h-2 rounded-full transition-all ${
-                isDone ? 'bg-[#16A66A]' : isCurrent ? 'bg-[#F97316]' : 'bg-[#E2E8F0]'
+                isDone ? 'bg-[#0BA877]' : isCurrent ? 'bg-[#F97316]' : 'bg-[#E2E8F0]'
               }`}
             />
           );
@@ -522,20 +522,20 @@ export const StickyRiceGameView: React.FC<StickyRiceGameViewProps> = ({
       </div>
 
       {/* Business Cash HUD */}
-      <section className="bg-white rounded-[22px] p-3.5 border border-[#E8EAF0] shadow-xs space-y-2.5">
+      <section className="bg-white rounded-[22px] p-3.5 fintech-card space-y-2.5">
         <div className="flex items-center justify-between gap-2">
           <div className="min-w-0">
-            <p className="text-[11px] font-bold text-[#64748B]">Tiền mặt gánh xôi (giả lập)</p>
-            <p className="text-xl sm:text-2xl font-extrabold text-[#2F5BEA] tracking-tight tabular-nums whitespace-nowrap">
+            <p className="text-[11px] font-bold text-[#71809C]">Tiền mặt gánh xôi (giả lập)</p>
+            <p className="text-xl sm:text-2xl font-extrabold text-[#2457ED] tracking-tight tabular-nums whitespace-nowrap">
               {formatStickyRiceVnd(gameState.cash)}
             </p>
           </div>
 
           <div className="text-right shrink-0">
-            <p className="text-[11px] font-bold text-[#64748B]">Lãi / lỗ lũy kế</p>
+            <p className="text-[11px] font-bold text-[#71809C]">Lãi / lỗ lũy kế</p>
             <p
               className={`text-sm font-extrabold tabular-nums whitespace-nowrap ${
-                gameState.totalProfit >= 0 ? 'text-[#16A66A]' : 'text-[#EF4444]'
+                gameState.totalProfit >= 0 ? 'text-[#0BA877]' : 'text-[#F04452]'
               }`}
             >
               {formatSignedStickyRiceVnd(gameState.totalProfit)}
@@ -547,8 +547,8 @@ export const StickyRiceGameView: React.FC<StickyRiceGameViewProps> = ({
           <span className="font-semibold text-[#475569] tabular-nums whitespace-nowrap">
             Giá vốn hôm nay: <strong className="text-[#EA580C]">{formatStickyRiceVnd(unitVariableCost)}/suất</strong>
           </span>
-          <span className="font-semibold text-[#64748B] tabular-nums whitespace-nowrap">
-            Ngày lãi: <strong className="text-[#171923]">{gameState.profitableDays}/{gameState.history.length}</strong>
+          <span className="font-semibold text-[#71809C] tabular-nums whitespace-nowrap">
+            Ngày lãi: <strong className="text-[#142348]">{gameState.profitableDays}/{gameState.history.length}</strong>
           </span>
         </div>
       </section>
@@ -565,34 +565,34 @@ export const StickyRiceGameView: React.FC<StickyRiceGameViewProps> = ({
       {!confirmedRecord ? (
         <div className="space-y-3.5">
           {/* STEP 1: Nhập nguyên liệu */}
-          <section className="bg-white rounded-[22px] p-4 border border-[#E8EAF0] shadow-xs space-y-3">
+          <section className="bg-white rounded-[22px] p-4 fintech-card space-y-3">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 min-w-0">
-                <span className="w-6 h-6 rounded-full bg-[#2F5BEA] text-white text-[11px] font-extrabold flex items-center justify-center shrink-0">
+                <span className="w-6 h-6 rounded-full bg-[#2457ED] text-white text-[11px] font-extrabold flex items-center justify-center shrink-0">
                   1
                 </span>
-                <h3 className="text-sm font-extrabold text-[#171923]">Nhập nguyên liệu</h3>
+                <h3 className="text-sm font-extrabold text-[#142348]">Nhập nguyên liệu</h3>
               </div>
-              <span className="text-[11px] font-bold text-[#64748B] tabular-nums whitespace-nowrap">
+              <span className="text-[11px] font-bold text-[#71809C] tabular-nums whitespace-nowrap">
                 Tối đa: {maxAffordable} suất
               </span>
             </div>
 
-            <div className="grid grid-cols-3 gap-1.5 bg-[#FAFBFD] border border-[#E8EAF0] rounded-xl p-2 text-center text-[11px]">
+            <div className="grid grid-cols-3 gap-1.5 bg-[#FAFBFD] border border-[#DCE7F9] rounded-xl p-2 text-center text-[11px]">
               <div className="min-w-0">
-                <p className="text-[10px] text-[#64748B]">Nguyên liệu</p>
-                <p className="font-extrabold text-[#171923] tabular-nums whitespace-nowrap">
+                <p className="text-[10px] text-[#71809C]">Nguyên liệu</p>
+                <p className="font-extrabold text-[#142348] tabular-nums whitespace-nowrap">
                   {formatStickyRiceVnd(currentDayData.ingredientCostPerPortion)}
                 </p>
               </div>
-              <div className="min-w-0 border-x border-[#E8EAF0]">
-                <p className="text-[10px] text-[#64748B]">Bao bì</p>
-                <p className="font-extrabold text-[#171923] tabular-nums whitespace-nowrap">
+              <div className="min-w-0 border-x border-[#DCE7F9]">
+                <p className="text-[10px] text-[#71809C]">Bao bì</p>
+                <p className="font-extrabold text-[#142348] tabular-nums whitespace-nowrap">
                   {formatStickyRiceVnd(currentDayData.packagingCostPerPortion)}
                 </p>
               </div>
               <div className="min-w-0">
-                <p className="text-[10px] text-[#64748B]">Vận hành/ngày</p>
+                <p className="text-[10px] text-[#71809C]">Vận hành/ngày</p>
                 <p className="font-extrabold text-[#EA580C] tabular-nums whitespace-nowrap">
                   {formatStickyRiceVnd(currentDayData.fixedOperatingCost)}
                 </p>
@@ -606,16 +606,16 @@ export const StickyRiceGameView: React.FC<StickyRiceGameViewProps> = ({
                 aria-label="Giảm 5 suất"
                 disabled={portions <= 0}
                 onClick={() => setPortions((p) => Math.max(0, p - STICKY_RICE_CONFIG.portionStep))}
-                className="w-10 h-10 rounded-xl bg-white border border-[#DCE6FF] text-[#2F5BEA] flex items-center justify-center disabled:opacity-40 active:scale-95 transition-all"
+                className="w-10 h-10 rounded-xl bg-white border border-[#DCE6FF] text-[#2457ED] flex items-center justify-center disabled:opacity-40 active:scale-95 transition-all"
               >
                 <Minus className="w-4 h-4 stroke-[2.5]" />
               </button>
 
               <div className="text-center">
-                <p className="text-lg font-extrabold text-[#171923] tabular-nums whitespace-nowrap">
+                <p className="text-lg font-extrabold text-[#142348] tabular-nums whitespace-nowrap">
                   {portions} suất
                 </p>
-                <p className="text-[11px] font-semibold text-[#64748B] tabular-nums whitespace-nowrap">
+                <p className="text-[11px] font-semibold text-[#71809C] tabular-nums whitespace-nowrap">
                   Tiền hàng: {formatStickyRiceVnd(portions * unitVariableCost)}
                 </p>
               </div>
@@ -629,7 +629,7 @@ export const StickyRiceGameView: React.FC<StickyRiceGameViewProps> = ({
                     Math.min(maxAffordable, p + STICKY_RICE_CONFIG.portionStep)
                   )
                 }
-                className="w-10 h-10 rounded-xl bg-[#2F5BEA] text-white flex items-center justify-center disabled:opacity-40 active:scale-95 transition-all"
+                className="w-10 h-10 rounded-xl bg-[#2457ED] text-white flex items-center justify-center disabled:opacity-40 active:scale-95 transition-all"
               >
                 <Plus className="w-4 h-4 stroke-[2.5]" />
               </button>
@@ -648,10 +648,10 @@ export const StickyRiceGameView: React.FC<StickyRiceGameViewProps> = ({
                     onClick={() => setPortions(preset)}
                     className={`py-1.5 rounded-xl text-xs font-extrabold tabular-nums transition-all border ${
                       active
-                        ? 'bg-[#2F5BEA] text-white border-[#2F5BEA]'
+                        ? 'bg-[#2457ED] text-white border-[#2457ED]'
                         : disabled
                         ? 'bg-[#F1F5F9] text-[#94A3B8] border-[#E2E8F0] cursor-not-allowed'
-                        : 'bg-white text-[#475569] border-[#E8EAF0] hover:border-[#2F5BEA]'
+                        : 'bg-white text-[#475569] border-[#DCE7F9] hover:border-[#2457ED]'
                     }`}
                   >
                     {preset}
@@ -662,12 +662,12 @@ export const StickyRiceGameView: React.FC<StickyRiceGameViewProps> = ({
           </section>
 
           {/* STEP 2: Định giá */}
-          <section className="bg-white rounded-[22px] p-4 border border-[#E8EAF0] shadow-xs space-y-2.5">
+          <section className="bg-white rounded-[22px] p-4 fintech-card space-y-2.5">
             <div className="flex items-center gap-2">
-              <span className="w-6 h-6 rounded-full bg-[#2F5BEA] text-white text-[11px] font-extrabold flex items-center justify-center shrink-0">
+              <span className="w-6 h-6 rounded-full bg-[#2457ED] text-white text-[11px] font-extrabold flex items-center justify-center shrink-0">
                 2
               </span>
-              <h3 className="text-sm font-extrabold text-[#171923]">Định giá bán mỗi suất</h3>
+              <h3 className="text-sm font-extrabold text-[#142348]">Định giá bán mỗi suất</h3>
             </div>
 
             <div className="grid grid-cols-3 gap-2">
@@ -681,34 +681,34 @@ export const StickyRiceGameView: React.FC<StickyRiceGameViewProps> = ({
                     onClick={() => setUnitPrice(opt.price)}
                     className={`rounded-2xl p-2.5 text-center border-2 transition-all space-y-1 ${
                       isSelected
-                        ? 'bg-[#F4F7FF] border-[#2F5BEA]'
-                        : 'bg-white border-[#E8EAF0] hover:border-[#BFD3FF]'
+                        ? 'bg-[#F4F7FF] border-[#2457ED]'
+                        : 'bg-white border-[#DCE7F9] hover:border-[#BFD3FF]'
                     }`}
                   >
-                    <p className="text-xs sm:text-sm font-extrabold text-[#171923] tabular-nums whitespace-nowrap">
+                    <p className="text-xs sm:text-sm font-extrabold text-[#142348] tabular-nums whitespace-nowrap">
                       {opt.label}
                     </p>
-                    <p className="text-[10px] font-bold text-[#16A66A] tabular-nums whitespace-nowrap">
+                    <p className="text-[10px] font-bold text-[#0BA877] tabular-nums whitespace-nowrap">
                       Lãi gộp +{Math.round(margin / 1000)}k
                     </p>
-                    <p className="text-[10px] font-semibold text-[#64748B] tabular-nums whitespace-nowrap">
+                    <p className="text-[10px] font-semibold text-[#71809C] tabular-nums whitespace-nowrap">
                       ~{opt.baseDemand} khách
                     </p>
                   </button>
                 );
               })}
             </div>
-            <p className="text-[11px] text-[#64748B]">{selectedPriceObj.tagline}</p>
+            <p className="text-[11px] text-[#71809C]">{selectedPriceObj.tagline}</p>
           </section>
 
           {/* STEP 3: Tình huống kinh doanh */}
-          <section className="bg-white rounded-[22px] p-4 border border-[#E8EAF0] shadow-xs space-y-3">
+          <section className="bg-white rounded-[22px] p-4 fintech-card space-y-3">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 min-w-0">
                 <span className="w-6 h-6 rounded-full bg-[#F97316] text-white text-[11px] font-extrabold flex items-center justify-center shrink-0">
                   3
                 </span>
-                <h3 className="text-sm font-extrabold text-[#171923]">Tình huống hôm nay</h3>
+                <h3 className="text-sm font-extrabold text-[#142348]">Tình huống hôm nay</h3>
               </div>
               <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#EA580C] bg-[#FFF4E5] px-2 py-0.5 rounded-full whitespace-nowrap shrink-0">
                 {currentDayData.tag}
@@ -716,10 +716,10 @@ export const StickyRiceGameView: React.FC<StickyRiceGameViewProps> = ({
             </div>
 
             <div className="space-y-1">
-              <p className="text-sm font-extrabold text-[#171923] leading-snug">
+              <p className="text-sm font-extrabold text-[#142348] leading-snug">
                 {currentDayData.title}
               </p>
-              <p className="text-xs text-[#64748B] leading-relaxed">
+              <p className="text-xs text-[#71809C] leading-relaxed">
                 {currentDayData.description}
               </p>
             </div>
@@ -741,24 +741,24 @@ export const StickyRiceGameView: React.FC<StickyRiceGameViewProps> = ({
                     onClick={() => setTacticId(tac.id)}
                     className={`w-full text-left rounded-2xl p-3 border-2 transition-all space-y-1 ${
                       isSelected
-                        ? 'bg-[#F4F7FF] border-[#2F5BEA]'
+                        ? 'bg-[#F4F7FF] border-[#2457ED]'
                         : !preview.canAfford
                         ? 'bg-[#F8FAFC] border-[#E2E8F0] opacity-55 cursor-not-allowed'
-                        : 'bg-white border-[#E8EAF0] hover:border-[#BFD3FF]'
+                        : 'bg-white border-[#DCE7F9] hover:border-[#BFD3FF]'
                     }`}
                   >
                     <div className="flex items-start justify-between gap-2">
-                      <span className="text-xs font-extrabold text-[#171923] leading-snug">
+                      <span className="text-xs font-extrabold text-[#142348] leading-snug">
                         {tac.id}. {tac.label}
                       </span>
                     </div>
-                    <p className="text-[11px] text-[#64748B] leading-relaxed">
+                    <p className="text-[11px] text-[#71809C] leading-relaxed">
                       {tac.description}
                     </p>
                     <div className="flex flex-wrap items-center justify-between gap-1 pt-0.5 text-[10px] font-bold">
-                      <span className="text-[#2F5BEA]">{tac.impactHint}</span>
+                      <span className="text-[#2457ED]">{tac.impactHint}</span>
                       {!preview.canAfford && (
-                        <span className="text-[#EF4444]">Không đủ tiền mặt</span>
+                        <span className="text-[#F04452]">Không đủ tiền mặt</span>
                       )}
                     </div>
                   </button>
@@ -770,21 +770,21 @@ export const StickyRiceGameView: React.FC<StickyRiceGameViewProps> = ({
             <div
               className={`rounded-2xl p-3 border text-xs space-y-1 ${
                 upfrontPreview.canAfford
-                  ? 'bg-[#FAFBFD] border-[#E8EAF0]'
+                  ? 'bg-[#FAFBFD] border-[#DCE7F9]'
                   : 'bg-[#FEF2F2] border-[#FECACA]'
               }`}
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[#64748B] font-semibold">Tổng chi thực tế hôm nay:</span>
+                <span className="text-[#71809C] font-semibold">Tổng chi thực tế hôm nay:</span>
                 <span
                   className={`font-extrabold tabular-nums whitespace-nowrap ${
-                    upfrontPreview.canAfford ? 'text-[#171923]' : 'text-[#EF4444]'
+                    upfrontPreview.canAfford ? 'text-[#142348]' : 'text-[#F04452]'
                   }`}
                 >
                   {formatStickyRiceVnd(upfrontPreview.totalCost)}
                 </span>
               </div>
-              <p className="text-[11px] text-[#64748B]">
+              <p className="text-[11px] text-[#71809C]">
                 Gồm hàng ({formatStickyRiceVnd(upfrontPreview.variableCost)}) + vận hành ({formatStickyRiceVnd(upfrontPreview.fixedCost)})
                 {upfrontPreview.eventCost > 0
                   ? ` + xử lý sự kiện (${formatStickyRiceVnd(upfrontPreview.eventCost)})`
@@ -792,7 +792,7 @@ export const StickyRiceGameView: React.FC<StickyRiceGameViewProps> = ({
                 .
               </p>
               {!upfrontPreview.canAfford && (
-                <p className="text-[11px] font-bold text-[#EF4444] flex items-center gap-1 pt-0.5">
+                <p className="text-[11px] font-bold text-[#F04452] flex items-center gap-1 pt-0.5">
                   <AlertCircle className="w-3.5 h-3.5 shrink-0" />
                   <span>Không đủ tiền mặt! Hãy giảm số suất chuẩn bị hoặc đổi phương án sự kiện.</span>
                 </p>
@@ -805,7 +805,7 @@ export const StickyRiceGameView: React.FC<StickyRiceGameViewProps> = ({
               onClick={handleConfirmCurrentDay}
               className={`w-full py-3.5 px-4 rounded-2xl text-sm font-extrabold transition-all flex items-center justify-center gap-2 ${
                 upfrontPreview.canAfford
-                  ? 'bg-[#2F5BEA] hover:bg-[#244CD9] text-white shadow-sm active:scale-[0.98]'
+                  ? 'bg-gradient-to-r from-[#2457ED] to-[#378CFF] hover:brightness-[1.03] text-white shadow-[0_8px_20px_-6px_rgba(36,87,237,0.45)] active:scale-[0.98]'
                   : 'bg-[#E2E8F0] text-[#94A3B8] cursor-not-allowed'
               }`}
             >
@@ -819,18 +819,18 @@ export const StickyRiceGameView: React.FC<StickyRiceGameViewProps> = ({
         <section className="bg-white rounded-[22px] p-4 border-2 border-[#DCE6FF] shadow-xs space-y-3.5">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <span className="w-6 h-6 rounded-full bg-[#16A66A] text-white text-[11px] font-extrabold flex items-center justify-center shrink-0">
+              <span className="w-6 h-6 rounded-full bg-[#0BA877] text-white text-[11px] font-extrabold flex items-center justify-center shrink-0">
                 4
               </span>
-              <h3 className="text-sm font-extrabold text-[#171923]">
+              <h3 className="text-sm font-extrabold text-[#142348]">
                 Tổng kết Ngày {confirmedRecord.dayNumber}
               </h3>
             </div>
             <span
               className={`text-xs font-extrabold px-2.5 py-1 rounded-full tabular-nums whitespace-nowrap ${
                 confirmedRecord.profit >= 0
-                  ? 'bg-[#ECFDF5] text-[#16A66A]'
-                  : 'bg-[#FEF2F2] text-[#EF4444]'
+                  ? 'bg-[#ECFDF5] text-[#0BA877]'
+                  : 'bg-[#FEF2F2] text-[#F04452]'
               }`}
             >
               {formatSignedStickyRiceVnd(confirmedRecord.profit)}
@@ -838,15 +838,15 @@ export const StickyRiceGameView: React.FC<StickyRiceGameViewProps> = ({
           </div>
 
           <div className="grid grid-cols-3 gap-2 text-center">
-            <div className="bg-[#FAFBFD] border border-[#E8EAF0] rounded-xl p-2 min-w-0">
-              <p className="text-[10px] font-semibold text-[#64748B]">Chuẩn bị</p>
-              <p className="text-sm font-extrabold text-[#171923] tabular-nums whitespace-nowrap">
+            <div className="bg-[#FAFBFD] border border-[#DCE7F9] rounded-xl p-2 min-w-0">
+              <p className="text-[10px] font-semibold text-[#71809C]">Chuẩn bị</p>
+              <p className="text-sm font-extrabold text-[#142348] tabular-nums whitespace-nowrap">
                 {confirmedRecord.preparedPortions} suất
               </p>
             </div>
             <div className="bg-[#ECFDF5] border border-[#BBF7D0] rounded-xl p-2 min-w-0">
-              <p className="text-[10px] font-semibold text-[#16A66A]">Đã bán</p>
-              <p className="text-sm font-extrabold text-[#16A66A] tabular-nums whitespace-nowrap">
+              <p className="text-[10px] font-semibold text-[#0BA877]">Đã bán</p>
+              <p className="text-sm font-extrabold text-[#0BA877] tabular-nums whitespace-nowrap">
                 {confirmedRecord.soldPortions} suất
               </p>
             </div>
@@ -854,13 +854,13 @@ export const StickyRiceGameView: React.FC<StickyRiceGameViewProps> = ({
               className={`rounded-xl p-2 border min-w-0 ${
                 confirmedRecord.unsoldPortions > 0
                   ? 'bg-[#FFFBEB] border-[#FDE68A]'
-                  : 'bg-[#FAFBFD] border-[#E8EAF0]'
+                  : 'bg-[#FAFBFD] border-[#DCE7F9]'
               }`}
             >
-              <p className="text-[10px] font-semibold text-[#64748B]">Tồn kho</p>
+              <p className="text-[10px] font-semibold text-[#71809C]">Tồn kho</p>
               <p
                 className={`text-sm font-extrabold tabular-nums whitespace-nowrap ${
-                  confirmedRecord.unsoldPortions > 0 ? 'text-[#D97706]' : 'text-[#171923]'
+                  confirmedRecord.unsoldPortions > 0 ? 'text-[#D97706]' : 'text-[#142348]'
                 }`}
               >
                 {confirmedRecord.unsoldPortions} suất
@@ -868,38 +868,38 @@ export const StickyRiceGameView: React.FC<StickyRiceGameViewProps> = ({
             </div>
           </div>
 
-          <div className="bg-[#FAFBFD] border border-[#E8EAF0] rounded-2xl p-3 space-y-1.5 text-xs">
+          <div className="bg-[#FAFBFD] border border-[#DCE7F9] rounded-2xl p-3 space-y-1.5 text-xs">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[#64748B]">Giá bán / Nhu cầu khách:</span>
-              <span className="font-bold text-[#171923] tabular-nums whitespace-nowrap">
+              <span className="text-[#71809C]">Giá bán / Nhu cầu khách:</span>
+              <span className="font-bold text-[#142348] tabular-nums whitespace-nowrap">
                 {formatStickyRiceVnd(confirmedRecord.unitPrice)} • {confirmedRecord.effectiveDemand} khách
               </span>
             </div>
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[#64748B]">Doanh thu ({confirmedRecord.soldPortions} × {formatStickyRiceVnd(confirmedRecord.unitPrice)}):</span>
-              <span className="font-extrabold text-[#16A66A] tabular-nums whitespace-nowrap">
+              <span className="text-[#71809C]">Doanh thu ({confirmedRecord.soldPortions} × {formatStickyRiceVnd(confirmedRecord.unitPrice)}):</span>
+              <span className="font-extrabold text-[#0BA877] tabular-nums whitespace-nowrap">
                 +{formatStickyRiceVnd(confirmedRecord.revenue)}
               </span>
             </div>
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[#64748B]">Tổng chi phí đã ghi nhận:</span>
-              <span className="font-extrabold text-[#EF4444] tabular-nums whitespace-nowrap">
+              <span className="text-[#71809C]">Tổng chi phí đã ghi nhận:</span>
+              <span className="font-extrabold text-[#F04452] tabular-nums whitespace-nowrap">
                 -{formatStickyRiceVnd(confirmedRecord.totalCost)}
               </span>
             </div>
-            <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-[#E8EAF0]">
-              <span className="font-bold text-[#171923]">Lợi nhuận ngày {confirmedRecord.dayNumber}:</span>
+            <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-[#DCE7F9]">
+              <span className="font-bold text-[#142348]">Lợi nhuận ngày {confirmedRecord.dayNumber}:</span>
               <span
                 className={`font-extrabold tabular-nums whitespace-nowrap ${
-                  confirmedRecord.profit >= 0 ? 'text-[#16A66A]' : 'text-[#EF4444]'
+                  confirmedRecord.profit >= 0 ? 'text-[#0BA877]' : 'text-[#F04452]'
                 }`}
               >
                 {formatSignedStickyRiceVnd(confirmedRecord.profit)}
               </span>
             </div>
             <div className="flex items-center justify-between gap-2">
-              <span className="font-bold text-[#171923]">Tiền mặt cuối ngày:</span>
-              <span className="font-extrabold text-[#2F5BEA] tabular-nums whitespace-nowrap">
+              <span className="font-bold text-[#142348]">Tiền mặt cuối ngày:</span>
+              <span className="font-extrabold text-[#2457ED] tabular-nums whitespace-nowrap">
                 {formatStickyRiceVnd(confirmedRecord.endingCash)}
               </span>
             </div>
@@ -917,7 +917,7 @@ export const StickyRiceGameView: React.FC<StickyRiceGameViewProps> = ({
           <button
             type="button"
             onClick={onAdvanceDay}
-            className="w-full py-3.5 px-4 rounded-2xl bg-[#2F5BEA] hover:bg-[#244CD9] text-white text-sm font-extrabold transition-all active:scale-[0.98] shadow-sm flex items-center justify-center gap-2"
+            className="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-[#2457ED] to-[#378CFF] hover:brightness-[1.03] text-white text-sm font-extrabold transition-all active:scale-[0.98] shadow-[0_8px_20px_-6px_rgba(36,87,237,0.45)] flex items-center justify-center gap-2"
           >
             <span>
               {gameState.currentDay < STICKY_RICE_CONFIG.totalDays
@@ -929,8 +929,8 @@ export const StickyRiceGameView: React.FC<StickyRiceGameViewProps> = ({
         </section>
       )}
 
-      <div className="bg-white border border-[#E8EAF0] rounded-2xl p-3 text-[11px] text-[#64748B] flex items-start gap-2">
-        <Info className="w-4 h-4 text-[#2F5BEA] shrink-0 mt-0.5" />
+      <div className="bg-white border border-[#DCE7F9] rounded-2xl p-3 text-[11px] text-[#71809C] flex items-start gap-2">
+        <Info className="w-4 h-4 text-[#2457ED] shrink-0 mt-0.5" />
         <span>Tiến độ trò chơi được lưu trên thiết bị này, chưa đồng bộ Cloud.</span>
       </div>
     </div>

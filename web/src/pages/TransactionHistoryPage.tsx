@@ -1,14 +1,23 @@
 import React, { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { PageHeader } from '../components/layout/PageHeader';
 import { TransactionItem } from '../components/TransactionItem';
 import { BottomNavigation } from '../components/BottomNavigation';
 import { LoadingState } from '../components/common/LoadingState';
 import { EmptyState } from '../components/common/EmptyState';
-import { Search, ChevronLeft, ChevronRight, SlidersHorizontal } from 'lucide-react';
+import {
+  Search,
+  ChevronLeft,
+  ChevronRight,
+  SlidersHorizontal,
+  X,
+  ArrowDownLeft,
+  ArrowUpRight,
+} from 'lucide-react';
 import { useTransactions } from '../hooks/useTransactions';
+import { DEFAULT_CATEGORIES } from '../services/categoryService';
 import { TransactionType, Transaction } from '../types/transaction';
 import { formatCurrency } from '../utils/finance';
+import { formatTransactionDateGroupLabel } from '../utils/transactionFormat';
 
 /**
  * Loại bỏ dấu tiếng Việt để tìm kiếm không phân biệt có dấu / không dấu
@@ -24,41 +33,23 @@ export function removeVietnameseTones(str: string): string {
     .trim();
 }
 
-/**
- * Tạo nhãn gom nhóm ngày thông minh dựa trên ngày giao dịch thực tế
- */
-function formatDateGroupLabel(dateStr: string): string {
-  const today = new Date();
-  const todayStr = today.toISOString().split('T')[0];
-
-  const yesterday = new Date();
-  yesterday.setDate(yesterday.getDate() - 1);
-  const yesterdayStr = yesterday.toISOString().split('T')[0];
-
-  const parts = dateStr.split('-');
-  const dayMonth = parts.length === 3 ? `${parts[2]}/${parts[1]}` : dateStr;
-
-  if (dateStr === todayStr) {
-    return `Hôm nay, ${dayMonth}`;
-  }
-  if (dateStr === yesterdayStr) {
-    return `Hôm qua, ${dayMonth}`;
-  }
-  return parts.length === 3 ? `${dayMonth}/${parts[0]}` : dateStr;
-}
+type SortOrder = 'newest' | 'amount_desc';
 
 export const TransactionHistoryPage: React.FC = () => {
   const navigate = useNavigate();
   const { transactions, loading } = useTransactions();
 
+  const today = new Date();
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedType, setSelectedType] = useState<'all' | TransactionType>('all');
+  const [selectedCategoryId, setSelectedCategoryId] = useState<string>('all');
+  const [sortOrder, setSortOrder] = useState<SortOrder>('newest');
+  const [showFilters, setShowFilters] = useState<boolean>(false);
 
-  // Quản lý tháng / năm chọn để lọc (mặc định tháng 11/2026 hoặc tháng hiện tại)
-  const [selectedYear, setSelectedYear] = useState<number>(2026);
-  const [selectedMonth, setSelectedMonth] = useState<number>(11);
+  // Quản lý tháng / năm chọn để lọc (mặc định tháng hiện tại)
+  const [selectedYear, setSelectedYear] = useState<number>(today.getFullYear());
+  const [selectedMonth, setSelectedMonth] = useState<number>(today.getMonth() + 1);
 
-  // Điều hướng tháng trước
   const handlePrevMonth = () => {
     if (selectedMonth === 1) {
       setSelectedMonth(12);
@@ -68,7 +59,6 @@ export const TransactionHistoryPage: React.FC = () => {
     }
   };
 
-  // Điều hướng tháng kế tiếp
   const handleNextMonth = () => {
     if (selectedMonth === 12) {
       setSelectedMonth(1);
@@ -78,32 +68,66 @@ export const TransactionHistoryPage: React.FC = () => {
     }
   };
 
-  // Chuỗi định dạng tháng để so sánh (YYYY-MM)
   const currentMonthFilterStr = `${selectedYear}-${String(selectedMonth).padStart(2, '0')}`;
   const currentMonthDisplay = `Tháng ${selectedMonth}/${selectedYear}`;
 
-  // Lọc giao dịch kết hợp: Tháng + Loại giao dịch + Tìm kiếm tiếng Việt không dấu
+  const filterCategories = useMemo(() => {
+    if (selectedType === 'all') return DEFAULT_CATEGORIES;
+    return DEFAULT_CATEGORIES.filter((c) => c.type === selectedType);
+  }, [selectedType]);
+
+  const activeAdvancedFilterCount =
+    (selectedCategoryId !== 'all' ? 1 : 0) + (sortOrder !== 'newest' ? 1 : 0);
+
+  const hasAnyFilter =
+    searchTerm.trim().length > 0 ||
+    selectedType !== 'all' ||
+    selectedCategoryId !== 'all' ||
+    sortOrder !== 'newest';
+
+  const handleResetFilters = () => {
+    setSearchTerm('');
+    setSelectedType('all');
+    setSelectedCategoryId('all');
+    setSortOrder('newest');
+  };
+
+  // Lọc giao dịch kết hợp: Tháng + Loại + Danh mục + Tìm kiếm tiếng Việt không dấu
   const filtered = useMemo(() => {
     const normalizedSearch = removeVietnameseTones(searchTerm);
 
-    return transactions.filter((tx) => {
-      // 1. Lọc theo tháng
-      const matchesMonth = tx.date && tx.date.startsWith(currentMonthFilterStr);
-
-      // 2. Lọc theo loại (all, income, expense)
+    const list = transactions.filter((tx) => {
+      const matchesMonth = Boolean(tx.date && tx.date.startsWith(currentMonthFilterStr));
       const matchesType = selectedType === 'all' || tx.type === selectedType;
+      const matchesCategory =
+        selectedCategoryId === 'all' || tx.categoryId === selectedCategoryId;
 
-      // 3. Lọc theo tìm kiếm (không dấu, không phân biệt hoa thường)
       let matchesSearch = true;
       if (normalizedSearch) {
-        const categoryMatch = removeVietnameseTones(tx.categoryName || '').includes(normalizedSearch);
-        const noteMatch = tx.note ? removeVietnameseTones(tx.note).includes(normalizedSearch) : false;
+        const categoryMatch = removeVietnameseTones(tx.categoryName || '').includes(
+          normalizedSearch
+        );
+        const noteMatch = tx.note
+          ? removeVietnameseTones(tx.note).includes(normalizedSearch)
+          : false;
         matchesSearch = categoryMatch || noteMatch;
       }
 
-      return matchesMonth && matchesType && matchesSearch;
+      return matchesMonth && matchesType && matchesCategory && matchesSearch;
     });
-  }, [transactions, currentMonthFilterStr, selectedType, searchTerm]);
+
+    if (sortOrder === 'amount_desc') {
+      return [...list].sort((a, b) => b.amount - a.amount);
+    }
+    return list;
+  }, [
+    transactions,
+    currentMonthFilterStr,
+    selectedType,
+    selectedCategoryId,
+    searchTerm,
+    sortOrder,
+  ]);
 
   // Tính tổng thu / tổng chi theo danh sách đã lọc
   const totalIncome = useMemo(
@@ -122,133 +146,356 @@ export const TransactionHistoryPage: React.FC = () => {
     [filtered]
   );
 
-  // Gom nhóm giao dịch theo ngày
+  // Gom nhóm giao dịch theo ngày thực tế (local calendar date)
   const grouped = useMemo(() => {
-    return filtered.reduce((groups, tx) => {
-      const groupKey = formatDateGroupLabel(tx.date);
-      if (!groups[groupKey]) {
-        groups[groupKey] = [];
-      }
-      groups[groupKey].push(tx);
-      return groups;
-    }, {} as Record<string, Transaction[]>);
+    return filtered.reduce(
+      (groups, tx) => {
+        const groupKey = formatTransactionDateGroupLabel(tx.date);
+        if (!groups[groupKey]) {
+          groups[groupKey] = [];
+        }
+        groups[groupKey].push(tx);
+        return groups;
+      },
+      {} as Record<string, Transaction[]>
+    );
   }, [filtered]);
 
   return (
-    <div className="flex-1 flex flex-col justify-between bg-[#F7F8FC] text-[#171923]">
-      <div>
-        <PageHeader title="Giao dịch" showBack={false} />
+    <div className="flex-1 flex flex-col justify-between horizon-page-bg text-[#142348]">
+      <div className="flex-1">
+        {/* Blue Horizon Hero Header with Integrated Search & Type Switcher */}
+        <section className="relative overflow-hidden horizon-header-bg rounded-b-[28px] px-4 sm:px-5 pt-4 pb-8 text-white shadow-[0_14px_30px_-14px_rgba(18,63,199,0.52)]">
+          <div className="pointer-events-none absolute -top-12 -right-10 w-44 h-44 rounded-full bg-[#79BDFF]/25 blur-2xl" />
+          <div className="pointer-events-none absolute -bottom-10 -left-10 w-36 h-36 rounded-full bg-white/10 blur-2xl" />
 
-        <div className="p-4 space-y-4">
-          {/* Ô Tìm kiếm */}
-          <div className="flex items-center gap-2">
-            <div className="relative flex-1">
-              <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#858A9B]" />
-              <input
-                type="text"
-                placeholder="Tìm theo danh mục, ghi chú (có/không dấu)..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full py-2.5 pl-10 pr-4 bg-white border border-[#E8EAF0] rounded-xl text-xs sm:text-sm font-medium outline-none focus:border-[#2F5BEA] shadow-2xs"
-              />
+          <div className="relative z-10 space-y-3.5">
+            {/* Title Row */}
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <h1 className="text-[20px] font-bold tracking-[-0.02em] leading-tight">
+                  Giao dịch
+                </h1>
+                <p className="text-xs text-white/80 font-medium mt-0.5">
+                  Quản lý thu chi chi tiết theo tháng
+                </p>
+              </div>
+              {!loading && (
+                <span className="text-xs font-bold text-white bg-white/18 border border-white/25 px-3 py-1 rounded-full font-tabular backdrop-blur-xs">
+                  {filtered.length} mục
+                </span>
+              )}
             </div>
-            <button
-              type="button"
-              className="p-2.5 rounded-xl bg-white border border-[#E8EAF0] text-[#171923] shadow-2xs hover:bg-gray-50 transition-colors"
-              aria-label="Lọc"
+
+            {/* Search Input + Advanced Filter Button */}
+            <div className="flex items-center gap-2">
+              <div className="relative flex-1 min-w-0">
+                <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#71809C] pointer-events-none" />
+                <input
+                  type="text"
+                  placeholder="Tìm danh mục, ghi chú..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  aria-label="Tìm kiếm giao dịch"
+                  className="w-full py-2.5 pl-10 pr-9 bg-white border border-white/80 focus:ring-2 focus:ring-white/60 rounded-[15px] text-[13px] font-medium text-[#142348] placeholder:text-[#8E9BB3] outline-none transition-all shadow-[0_6px_16px_-8px_rgba(9,32,115,0.4)]"
+                />
+                {searchTerm && (
+                  <button
+                    type="button"
+                    onClick={() => setSearchTerm('')}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-[#EAF3FF] text-[#71809C] hover:text-[#142348] flex items-center justify-center transition-colors cursor-pointer"
+                    aria-label="Xóa từ khóa tìm kiếm"
+                  >
+                    <X className="w-3 h-3" />
+                  </button>
+                )}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setShowFilters((prev) => !prev)}
+                aria-expanded={showFilters}
+                aria-label="Bộ lọc nâng cao"
+                className={`relative w-10 h-10 rounded-[15px] border flex items-center justify-center transition-all shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 ${
+                  showFilters || activeAdvancedFilterCount > 0
+                    ? 'bg-white text-[#2457ED] border-white shadow-sm'
+                    : 'bg-white/18 border-white/25 text-white hover:bg-white/28 backdrop-blur-xs'
+                }`}
+              >
+                <SlidersHorizontal className="w-4 h-4 stroke-[2.1]" />
+                {activeAdvancedFilterCount > 0 && (
+                  <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[#F59E0B] text-white text-[10px] font-bold flex items-center justify-center font-tabular shadow-xs">
+                    {activeAdvancedFilterCount}
+                  </span>
+                )}
+              </button>
+            </div>
+
+            {/* Glassy Segmented Control: Tất cả / Thu nhập / Chi tiêu */}
+            <div
+              role="tablist"
+              aria-label="Lọc theo loại giao dịch"
+              className="bg-white/16 border border-white/20 backdrop-blur-xs p-1 rounded-[15px] grid grid-cols-3 gap-1 text-center text-xs font-bold"
             >
-              <SlidersHorizontal className="w-4 h-4" />
-            </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={selectedType === 'all'}
+                onClick={() => {
+                  setSelectedType('all');
+                  setSelectedCategoryId('all');
+                }}
+                className={`py-2 rounded-[11px] transition-all cursor-pointer ${
+                  selectedType === 'all'
+                    ? 'bg-white text-[#2457ED] shadow-xs'
+                    : 'text-white/85 hover:text-white'
+                }`}
+              >
+                Tất cả
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={selectedType === 'income'}
+                onClick={() => {
+                  setSelectedType('income');
+                  if (
+                    selectedCategoryId !== 'all' &&
+                    !DEFAULT_CATEGORIES.some(
+                      (c) => c.id === selectedCategoryId && c.type === 'income'
+                    )
+                  ) {
+                    setSelectedCategoryId('all');
+                  }
+                }}
+                className={`py-2 rounded-[11px] transition-all cursor-pointer ${
+                  selectedType === 'income'
+                    ? 'bg-[#0BA877] text-white shadow-xs'
+                    : 'text-white/85 hover:text-white'
+                }`}
+              >
+                Thu nhập
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={selectedType === 'expense'}
+                onClick={() => {
+                  setSelectedType('expense');
+                  if (
+                    selectedCategoryId !== 'all' &&
+                    !DEFAULT_CATEGORIES.some(
+                      (c) => c.id === selectedCategoryId && c.type === 'expense'
+                    )
+                  ) {
+                    setSelectedCategoryId('all');
+                  }
+                }}
+                className={`py-2 rounded-[11px] transition-all cursor-pointer ${
+                  selectedType === 'expense'
+                    ? 'bg-[#F04452] text-white shadow-xs'
+                    : 'text-white/85 hover:text-white'
+                }`}
+              >
+                Chi tiêu
+              </button>
+            </div>
+          </div>
+        </section>
+
+        {/* Main Content overlapping gently over Blue Horizon header */}
+        <div className="px-4 sm:px-5 -mt-4 pb-10 space-y-3.5 relative z-20">
+          {/* Month Selector + Tổng thu / Tổng chi Card */}
+          <div className="fintech-card rounded-[22px] overflow-hidden">
+            <div className="flex items-center justify-between px-3 py-2.5 border-b border-[#EDF3FC]">
+              <button
+                type="button"
+                onClick={handlePrevMonth}
+                className="w-8 h-8 rounded-xl flex items-center justify-center text-[#71809C] hover:bg-[#EAF3FF] hover:text-[#2457ED] active:scale-95 transition-all cursor-pointer"
+                aria-label="Tháng trước"
+              >
+                <ChevronLeft className="w-4 h-4 stroke-[2.3]" />
+              </button>
+              <span className="text-[14px] font-bold text-[#142348] font-tabular">
+                {currentMonthDisplay}
+              </span>
+              <button
+                type="button"
+                onClick={handleNextMonth}
+                className="w-8 h-8 rounded-xl flex items-center justify-center text-[#71809C] hover:bg-[#EAF3FF] hover:text-[#2457ED] active:scale-95 transition-all cursor-pointer"
+                aria-label="Tháng tiếp theo"
+              >
+                <ChevronRight className="w-4 h-4 stroke-[2.3]" />
+              </button>
+            </div>
+
+            <div className="grid grid-cols-2 divide-x divide-[#EDF3FC]">
+              <div className="px-4 py-3 space-y-1 bg-gradient-to-br from-white to-[#F3FCF8]">
+                <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#71809C]">
+                  <span className="w-4 h-4 rounded-md bg-[#DFF7EE] text-[#0BA877] flex items-center justify-center">
+                    <ArrowDownLeft className="w-3 h-3 stroke-[2.5]" />
+                  </span>
+                  <span>Tổng thu</span>
+                </div>
+                <p className="text-[14px] sm:text-[15px] font-extrabold text-[#0BA877] font-tabular truncate">
+                  +{formatCurrency(totalIncome)}
+                </p>
+              </div>
+
+              <div className="px-4 py-3 space-y-1 bg-gradient-to-br from-white to-[#FFF5F6]">
+                <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#71809C]">
+                  <span className="w-4 h-4 rounded-md bg-[#FFE7EA] text-[#F04452] flex items-center justify-center">
+                    <ArrowUpRight className="w-3 h-3 stroke-[2.5]" />
+                  </span>
+                  <span>Tổng chi</span>
+                </div>
+                <p className="text-[14px] sm:text-[15px] font-extrabold text-[#F04452] font-tabular truncate">
+                  -{formatCurrency(totalExpense)}
+                </p>
+              </div>
+            </div>
           </div>
 
-          {/* Bộ lọc Loại giao dịch (Tất cả / Thu nhập / Chi tiêu) */}
-          <div className="bg-[#F0F2F5] p-1 rounded-xl grid grid-cols-3 gap-1 text-center font-bold text-xs">
-            <button
-              type="button"
-              onClick={() => setSelectedType('all')}
-              className={`py-2 rounded-lg transition-all ${
-                selectedType === 'all'
-                  ? 'bg-[#2F5BEA] text-white shadow-xs'
-                  : 'text-[#858A9B] hover:text-[#171923]'
-              }`}
-            >
-              Tất cả
-            </button>
-            <button
-              type="button"
-              onClick={() => setSelectedType('income')}
-              className={`py-2 rounded-lg transition-all ${
-                selectedType === 'income'
-                  ? 'bg-[#16A66A] text-white shadow-xs'
-                  : 'text-[#858A9B] hover:text-[#171923]'
-              }`}
-            >
-              Thu nhập
-            </button>
-            <button
-              type="button"
-              onClick={() => setSelectedType('expense')}
-              className={`py-2 rounded-lg transition-all ${
-                selectedType === 'expense'
-                  ? 'bg-[#EF4444] text-white shadow-xs'
-                  : 'text-[#858A9B] hover:text-[#171923]'
-              }`}
-            >
-              Chi tiêu
-            </button>
-          </div>
+          {/* Expandable Quick Filter Panel */}
+          {showFilters && (
+            <div className="fintech-card rounded-[20px] p-4 space-y-3 academy-fade-in">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold text-[#142348]">Bộ lọc nhanh</span>
+                {hasAnyFilter && (
+                  <button
+                    type="button"
+                    onClick={handleResetFilters}
+                    className="text-[11px] font-bold text-[#2457ED] hover:underline cursor-pointer"
+                  >
+                    Đặt lại
+                  </button>
+                )}
+              </div>
 
-          {/* Bộ chọn tháng (Mũi tên trái / phải) */}
-          <div className="flex items-center justify-between bg-white rounded-2xl p-3 border border-[#E8EAF0] text-xs font-semibold shadow-2xs">
-            <button
-              type="button"
-              onClick={handlePrevMonth}
-              className="p-1 text-gray-500 hover:text-[#2F5BEA] active:scale-95 transition-transform"
-              aria-label="Tháng trước"
-            >
-              <ChevronLeft className="w-4 h-4" />
-            </button>
-            <span className="text-[#171923] font-bold">{currentMonthDisplay}</span>
-            <button
-              type="button"
-              onClick={handleNextMonth}
-              className="p-1 text-gray-500 hover:text-[#2F5BEA] active:scale-95 transition-transform"
-              aria-label="Tháng tiếp theo"
-            >
-              <ChevronRight className="w-4 h-4" />
-            </button>
-          </div>
+              <div className="space-y-1.5">
+                <span className="text-[11px] font-semibold text-[#71809C] block">Sắp xếp</span>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setSortOrder('newest')}
+                    className={`py-2 px-3 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                      sortOrder === 'newest'
+                        ? 'bg-[#EAF3FF] border-[#2457ED] text-[#2457ED]'
+                        : 'bg-[#F5F9FF] border-transparent text-[#71809C] hover:text-[#142348]'
+                    }`}
+                  >
+                    Mới nhất
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setSortOrder('amount_desc')}
+                    className={`py-2 px-3 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                      sortOrder === 'amount_desc'
+                        ? 'bg-[#EAF3FF] border-[#2457ED] text-[#2457ED]'
+                        : 'bg-[#F5F9FF] border-transparent text-[#71809C] hover:text-[#142348]'
+                    }`}
+                  >
+                    Số tiền cao nhất
+                  </button>
+                </div>
+              </div>
 
-          {/* Tổng thu nhập & Tổng chi tiêu của tháng/bộ lọc */}
-          <div className="flex items-center justify-between px-2 text-xs font-bold">
-            <span className="text-[#16A66A]">+{formatCurrency(totalIncome)}</span>
-            <span className="text-[#EF4444]">-{formatCurrency(totalExpense)}</span>
-          </div>
+              <div className="space-y-1.5">
+                <span className="text-[11px] font-semibold text-[#71809C] block">Danh mục</span>
+                <div className="flex flex-wrap gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedCategoryId('all')}
+                    className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-all cursor-pointer ${
+                      selectedCategoryId === 'all'
+                        ? 'bg-[#2457ED] border-[#2457ED] text-white'
+                        : 'bg-[#F5F9FF] border-[#DCE7F9] text-[#71809C] hover:text-[#142348]'
+                    }`}
+                  >
+                    Tất cả
+                  </button>
+                  {filterCategories.map((cat) => (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      onClick={() => setSelectedCategoryId(cat.id)}
+                      className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-all cursor-pointer ${
+                        selectedCategoryId === cat.id
+                          ? 'bg-[#2457ED] border-[#2457ED] text-white'
+                          : 'bg-[#F5F9FF] border-[#DCE7F9] text-[#71809C] hover:text-[#142348]'
+                      }`}
+                    >
+                      {cat.name}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
 
-          {/* Danh sách giao dịch hoặc trạng thái Loading / Trống */}
+          {/* Transactions List or Loading / Empty State */}
           {loading ? (
             <LoadingState message="Đang tải lịch sử giao dịch..." />
           ) : filtered.length === 0 ? (
-            <EmptyState description="Không tìm thấy giao dịch nào phù hợp trong tháng này." />
+            <EmptyState
+              title="Chưa có giao dịch phù hợp"
+              description={
+                hasAnyFilter
+                  ? 'Không có giao dịch nào khớp với bộ lọc hiện tại trong tháng này.'
+                  : `Bạn chưa ghi nhận giao dịch nào trong ${currentMonthDisplay.toLowerCase()}.`
+              }
+              action={
+                hasAnyFilter ? (
+                  <button
+                    type="button"
+                    onClick={handleResetFilters}
+                    className="px-4 py-2 rounded-xl bg-[#EAF3FF] text-[#2457ED] text-xs font-bold hover:bg-[#DCEBFF] transition-colors cursor-pointer"
+                  >
+                    Xóa bộ lọc
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => navigate('/transactions/new')}
+                    className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#2457ED] to-[#378CFF] text-white text-xs font-bold hover:brightness-105 transition-all cursor-pointer"
+                  >
+                    Thêm giao dịch mới
+                  </button>
+                )
+              }
+            />
           ) : (
-            <div className="space-y-4 pt-1">
+            <div className="space-y-4 pt-0.5">
               {Object.entries(grouped).map(([dateLabel, items]) => (
-                <div key={dateLabel} className="space-y-1.5">
-                  <h4 className="text-xs font-bold text-[#858A9B] px-1">
-                    {dateLabel}
-                  </h4>
-                  <div className="bg-white rounded-[20px] p-2 border border-[#E8EAF0] shadow-2xs divide-y divide-[#F0F2F5]">
+                <section key={dateLabel} className="space-y-2">
+                  <div className="flex items-center justify-between px-1">
+                    <h4 className="text-xs font-bold text-[#5C6D8A] tracking-[0.01em]">
+                      {dateLabel}
+                    </h4>
+                    <span className="text-[11px] font-semibold text-[#71809C] bg-white/80 border border-[#DCE7F9] px-2 py-0.5 rounded-full font-tabular">
+                      {items.length} giao dịch
+                    </span>
+                  </div>
+                  <div className="fintech-card rounded-[20px] px-2.5 py-1 divide-y divide-[#EDF3FC]">
                     {items.map((tx) => (
                       <div
                         key={tx.id}
                         onClick={() => navigate(`/transactions/${tx.id}/edit`)}
-                        className="cursor-pointer"
+                        role="button"
+                        tabIndex={0}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            navigate(`/transactions/${tx.id}/edit`);
+                          }
+                        }}
+                        className="cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2457ED]/30 rounded-2xl"
                       >
-                        <TransactionItem transaction={tx} />
+                        <TransactionItem transaction={tx} subtitleMode="grouped" />
                       </div>
                     ))}
                   </div>
-                </div>
+                </section>
               ))}
             </div>
           )}

@@ -52,7 +52,7 @@ function SimulatedCreditCardHeroSvg() {
       aria-label="Thẻ tín dụng mô phỏng giáo dục"
     >
       <circle cx="68" cy="56" r="44" fill="#E0F2FE" />
-      <rect x="16" y="28" width="104" height="62" rx="12" fill="#2F5BEA" />
+      <rect x="16" y="28" width="104" height="62" rx="12" fill="#2457ED" />
       <rect x="16" y="42" width="104" height="10" fill="#1E3A8A" opacity="0.45" />
       {/* Chip */}
       <rect x="28" y="48" width="16" height="12" rx="3" fill="#FDE047" />
@@ -165,7 +165,7 @@ export const CreditCardGameView: React.FC<CreditCardGameViewProps> = ({
           <button
             type="button"
             onClick={onBackToHardCases}
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-[#2F5BEA] hover:text-[#2149D8] bg-white border border-[#E8EAF0] px-3 py-2 rounded-xl shadow-2xs active:scale-95 transition-all whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-[#2457ED] hover:text-[#1B46D4] bg-white border border-[#DCE7F9] px-3 py-2 rounded-xl shadow-2xs active:scale-95 transition-all whitespace-nowrap shrink-0"
           >
             <ChevronLeft className="w-4 h-4 stroke-[2.5]" />
             <span>Quay về Hồ sơ khó</span>
@@ -176,20 +176,20 @@ export const CreditCardGameView: React.FC<CreditCardGameViewProps> = ({
           </span>
         </div>
 
-        <section className="bg-white rounded-[24px] p-4 sm:p-5 border border-[#E8EAF0] shadow-xs text-center space-y-4">
+        <section className="bg-white rounded-[24px] p-4 sm:p-5 fintech-card text-center space-y-4">
           <div className="flex items-center justify-center gap-2">
             <SimulatedCreditCardHeroSvg />
             <ViBeMascot variant="hero" className="w-24 h-22 shrink-0" />
           </div>
 
           <div className="space-y-1">
-            <h2 className="text-lg sm:text-xl font-extrabold text-[#171923] tracking-tight">
+            <h2 className="text-lg sm:text-xl font-extrabold text-[#142348] tracking-tight">
               Thẻ tín dụng không phải tiền miễn phí
             </h2>
             <p className="text-xs font-extrabold text-[#EA580C]">
               &ldquo;{CREDIT_CARD_CONFIG.subtitle}&rdquo;
             </p>
-            <p className="text-xs sm:text-[13px] text-[#64748B] leading-relaxed pt-1">
+            <p className="text-xs sm:text-[13px] text-[#71809C] leading-relaxed pt-1">
               Trải nghiệm <strong>3 kỳ sao kê</strong> với hạn mức giả lập <strong>10.000.000 đ</strong> và ngân sách trả thẻ <strong>4.500.000 đ/kỳ</strong> để hiểu tận gốc cách dư nợ, lãi suất và phí phát sinh.
             </p>
           </div>
@@ -200,15 +200,15 @@ export const CreditCardGameView: React.FC<CreditCardGameViewProps> = ({
               <p className="text-xs sm:text-sm font-extrabold text-[#0369A1] tabular-nums whitespace-nowrap">
                 10.000.000 đ
               </p>
-              <p className="text-[10px] font-semibold text-[#64748B]">Hạn mức demo</p>
+              <p className="text-[10px] font-semibold text-[#71809C]">Hạn mức demo</p>
             </div>
 
             <div className="bg-[#F4F7FF] border border-[#DCE6FF] rounded-2xl px-1.5 py-2.5 space-y-1 min-w-0">
-              <Calendar className="w-4 h-4 text-[#2F5BEA] mx-auto" />
-              <p className="text-xs sm:text-sm font-extrabold text-[#171923] tabular-nums whitespace-nowrap">
+              <Calendar className="w-4 h-4 text-[#2457ED] mx-auto" />
+              <p className="text-xs sm:text-sm font-extrabold text-[#142348] tabular-nums whitespace-nowrap">
                 3 kỳ sao kê
               </p>
-              <p className="text-[10px] font-semibold text-[#64748B]">Thời lượng</p>
+              <p className="text-[10px] font-semibold text-[#71809C]">Thời lượng</p>
             </div>
 
             <div className="bg-[#FFF4E5] border border-[#FED7AA] rounded-2xl px-1.5 py-2.5 space-y-1 min-w-0">
@@ -216,12 +216,12 @@ export const CreditCardGameView: React.FC<CreditCardGameViewProps> = ({
               <p className="text-xs sm:text-sm font-extrabold text-[#EA580C] tabular-nums whitespace-nowrap">
                 2%/tháng
               </p>
-              <p className="text-[10px] font-semibold text-[#64748B]">Lãi mô phỏng</p>
+              <p className="text-[10px] font-semibold text-[#71809C]">Lãi mô phỏng</p>
             </div>
           </div>
 
-          <div className="bg-[#FAFBFD] border border-[#E8EAF0] rounded-2xl p-3.5 text-left space-y-1.5 text-xs text-[#475569]">
-            <p className="font-extrabold text-[#171923]">Quy tắc mô phỏng giáo dục (minh bạch):</p>
+          <div className="bg-[#FAFBFD] border border-[#DCE7F9] rounded-2xl p-3.5 text-left space-y-1.5 text-xs text-[#475569]">
+            <p className="font-extrabold text-[#142348]">Quy tắc mô phỏng giáo dục (minh bạch):</p>
             <ul className="space-y-1 list-disc pl-4">
               <li>
                 <strong>Miễn lãi:</strong> Thanh toán 100% dư nợ sao kê đúng hạn → 0 đ lãi, 0 đ phí.
@@ -241,7 +241,7 @@ export const CreditCardGameView: React.FC<CreditCardGameViewProps> = ({
           <button
             type="button"
             onClick={onStartGame}
-            className="w-full py-3.5 px-4 rounded-2xl bg-[#2F5BEA] hover:bg-[#244CD9] text-white text-sm font-extrabold transition-all active:scale-[0.98] shadow-sm flex items-center justify-center gap-2"
+            className="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-[#2457ED] to-[#378CFF] hover:brightness-[1.03] text-white text-sm font-extrabold transition-all active:scale-[0.98] shadow-[0_8px_20px_-6px_rgba(36,87,237,0.45)] flex items-center justify-center gap-2"
           >
             <CreditCard className="w-4 h-4 shrink-0" />
             <span>Bắt đầu 3 kỳ sao kê</span>
@@ -266,26 +266,26 @@ export const CreditCardGameView: React.FC<CreditCardGameViewProps> = ({
           <button
             type="button"
             onClick={onBackToHardCases}
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-[#2F5BEA] hover:text-[#2149D8] bg-white border border-[#E8EAF0] px-3 py-2 rounded-xl shadow-2xs active:scale-95 transition-all whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-[#2457ED] hover:text-[#1B46D4] bg-white border border-[#DCE7F9] px-3 py-2 rounded-xl shadow-2xs active:scale-95 transition-all whitespace-nowrap shrink-0"
           >
             <ChevronLeft className="w-4 h-4 stroke-[2.5]" />
             <span>Quay về Hồ sơ khó</span>
           </button>
 
-          <span className="text-[11px] font-bold text-[#64748B] bg-white border border-[#E8EAF0] px-2.5 py-1.5 rounded-xl whitespace-nowrap shrink-0">
+          <span className="text-[11px] font-bold text-[#71809C] bg-white border border-[#DCE7F9] px-2.5 py-1.5 rounded-xl whitespace-nowrap shrink-0">
             Hoàn thành 3/3 kỳ
           </span>
         </div>
 
-        <section className="bg-white rounded-[24px] p-4 sm:p-5 border border-[#E8EAF0] shadow-xs space-y-4">
+        <section className="bg-white rounded-[24px] p-4 sm:p-5 fintech-card space-y-4">
           <div className="text-center space-y-2">
             <div
               className={`w-14 h-14 rounded-full mx-auto flex items-center justify-center ${
                 isGood
-                  ? 'bg-[#ECFDF5] text-[#16A66A]'
+                  ? 'bg-[#ECFDF5] text-[#0BA877]'
                   : isMid
                   ? 'bg-[#FFFBEB] text-[#D97706]'
-                  : 'bg-[#FEF2F2] text-[#EF4444]'
+                  : 'bg-[#FEF2F2] text-[#F04452]'
               }`}
             >
               {isGood ? (
@@ -300,19 +300,19 @@ export const CreditCardGameView: React.FC<CreditCardGameViewProps> = ({
             <span
               className={`inline-block text-[11px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full ${
                 isGood
-                  ? 'bg-[#ECFDF5] text-[#16A66A]'
+                  ? 'bg-[#ECFDF5] text-[#0BA877]'
                   : isMid
                   ? 'bg-[#FFFBEB] text-[#B45309]'
-                  : 'bg-[#FEF2F2] text-[#EF4444]'
+                  : 'bg-[#FEF2F2] text-[#F04452]'
               }`}
             >
               {outcome.badgeText}
             </span>
 
-            <h2 className="text-lg font-extrabold text-[#171923] leading-snug">
+            <h2 className="text-lg font-extrabold text-[#142348] leading-snug">
               {outcome.title}
             </h2>
-            <p className="text-xs sm:text-[13px] text-[#64748B] leading-relaxed">
+            <p className="text-xs sm:text-[13px] text-[#71809C] leading-relaxed">
               {outcome.summary}
             </p>
           </div>
@@ -320,15 +320,15 @@ export const CreditCardGameView: React.FC<CreditCardGameViewProps> = ({
           {/* 5 Required Summary Metrics */}
           <div className="grid grid-cols-2 gap-2.5">
             <div className="bg-[#F4F7FF] border border-[#DCE6FF] rounded-2xl p-3 min-w-0">
-              <p className="text-[11px] font-semibold text-[#64748B]">Tổng tiền đã chi</p>
-              <p className="text-sm sm:text-base font-extrabold text-[#171923] mt-0.5 tabular-nums whitespace-nowrap">
+              <p className="text-[11px] font-semibold text-[#71809C]">Tổng tiền đã chi</p>
+              <p className="text-sm sm:text-base font-extrabold text-[#142348] mt-0.5 tabular-nums whitespace-nowrap">
                 {formatCreditVnd(gameState.totalSpent)}
               </p>
             </div>
 
             <div className="bg-[#ECFDF5] border border-[#BBF7D0] rounded-2xl p-3 min-w-0">
-              <p className="text-[11px] font-semibold text-[#64748B]">Tổng tiền đã thanh toán</p>
-              <p className="text-sm sm:text-base font-extrabold text-[#16A66A] mt-0.5 tabular-nums whitespace-nowrap">
+              <p className="text-[11px] font-semibold text-[#71809C]">Tổng tiền đã thanh toán</p>
+              <p className="text-sm sm:text-base font-extrabold text-[#0BA877] mt-0.5 tabular-nums whitespace-nowrap">
                 {formatCreditVnd(gameState.totalPaid)}
               </p>
             </div>
@@ -340,17 +340,17 @@ export const CreditCardGameView: React.FC<CreditCardGameViewProps> = ({
                   : 'bg-[#ECFDF5] border-[#BBF7D0]'
               }`}
             >
-              <p className="text-[11px] font-semibold text-[#64748B]">Tổng lãi & phí giả lập</p>
+              <p className="text-[11px] font-semibold text-[#71809C]">Tổng lãi & phí giả lập</p>
               <p
                 className={`text-sm sm:text-base font-extrabold mt-0.5 tabular-nums whitespace-nowrap ${
                   gameState.totalInterest + gameState.totalLateFees > 0
                     ? 'text-[#EA580C]'
-                    : 'text-[#16A66A]'
+                    : 'text-[#0BA877]'
                 }`}
               >
                 {formatCreditVnd(gameState.totalInterest + gameState.totalLateFees)}
               </p>
-              <p className="text-[10px] text-[#64748B] tabular-nums whitespace-nowrap">
+              <p className="text-[10px] text-[#71809C] tabular-nums whitespace-nowrap">
                 Lãi {formatCreditVnd(gameState.totalInterest)} • Phí {formatCreditVnd(gameState.totalLateFees)}
               </p>
             </div>
@@ -362,15 +362,15 @@ export const CreditCardGameView: React.FC<CreditCardGameViewProps> = ({
                   : 'bg-[#ECFDF5] border-[#BBF7D0]'
               }`}
             >
-              <p className="text-[11px] font-semibold text-[#64748B]">Dư nợ còn lại</p>
+              <p className="text-[11px] font-semibold text-[#71809C]">Dư nợ còn lại</p>
               <p
                 className={`text-sm sm:text-base font-extrabold mt-0.5 tabular-nums whitespace-nowrap ${
-                  gameState.currentBalance > 0 ? 'text-[#EF4444]' : 'text-[#16A66A]'
+                  gameState.currentBalance > 0 ? 'text-[#F04452]' : 'text-[#0BA877]'
                 }`}
               >
                 {formatCreditVnd(gameState.currentBalance)}
               </p>
-              <p className="text-[10px] text-[#64748B] tabular-nums whitespace-nowrap">
+              <p className="text-[10px] text-[#71809C] tabular-nums whitespace-nowrap">
                 Hoàn thành {gameState.history.length}/3 kỳ
               </p>
             </div>
@@ -383,27 +383,27 @@ export const CreditCardGameView: React.FC<CreditCardGameViewProps> = ({
             </p>
           </div>
 
-          <div className="bg-[#FAFBFD] border border-[#E8EAF0] rounded-2xl p-3 text-xs text-[#475569] leading-relaxed flex items-start gap-2">
-            <Sparkles className="w-4 h-4 text-[#2F5BEA] shrink-0 mt-0.5" />
+          <div className="bg-[#FAFBFD] border border-[#DCE7F9] rounded-2xl p-3 text-xs text-[#475569] leading-relaxed flex items-start gap-2">
+            <Sparkles className="w-4 h-4 text-[#2457ED] shrink-0 mt-0.5" />
             <span>{outcome.takeaway}</span>
           </div>
 
           {/* 3-Cycle Statement History */}
           <div className="space-y-2">
-            <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#64748B]">
+            <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#71809C]">
               Lịch sử 3 kỳ sao kê
             </h3>
             <div className="space-y-1.5">
               {gameState.history.map((item) => (
                 <div
                   key={item.cycleNumber}
-                  className="bg-[#FAFBFD] border border-[#E8EAF0] rounded-xl p-2.5 text-xs flex items-start justify-between gap-2"
+                  className="bg-[#FAFBFD] border border-[#DCE7F9] rounded-xl p-2.5 text-xs flex items-start justify-between gap-2"
                 >
                   <div className="min-w-0">
-                    <p className="font-bold text-[#171923]">
+                    <p className="font-bold text-[#142348]">
                       Kỳ {item.cycleNumber} (Hạn {item.dueDateLabel})
                     </p>
-                    <p className="text-[11px] text-[#64748B] truncate">
+                    <p className="text-[11px] text-[#71809C] truncate">
                       Sao kê {formatCreditVnd(item.statementBalance)} • Trả {formatCreditVnd(item.paymentAmount)}
                     </p>
                   </div>
@@ -412,12 +412,12 @@ export const CreditCardGameView: React.FC<CreditCardGameViewProps> = ({
                       className={`font-extrabold ${
                         item.interestCharged + item.lateFeeCharged > 0
                           ? 'text-[#EA580C]'
-                          : 'text-[#16A66A]'
+                          : 'text-[#0BA877]'
                       }`}
                     >
                       Lãi/phí: {formatCreditVnd(item.interestCharged + item.lateFeeCharged)}
                     </p>
-                    <p className="text-[10px] font-semibold text-[#64748B]">
+                    <p className="text-[10px] font-semibold text-[#71809C]">
                       Nợ cuối kỳ: {formatCreditVnd(item.closingBalance)}
                     </p>
                   </div>
@@ -430,7 +430,7 @@ export const CreditCardGameView: React.FC<CreditCardGameViewProps> = ({
             <button
               type="button"
               onClick={onRestartGame}
-              className="w-full py-3.5 px-4 rounded-2xl bg-[#2F5BEA] hover:bg-[#244CD9] text-white text-sm font-extrabold transition-all active:scale-[0.98] shadow-sm flex items-center justify-center gap-2"
+              className="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-[#2457ED] to-[#378CFF] hover:brightness-[1.03] text-white text-sm font-extrabold transition-all active:scale-[0.98] shadow-[0_8px_20px_-6px_rgba(36,87,237,0.45)] flex items-center justify-center gap-2"
             >
               <RotateCcw className="w-4 h-4 shrink-0" />
               <span>Chơi lại từ đầu</span>
@@ -439,15 +439,15 @@ export const CreditCardGameView: React.FC<CreditCardGameViewProps> = ({
             <button
               type="button"
               onClick={onBackToHardCases}
-              className="w-full py-3 px-4 rounded-2xl bg-white hover:bg-[#F4F7FF] text-[#2F5BEA] border border-[#DCE6FF] text-xs sm:text-sm font-bold transition-all active:scale-[0.98]"
+              className="w-full py-3 px-4 rounded-2xl bg-white hover:bg-[#F4F7FF] text-[#2457ED] border border-[#DCE6FF] text-xs sm:text-sm font-bold transition-all active:scale-[0.98]"
             >
               Quay về Hồ sơ khó
             </button>
           </div>
         </section>
 
-        <div className="bg-white border border-[#E8EAF0] rounded-2xl p-3 text-[11px] text-[#64748B] flex items-start gap-2">
-          <Info className="w-4 h-4 text-[#2F5BEA] shrink-0 mt-0.5" />
+        <div className="bg-white border border-[#DCE7F9] rounded-2xl p-3 text-[11px] text-[#71809C] flex items-start gap-2">
+          <Info className="w-4 h-4 text-[#2457ED] shrink-0 mt-0.5" />
           <span>
             Mô phỏng giáo dục dùng lãi suất đơn giản hóa 2%/tháng (không đại diện biểu phí ngân hàng thực tế). Tiến độ trò chơi được lưu trên thiết bị này, chưa đồng bộ Cloud.
           </span>
@@ -508,7 +508,7 @@ export const CreditCardGameView: React.FC<CreditCardGameViewProps> = ({
         <button
           type="button"
           onClick={onBackToHardCases}
-          className="inline-flex items-center gap-1 text-xs font-bold text-[#2F5BEA] hover:text-[#2149D8] bg-white border border-[#E8EAF0] px-2.5 py-2 rounded-xl shadow-2xs active:scale-95 transition-all whitespace-nowrap shrink-0"
+          className="inline-flex items-center gap-1 text-xs font-bold text-[#2457ED] hover:text-[#1B46D4] bg-white border border-[#DCE7F9] px-2.5 py-2 rounded-xl shadow-2xs active:scale-95 transition-all whitespace-nowrap shrink-0"
         >
           <ChevronLeft className="w-4 h-4 stroke-[2.5]" />
           <span>Hồ sơ khó</span>
@@ -521,7 +521,7 @@ export const CreditCardGameView: React.FC<CreditCardGameViewProps> = ({
         <button
           type="button"
           onClick={() => setConfirmRestartOpen((prev) => !prev)}
-          className="inline-flex items-center gap-1 text-[11px] font-bold text-[#64748B] hover:text-[#171923] bg-white border border-[#E8EAF0] px-2.5 py-2 rounded-xl active:scale-95 transition-all whitespace-nowrap shrink-0"
+          className="inline-flex items-center gap-1 text-[11px] font-bold text-[#71809C] hover:text-[#142348] bg-white border border-[#DCE7F9] px-2.5 py-2 rounded-xl active:scale-95 transition-all whitespace-nowrap shrink-0"
         >
           <RotateCcw className="w-3.5 h-3.5" />
           <span>Chơi lại</span>
@@ -547,7 +547,7 @@ export const CreditCardGameView: React.FC<CreditCardGameViewProps> = ({
             <button
               type="button"
               onClick={() => setConfirmRestartOpen(false)}
-              className="px-3 py-1.5 rounded-xl bg-white border border-[#E8EAF0] text-[#475569] font-bold"
+              className="px-3 py-1.5 rounded-xl bg-white border border-[#DCE7F9] text-[#475569] font-bold"
             >
               Hủy
             </button>
@@ -564,7 +564,7 @@ export const CreditCardGameView: React.FC<CreditCardGameViewProps> = ({
             <div
               key={c.cycleNumber}
               className={`h-2 rounded-full transition-all ${
-                isDone ? 'bg-[#16A66A]' : isCurrent ? 'bg-[#0284C7]' : 'bg-[#E2E8F0]'
+                isDone ? 'bg-[#0BA877]' : isCurrent ? 'bg-[#0284C7]' : 'bg-[#E2E8F0]'
               }`}
             />
           );
@@ -572,7 +572,7 @@ export const CreditCardGameView: React.FC<CreditCardGameViewProps> = ({
       </div>
 
       {/* Simulated Credit Card HUD */}
-      <section className="rounded-[22px] bg-gradient-to-br from-[#1E3A8A] via-[#2F5BEA] to-[#0284C7] text-white p-4 shadow-sm space-y-3">
+      <section className="rounded-[22px] bg-gradient-to-br from-[#123FC7] via-[#2457ED] to-[#378CFF] text-white p-4 shadow-[0_14px_30px_-10px_rgba(18,63,199,0.52)] space-y-3">
         <div className="flex items-center justify-between gap-2">
           <div className="min-w-0">
             <p className="text-[10px] font-bold uppercase tracking-wider text-blue-100">
@@ -612,27 +612,27 @@ export const CreditCardGameView: React.FC<CreditCardGameViewProps> = ({
       {!confirmedRecord ? (
         <div className="space-y-3.5">
           {/* Step 1: Spending Decision */}
-          <section className="bg-white rounded-[22px] p-4 border border-[#E8EAF0] shadow-xs space-y-3">
+          <section className="bg-white rounded-[22px] p-4 fintech-card space-y-3">
             <div className="space-y-1">
               <div className="flex flex-wrap items-center justify-between gap-1.5">
                 <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#0369A1] bg-[#E0F2FE] px-2.5 py-0.5 rounded-full">
                   {currentCycleData.tag}
                 </span>
-                <span className="text-[10px] font-bold text-[#64748B] tabular-nums whitespace-nowrap">
+                <span className="text-[10px] font-bold text-[#71809C] tabular-nums whitespace-nowrap">
                   Sao kê {currentCycleData.statementDateLabel} • Hạn {currentCycleData.dueDateLabel}
                 </span>
               </div>
-              <h3 className="text-base font-extrabold text-[#171923] leading-snug">
+              <h3 className="text-base font-extrabold text-[#142348] leading-snug">
                 {currentCycleData.title}
               </h3>
-              <p className="text-xs text-[#64748B] leading-relaxed">
+              <p className="text-xs text-[#71809C] leading-relaxed">
                 {currentCycleData.description}
               </p>
             </div>
 
             {gameState.currentCycle === 1 ? (
               <div className="space-y-2">
-                <p className="text-xs font-extrabold text-[#171923]">
+                <p className="text-xs font-extrabold text-[#142348]">
                   Chọn các khoản chi bằng thẻ trong Kỳ 1 (không vượt 10.000.000 đ):
                 </p>
                 {CYCLE_1_PURCHASE_ITEMS.map((item) => {
@@ -649,10 +649,10 @@ export const CreditCardGameView: React.FC<CreditCardGameViewProps> = ({
                       onClick={() => toggleCycle1Item(item.id, item.amount)}
                       className={`w-full text-left rounded-2xl p-3 border-2 transition-all space-y-1 ${
                         checked
-                          ? 'bg-[#F4F7FF] border-[#2F5BEA]'
+                          ? 'bg-[#F4F7FF] border-[#2457ED]'
                           : wouldExceed
                           ? 'bg-[#FEF2F2]/50 border-[#FECACA]'
-                          : 'bg-white border-[#E8EAF0] hover:border-[#BFD3FF]'
+                          : 'bg-white border-[#DCE7F9] hover:border-[#BFD3FF]'
                       }`}
                     >
                       <div className="flex items-start justify-between gap-2">
@@ -660,21 +660,21 @@ export const CreditCardGameView: React.FC<CreditCardGameViewProps> = ({
                           <span
                             className={`w-5 h-5 rounded-md flex items-center justify-center shrink-0 mt-0.5 border ${
                               checked
-                                ? 'bg-[#2F5BEA] border-[#2F5BEA] text-white'
+                                ? 'bg-[#2457ED] border-[#2457ED] text-white'
                                 : 'bg-white border-[#CBD5E1]'
                             }`}
                           >
                             {checked && <Check className="w-3.5 h-3.5 stroke-[3]" />}
                           </span>
-                          <span className="text-xs font-extrabold text-[#171923] leading-snug">
+                          <span className="text-xs font-extrabold text-[#142348] leading-snug">
                             {item.label}
                           </span>
                         </div>
-                        <span className="text-xs font-extrabold text-[#EF4444] bg-[#FEF2F2] px-2 py-0.5 rounded-lg tabular-nums whitespace-nowrap shrink-0">
+                        <span className="text-xs font-extrabold text-[#F04452] bg-[#FEF2F2] px-2 py-0.5 rounded-lg tabular-nums whitespace-nowrap shrink-0">
                           {formatCreditVnd(item.amount)}
                         </span>
                       </div>
-                      <p className="text-[11px] text-[#64748B] pl-7 leading-relaxed">
+                      <p className="text-[11px] text-[#71809C] pl-7 leading-relaxed">
                         {item.description}
                       </p>
                     </button>
@@ -683,7 +683,7 @@ export const CreditCardGameView: React.FC<CreditCardGameViewProps> = ({
               </div>
             ) : (
               <div className="space-y-2">
-                <p className="text-xs font-extrabold text-[#171923]">
+                <p className="text-xs font-extrabold text-[#142348]">
                   Quyết định chi tiêu mới trong Kỳ {gameState.currentCycle}:
                 </p>
                 {currentCycleData.spendingOptions.map((opt) => {
@@ -701,25 +701,25 @@ export const CreditCardGameView: React.FC<CreditCardGameViewProps> = ({
                       }}
                       className={`w-full text-left rounded-2xl p-3 border-2 transition-all space-y-1 ${
                         isSelected
-                          ? 'bg-[#F4F7FF] border-[#2F5BEA]'
+                          ? 'bg-[#F4F7FF] border-[#2457ED]'
                           : exceedsLimit
                           ? 'bg-[#F8FAFC] border-[#E2E8F0] opacity-55 cursor-not-allowed'
-                          : 'bg-white border-[#E8EAF0] hover:border-[#BFD3FF]'
+                          : 'bg-white border-[#DCE7F9] hover:border-[#BFD3FF]'
                       }`}
                     >
                       <div className="flex items-start justify-between gap-2">
-                        <span className="text-xs font-extrabold text-[#171923] leading-snug">
+                        <span className="text-xs font-extrabold text-[#142348] leading-snug">
                           {opt.label}
                         </span>
-                        <span className="text-xs font-extrabold text-[#2F5BEA] tabular-nums whitespace-nowrap shrink-0">
+                        <span className="text-xs font-extrabold text-[#2457ED] tabular-nums whitespace-nowrap shrink-0">
                           {opt.amount > 0 ? `+${formatCreditVnd(opt.amount)}` : '0 đ'}
                         </span>
                       </div>
-                      <p className="text-[11px] text-[#64748B] leading-relaxed">
+                      <p className="text-[11px] text-[#71809C] leading-relaxed">
                         {opt.description}
                       </p>
                       {exceedsLimit && (
-                        <p className="text-[10px] font-bold text-[#EF4444]">
+                        <p className="text-[10px] font-bold text-[#F04452]">
                           Vượt hạn mức khả dụng ({formatCreditVnd(gameState.availableLimit)})
                         </p>
                       )}
@@ -738,11 +738,11 @@ export const CreditCardGameView: React.FC<CreditCardGameViewProps> = ({
           </section>
 
           {/* Step 2: Live Statement Preview & Payment Plan */}
-          <section className="bg-white rounded-[22px] p-4 border border-[#E8EAF0] shadow-xs space-y-3">
+          <section className="bg-white rounded-[22px] p-4 fintech-card space-y-3">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-1.5">
-                <Receipt className="w-4 h-4 text-[#2F5BEA]" />
-                <h3 className="text-sm font-extrabold text-[#171923]">
+                <Receipt className="w-4 h-4 text-[#2457ED]" />
+                <h3 className="text-sm font-extrabold text-[#142348]">
                   Bảng sao kê Kỳ {gameState.currentCycle}
                 </h3>
               </div>
@@ -751,41 +751,41 @@ export const CreditCardGameView: React.FC<CreditCardGameViewProps> = ({
               </span>
             </div>
 
-            <div className="bg-[#FAFBFD] border border-[#E8EAF0] rounded-2xl p-3 space-y-1.5 text-xs">
+            <div className="bg-[#FAFBFD] border border-[#DCE7F9] rounded-2xl p-3 space-y-1.5 text-xs">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[#64748B]">Dư nợ đầu kỳ (kèm lãi/phí kỳ trước):</span>
-                <span className="font-bold text-[#171923] tabular-nums whitespace-nowrap">
+                <span className="text-[#71809C]">Dư nợ đầu kỳ (kèm lãi/phí kỳ trước):</span>
+                <span className="font-bold text-[#142348] tabular-nums whitespace-nowrap">
                   {formatCreditVnd(gameState.currentBalance)}
                 </span>
               </div>
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[#64748B]">Mua sắm trong kỳ {gameState.currentCycle}:</span>
-                <span className="font-bold text-[#EF4444] tabular-nums whitespace-nowrap">
+                <span className="text-[#71809C]">Mua sắm trong kỳ {gameState.currentCycle}:</span>
+                <span className="font-bold text-[#F04452] tabular-nums whitespace-nowrap">
                   +{formatCreditVnd(cycleNewPurchases)}
                 </span>
               </div>
-              <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-[#E8EAF0]">
-                <span className="font-extrabold text-[#171923]">Tổng dư nợ sao kê kỳ này:</span>
-                <span className="font-extrabold text-[#2F5BEA] tabular-nums whitespace-nowrap">
+              <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-[#DCE7F9]">
+                <span className="font-extrabold text-[#142348]">Tổng dư nợ sao kê kỳ này:</span>
+                <span className="font-extrabold text-[#2457ED] tabular-nums whitespace-nowrap">
                   {formatCreditVnd(projectedStatementBalance)}
                 </span>
               </div>
               <div className="flex items-center justify-between gap-2 text-[11px]">
-                <span className="text-[#64748B]">Thanh toán tối thiểu (5%):</span>
+                <span className="text-[#71809C]">Thanh toán tối thiểu (5%):</span>
                 <span className="font-bold text-[#EA580C] tabular-nums whitespace-nowrap">
                   {formatCreditVnd(currentMinPay)}
                 </span>
               </div>
               <div className="flex items-center justify-between gap-2 text-[11px]">
-                <span className="text-[#64748B]">Ngân sách tiền mặt trả thẻ/kỳ:</span>
-                <span className="font-bold text-[#16A66A] tabular-nums whitespace-nowrap">
+                <span className="text-[#71809C]">Ngân sách tiền mặt trả thẻ/kỳ:</span>
+                <span className="font-bold text-[#0BA877] tabular-nums whitespace-nowrap">
                   {formatCreditVnd(CREDIT_CARD_CONFIG.monthlyPaymentBudget)}
                 </span>
               </div>
             </div>
 
             <div className="space-y-2">
-              <p className="text-xs font-extrabold text-[#171923]">
+              <p className="text-xs font-extrabold text-[#142348]">
                 Chọn phương án thanh toán sao kê Kỳ {gameState.currentCycle}:
               </p>
               {paymentQuotes.map((q) => {
@@ -798,21 +798,21 @@ export const CreditCardGameView: React.FC<CreditCardGameViewProps> = ({
                     onClick={() => setSelectedPaymentPlan(q.id)}
                     className={`w-full text-left rounded-2xl p-3 border-2 transition-all space-y-1 ${
                       isSelected
-                        ? 'bg-[#F4F7FF] border-[#2F5BEA]'
+                        ? 'bg-[#F4F7FF] border-[#2457ED]'
                         : !q.available
                         ? 'bg-[#F8FAFC] border-[#E2E8F0] opacity-55 cursor-not-allowed'
-                        : 'bg-white border-[#E8EAF0] hover:border-[#BFD3FF]'
+                        : 'bg-white border-[#DCE7F9] hover:border-[#BFD3FF]'
                     }`}
                   >
                     <div className="flex items-start justify-between gap-2">
-                      <span className="text-xs font-extrabold text-[#171923] leading-snug">
+                      <span className="text-xs font-extrabold text-[#142348] leading-snug">
                         {q.label}
                       </span>
                       <span
                         className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full tabular-nums whitespace-nowrap shrink-0 ${
                           q.projectedInterest + q.projectedLateFee === 0
-                            ? 'bg-[#ECFDF5] text-[#16A66A]'
-                            : 'bg-[#FEF2F2] text-[#EF4444]'
+                            ? 'bg-[#ECFDF5] text-[#0BA877]'
+                            : 'bg-[#FEF2F2] text-[#F04452]'
                         }`}
                       >
                         {q.projectedInterest + q.projectedLateFee === 0
@@ -820,7 +820,7 @@ export const CreditCardGameView: React.FC<CreditCardGameViewProps> = ({
                           : `+${formatCreditVnd(q.projectedInterest + q.projectedLateFee)} lãi/phí`}
                       </span>
                     </div>
-                    <p className="text-[11px] text-[#64748B] leading-relaxed">
+                    <p className="text-[11px] text-[#71809C] leading-relaxed">
                       {q.disabledReason ?? q.description}
                     </p>
                   </button>
@@ -834,7 +834,7 @@ export const CreditCardGameView: React.FC<CreditCardGameViewProps> = ({
               onClick={handleConfirmCurrentCycle}
               className={`w-full py-3.5 px-4 rounded-2xl text-sm font-extrabold transition-all flex items-center justify-center gap-2 ${
                 selectedQuoteObj
-                  ? 'bg-[#2F5BEA] hover:bg-[#244CD9] text-white shadow-sm active:scale-[0.98]'
+                  ? 'bg-gradient-to-r from-[#2457ED] to-[#378CFF] hover:brightness-[1.03] text-white shadow-[0_8px_20px_-6px_rgba(36,87,237,0.45)] active:scale-[0.98]'
                   : 'bg-[#E2E8F0] text-[#94A3B8] cursor-not-allowed'
               }`}
             >
@@ -846,14 +846,14 @@ export const CreditCardGameView: React.FC<CreditCardGameViewProps> = ({
         /* POST-CONFIRM STATEMENT RECEIPT */
         <section className="bg-white rounded-[22px] p-4 border-2 border-[#DCE6FF] shadow-xs space-y-3.5">
           <div className="flex items-center justify-between gap-2">
-            <h3 className="text-sm font-extrabold text-[#171923]">
+            <h3 className="text-sm font-extrabold text-[#142348]">
               Kết quả sao kê Kỳ {confirmedRecord.cycleNumber}
             </h3>
             <span
               className={`text-[11px] font-extrabold px-2.5 py-1 rounded-full whitespace-nowrap ${
                 confirmedRecord.interestCharged + confirmedRecord.lateFeeCharged === 0
-                  ? 'bg-[#ECFDF5] text-[#16A66A]'
-                  : 'bg-[#FEF2F2] text-[#EF4444]'
+                  ? 'bg-[#ECFDF5] text-[#0BA877]'
+                  : 'bg-[#FEF2F2] text-[#F04452]'
               }`}
             >
               {confirmedRecord.interestCharged + confirmedRecord.lateFeeCharged === 0
@@ -862,40 +862,40 @@ export const CreditCardGameView: React.FC<CreditCardGameViewProps> = ({
             </span>
           </div>
 
-          <div className="bg-[#FAFBFD] border border-[#E8EAF0] rounded-2xl p-3 space-y-1.5 text-xs">
+          <div className="bg-[#FAFBFD] border border-[#DCE7F9] rounded-2xl p-3 space-y-1.5 text-xs">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[#64748B]">Dư nợ đầu kỳ:</span>
-              <span className="font-bold text-[#171923] tabular-nums whitespace-nowrap">
+              <span className="text-[#71809C]">Dư nợ đầu kỳ:</span>
+              <span className="font-bold text-[#142348] tabular-nums whitespace-nowrap">
                 {formatCreditVnd(confirmedRecord.openingBalance)}
               </span>
             </div>
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[#64748B]">Mua sắm trong kỳ:</span>
-              <span className="font-bold text-[#EF4444] tabular-nums whitespace-nowrap">
+              <span className="text-[#71809C]">Mua sắm trong kỳ:</span>
+              <span className="font-bold text-[#F04452] tabular-nums whitespace-nowrap">
                 +{formatCreditVnd(confirmedRecord.newPurchases)}
               </span>
             </div>
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[#64748B]">Đã thanh toán:</span>
-              <span className="font-bold text-[#16A66A] tabular-nums whitespace-nowrap">
+              <span className="text-[#71809C]">Đã thanh toán:</span>
+              <span className="font-bold text-[#0BA877] tabular-nums whitespace-nowrap">
                 -{formatCreditVnd(confirmedRecord.paymentAmount)}
               </span>
             </div>
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[#64748B]">Lãi giả lập (2%/tháng trên phần chưa trả):</span>
+              <span className="text-[#71809C]">Lãi giả lập (2%/tháng trên phần chưa trả):</span>
               <span className="font-bold text-[#EA580C] tabular-nums whitespace-nowrap">
                 +{formatCreditVnd(confirmedRecord.interestCharged)}
               </span>
             </div>
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[#64748B]">Phí trễ hạn giả lập:</span>
-              <span className="font-bold text-[#EF4444] tabular-nums whitespace-nowrap">
+              <span className="text-[#71809C]">Phí trễ hạn giả lập:</span>
+              <span className="font-bold text-[#F04452] tabular-nums whitespace-nowrap">
                 +{formatCreditVnd(confirmedRecord.lateFeeCharged)}
               </span>
             </div>
-            <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-[#E8EAF0]">
-              <span className="font-extrabold text-[#171923]">Dư nợ chuyển sang kỳ sau:</span>
-              <span className="font-extrabold text-[#2F5BEA] tabular-nums whitespace-nowrap">
+            <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-[#DCE7F9]">
+              <span className="font-extrabold text-[#142348]">Dư nợ chuyển sang kỳ sau:</span>
+              <span className="font-extrabold text-[#2457ED] tabular-nums whitespace-nowrap">
                 {formatCreditVnd(confirmedRecord.closingBalance)}
               </span>
             </div>
@@ -913,7 +913,7 @@ export const CreditCardGameView: React.FC<CreditCardGameViewProps> = ({
           <button
             type="button"
             onClick={onAdvanceCycle}
-            className="w-full py-3.5 px-4 rounded-2xl bg-[#2F5BEA] hover:bg-[#244CD9] text-white text-sm font-extrabold transition-all active:scale-[0.98] shadow-sm flex items-center justify-center gap-2"
+            className="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-[#2457ED] to-[#378CFF] hover:brightness-[1.03] text-white text-sm font-extrabold transition-all active:scale-[0.98] shadow-[0_8px_20px_-6px_rgba(36,87,237,0.45)] flex items-center justify-center gap-2"
           >
             <span>
               {gameState.currentCycle < CREDIT_CARD_CONFIG.totalCycles
@@ -925,8 +925,8 @@ export const CreditCardGameView: React.FC<CreditCardGameViewProps> = ({
         </section>
       )}
 
-      <div className="bg-white border border-[#E8EAF0] rounded-2xl p-3 text-[11px] text-[#64748B] flex items-start gap-2">
-        <Info className="w-4 h-4 text-[#2F5BEA] shrink-0 mt-0.5" />
+      <div className="bg-white border border-[#DCE7F9] rounded-2xl p-3 text-[11px] text-[#71809C] flex items-start gap-2">
+        <Info className="w-4 h-4 text-[#2457ED] shrink-0 mt-0.5" />
         <span>
           Mô phỏng giáo dục (lãi suất giả lập 2%/tháng, không đại diện ngân hàng thật). Tiến độ trò chơi được lưu trên thiết bị này, chưa đồng bộ Cloud.
         </span>
