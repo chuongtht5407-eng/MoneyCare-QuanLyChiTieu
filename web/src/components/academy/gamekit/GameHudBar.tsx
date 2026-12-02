@@ -144,12 +144,12 @@ const StatTile: React.FC<{ item: HudStatItem }> = ({ item }) => {
   return (
     <div
       key={shakeTick > 0 && item.danger ? `shake-${shakeTick}` : 'static'}
-      className={`relative rounded-[14px] px-2 py-2 border transition-all text-center min-w-0 ${
+      className={`relative rounded-[16px] px-2 py-2 border transition-all text-center min-w-0 ${
         item.danger
           ? 'bg-[#FFF5F5] border-[#FCA5A5] shadow-[0_0_0_2px_rgba(239,68,68,0.14)] game-danger-shake'
           : item.previewAffected
-          ? 'bg-[#F0F6FF] border-[#60A5FA] shadow-[0_4px_12px_-6px_rgba(36,87,237,0.35)]'
-          : 'bg-white border-[#DCE7F9]'
+          ? 'bg-[#F0F6FF] border-[#60A5FA] shadow-[0_6px_16px_-8px_rgba(37,99,235,0.35)]'
+          : 'bg-white border-[#DCE7F9]/90 shadow-[0_6px_16px_-10px_rgba(37,99,235,0.16)]'
       }`}
     >
       {/* Floating Delta Popup */}

@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { TransactionItem } from '../components/TransactionItem';
 import { BottomNavigation } from '../components/BottomNavigation';
@@ -12,12 +12,22 @@ import {
   X,
   ArrowDownLeft,
   ArrowUpRight,
+  List,
+  CalendarDays,
 } from 'lucide-react';
 import { useTransactions } from '../hooks/useTransactions';
 import { DEFAULT_CATEGORIES } from '../services/categoryService';
-import { TransactionType, Transaction } from '../types/transaction';
+import { TransactionType, Transaction, TransactionMediaRecord } from '../types/transaction';
 import { formatCurrency } from '../utils/finance';
 import { formatTransactionDateGroupLabel } from '../utils/transactionFormat';
+import {
+  getAllTransactionMediaForUser,
+  subscribeTransactionMediaChanges,
+} from '../services/transactionMediaService';
+import { useAuth } from '../hooks/useAuth';
+import { CalendarDaySummary, buildMonthCalendarGrid } from '../utils/calendarUtils';
+import { PhotoCalendarView } from '../components/transactions/PhotoCalendarView';
+import { DayTransactionsBottomSheet } from '../components/transactions/DayTransactionsBottomSheet';
 
 /**
  * Loại bỏ dấu tiếng Việt để tìm kiếm không phân biệt có dấu / không dấu
@@ -34,21 +44,68 @@ export function removeVietnameseTones(str: string): string {
 }
 
 type SortOrder = 'newest' | 'amount_desc';
+type HistoryViewMode = 'list' | 'calendar';
+
+const SHOW_DAILY_AMOUNTS_KEY = 'moneycare_calendar_show_daily_amount_v1';
+
+function loadShowDailyAmountsPref(): boolean {
+  try {
+    const raw = localStorage.getItem(SHOW_DAILY_AMOUNTS_KEY);
+    if (raw === 'false') return false;
+    return true;
+  } catch {
+    return true;
+  }
+}
 
 export const TransactionHistoryPage: React.FC = () => {
   const navigate = useNavigate();
-  const { transactions, loading } = useTransactions();
+  const { user } = useAuth();
+  const { transactions, loading, deleteTx } = useTransactions();
 
   const today = new Date();
+  const [viewMode, setViewMode] = useState<HistoryViewMode>('list');
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedType, setSelectedType] = useState<'all' | TransactionType>('all');
   const [selectedCategoryId, setSelectedCategoryId] = useState<string>('all');
   const [sortOrder, setSortOrder] = useState<SortOrder>('newest');
   const [showFilters, setShowFilters] = useState<boolean>(false);
+  const [showDailyAmounts, setShowDailyAmounts] = useState<boolean>(loadShowDailyAmountsPref);
+
+  // IndexedDB receipt photos & locations map keyed by transactionId
+  const [mediaMap, setMediaMap] = useState<Record<string, TransactionMediaRecord>>({});
+  const [selectedCalendarDateIso, setSelectedCalendarDateIso] = useState<string | null>(null);
+  const [lightboxImageUrl, setLightboxImageUrl] = useState<string | null>(null);
 
   // Quản lý tháng / năm chọn để lọc (mặc định tháng hiện tại)
   const [selectedYear, setSelectedYear] = useState<number>(today.getFullYear());
   const [selectedMonth, setSelectedMonth] = useState<number>(today.getMonth() + 1);
+
+  const loadMediaMap = useCallback(async () => {
+    try {
+      const map = await getAllTransactionMediaForUser(user?.uid);
+      setMediaMap(map);
+    } catch {
+      // ignore IndexedDB errors
+    }
+  }, [user?.uid]);
+
+  useEffect(() => {
+    loadMediaMap();
+    const unsub = subscribeTransactionMediaChanges(() => {
+      loadMediaMap();
+    });
+    return () => unsub();
+  }, [loadMediaMap]);
+
+  const handleToggleDailyAmounts = (next: boolean) => {
+    setShowDailyAmounts(next);
+    try {
+      localStorage.setItem(SHOW_DAILY_AMOUNTS_KEY, next ? 'true' : 'false');
+    } catch {
+      // ignore
+    }
+  };
 
   const handlePrevMonth = () => {
     if (selectedMonth === 1) {
@@ -110,7 +167,11 @@ export const TransactionHistoryPage: React.FC = () => {
         const noteMatch = tx.note
           ? removeVietnameseTones(tx.note).includes(normalizedSearch)
           : false;
-        matchesSearch = categoryMatch || noteMatch;
+        const locLabel = mediaMap[tx.id]?.location?.label || tx.locationLabel || '';
+        const locationMatch = locLabel
+          ? removeVietnameseTones(locLabel).includes(normalizedSearch)
+          : false;
+        matchesSearch = categoryMatch || noteMatch || locationMatch;
       }
 
       return matchesMonth && matchesType && matchesCategory && matchesSearch;
@@ -127,6 +188,7 @@ export const TransactionHistoryPage: React.FC = () => {
     selectedCategoryId,
     searchTerm,
     sortOrder,
+    mediaMap,
   ]);
 
   // Tính tổng thu / tổng chi theo danh sách đã lọc
@@ -161,30 +223,78 @@ export const TransactionHistoryPage: React.FC = () => {
     );
   }, [filtered]);
 
+  // Keep selected Day Detail Bottom Sheet live-synced after deleting a transaction
+  const selectedDaySummary: CalendarDaySummary | null = useMemo(() => {
+    if (!selectedCalendarDateIso) return null;
+    const grid = buildMonthCalendarGrid(selectedYear, selectedMonth, filtered, mediaMap);
+    const match = grid.days.find((d) => d.isoDate === selectedCalendarDateIso);
+    if (!match || match.transactions.length === 0) return null;
+    return match;
+  }, [selectedCalendarDateIso, selectedYear, selectedMonth, filtered, mediaMap]);
+
   return (
     <div className="flex-1 flex flex-col justify-between horizon-page-bg text-[#142348]">
       <div className="flex-1">
-        {/* Blue Horizon Hero Header with Integrated Search & Type Switcher */}
+        {/* Blue Horizon Hero Header with View Mode Switcher + Search + Type Tabs */}
         <section className="relative overflow-hidden horizon-header-bg rounded-b-[28px] px-4 sm:px-5 pt-4 pb-8 text-white shadow-[0_14px_30px_-14px_rgba(18,63,199,0.52)]">
           <div className="pointer-events-none absolute -top-12 -right-10 w-44 h-44 rounded-full bg-[#79BDFF]/25 blur-2xl" />
           <div className="pointer-events-none absolute -bottom-10 -left-10 w-36 h-36 rounded-full bg-white/10 blur-2xl" />
 
           <div className="relative z-10 space-y-3.5">
-            {/* Title Row */}
+            {/* Title Row + View Switcher [Danh sách | Lịch ảnh] */}
             <div className="flex items-center justify-between gap-2">
-              <div>
+              <div className="min-w-0">
                 <h1 className="text-[20px] font-bold tracking-[-0.02em] leading-tight">
                   Giao dịch
                 </h1>
-                <p className="text-xs text-white/80 font-medium mt-0.5">
-                  Quản lý thu chi chi tiết theo tháng
+                <p className="text-xs text-white/80 font-medium mt-0.5 truncate">
+                  {!loading
+                    ? `${filtered.length} giao dịch trong tháng`
+                    : 'Quản lý thu chi chi tiết theo tháng'}
                 </p>
               </div>
-              {!loading && (
-                <span className="text-xs font-bold text-white bg-white/18 border border-white/25 px-3 py-1 rounded-full font-tabular backdrop-blur-xs">
-                  {filtered.length} mục
-                </span>
-              )}
+
+              {/* Smooth Sliding Blue Horizon Glass Switcher: Danh sách | Lịch ảnh */}
+              <div
+                role="tablist"
+                aria-label="Chế độ xem giao dịch"
+                className="relative bg-white/16 border border-white/25 backdrop-blur-md p-1 rounded-full grid grid-cols-2 shrink-0 shadow-[inset_0_1px_2px_rgba(15,23,42,0.12)]"
+              >
+                <span
+                  aria-hidden="true"
+                  className={`pointer-events-none absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-full bg-white shadow-[0_4px_10px_rgba(15,23,42,0.14)] transition-transform duration-200 ease-out ${
+                    viewMode === 'calendar' ? 'translate-x-full' : 'translate-x-0'
+                  }`}
+                />
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={viewMode === 'list'}
+                  onClick={() => setViewMode('list')}
+                  className={`relative z-10 inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-full text-[11px] font-bold transition-colors duration-200 cursor-pointer whitespace-nowrap ${
+                    viewMode === 'list'
+                      ? 'text-[#2457ED]'
+                      : 'text-white/90 hover:text-white'
+                  }`}
+                >
+                  <List className="w-3.5 h-3.5 stroke-[2.3]" />
+                  <span>Danh sách</span>
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={viewMode === 'calendar'}
+                  onClick={() => setViewMode('calendar')}
+                  className={`relative z-10 inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-full text-[11px] font-bold transition-colors duration-200 cursor-pointer whitespace-nowrap ${
+                    viewMode === 'calendar'
+                      ? 'text-[#2457ED]'
+                      : 'text-white/90 hover:text-white'
+                  }`}
+                >
+                  <CalendarDays className="w-3.5 h-3.5 stroke-[2.3]" />
+                  <span>Lịch ảnh</span>
+                </button>
+              </div>
             </div>
 
             {/* Search Input + Advanced Filter Button */}
@@ -193,7 +303,7 @@ export const TransactionHistoryPage: React.FC = () => {
                 <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#71809C] pointer-events-none" />
                 <input
                   type="text"
-                  placeholder="Tìm danh mục, ghi chú..."
+                  placeholder="Tìm danh mục, ghi chú, vị trí..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   aria-label="Tìm kiếm giao dịch"
@@ -303,8 +413,8 @@ export const TransactionHistoryPage: React.FC = () => {
           </div>
         </section>
 
-        {/* Main Content overlapping gently over Blue Horizon header */}
-        <div className="px-4 sm:px-5 -mt-4 pb-10 space-y-3.5 relative z-20">
+        {/* Main Content overlapping gently over Blue Horizon header (pb-28 guarantees Bottom Nav clearance) */}
+        <div className="px-4 sm:px-5 -mt-4 pb-28 space-y-3.5 relative z-20">
           {/* Month Selector + Tổng thu / Tổng chi Card */}
           <div className="fintech-card rounded-[22px] overflow-hidden">
             <div className="flex items-center justify-between px-3 py-2.5 border-b border-[#EDF3FC]">
@@ -433,9 +543,24 @@ export const TransactionHistoryPage: React.FC = () => {
             </div>
           )}
 
-          {/* Transactions List or Loading / Empty State */}
+          {/* Main View Content: Loading | Photo Calendar | Traditional List */}
           {loading ? (
             <LoadingState message="Đang tải lịch sử giao dịch..." />
+          ) : viewMode === 'calendar' ? (
+            <PhotoCalendarView
+              year={selectedYear}
+              month={selectedMonth}
+              transactions={filtered}
+              mediaMap={mediaMap}
+              showDailyAmounts={showDailyAmounts}
+              onToggleShowDailyAmounts={handleToggleDailyAmounts}
+              onSelectDayWithTransactions={(summary) =>
+                setSelectedCalendarDateIso(summary.isoDate)
+              }
+              onSelectEmptyDay={(isoDate) =>
+                navigate(`/transactions/new?date=${encodeURIComponent(isoDate)}`)
+              }
+            />
           ) : filtered.length === 0 ? (
             <EmptyState
               title="Chưa có giao dịch phù hợp"
@@ -491,7 +616,12 @@ export const TransactionHistoryPage: React.FC = () => {
                         }}
                         className="cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2457ED]/30 rounded-2xl"
                       >
-                        <TransactionItem transaction={tx} subtitleMode="grouped" />
+                        <TransactionItem
+                          transaction={tx}
+                          subtitleMode="grouped"
+                          media={mediaMap[tx.id] || null}
+                          onOpenPhoto={(url) => setLightboxImageUrl(url)}
+                        />
                       </div>
                     ))}
                   </div>
@@ -501,6 +631,51 @@ export const TransactionHistoryPage: React.FC = () => {
           )}
         </div>
       </div>
+
+      {/* Day Detail Bottom Sheet for Photo Calendar */}
+      <DayTransactionsBottomSheet
+        daySummary={selectedDaySummary}
+        mediaMap={mediaMap}
+        onClose={() => setSelectedCalendarDateIso(null)}
+        onAddForDate={(isoDate) => {
+          setSelectedCalendarDateIso(null);
+          navigate(`/transactions/new?date=${encodeURIComponent(isoDate)}`);
+        }}
+        onEditTransaction={(tx) => {
+          setSelectedCalendarDateIso(null);
+          navigate(`/transactions/${tx.id}/edit`);
+        }}
+        onDeleteTransaction={async (txId) => {
+          await deleteTx(txId);
+        }}
+        onOpenLightbox={(url) => setLightboxImageUrl(url)}
+      />
+
+      {/* Fullscreen Frosted Receipt / Photo Lightbox */}
+      {lightboxImageUrl && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Xem ảnh hóa đơn phóng to"
+          onClick={() => setLightboxImageUrl(null)}
+          className="fixed inset-0 z-[60] bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4 animate-fade-in"
+        >
+          <button
+            type="button"
+            onClick={() => setLightboxImageUrl(null)}
+            aria-label="Đóng ảnh"
+            className="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 border border-white/25 backdrop-blur-md text-white flex items-center justify-center active:scale-[0.94] transition-all cursor-pointer"
+          >
+            <X className="w-5 h-5 stroke-[2.4]" />
+          </button>
+          <img
+            src={lightboxImageUrl}
+            alt="Ảnh hóa đơn phóng to"
+            onClick={(e) => e.stopPropagation()}
+            className="max-w-full max-h-[85vh] rounded-[24px] object-contain ring-1 ring-white/15 shadow-[0_24px_60px_rgba(0,0,0,0.6)]"
+          />
+        </div>
+      )}
 
       <BottomNavigation
         activeTab="transactions"

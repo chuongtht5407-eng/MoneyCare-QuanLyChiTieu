@@ -219,6 +219,93 @@
   animation: gameCoinPop 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
+/* Blue Horizon V3.5 Flagship Fintech Elevation & Micro-Interactions */
+.flagship-card {
+  background-color: #FFFFFF;
+  border: 1px solid rgba(219, 234, 254, 0.85);
+  box-shadow: 0 8px 24px rgba(37, 99, 235, 0.08), 0 1px 3px rgba(15, 23, 42, 0.04);
+}
+
+@keyframes aiScanBeam {
+  0% {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(340%);
+    opacity: 0;
+  }
+}
+
+@keyframes shutterFlash {
+  0% {
+    opacity: 0.92;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes voiceWaveBar {
+  0%,
+  100% {
+    transform: scaleY(0.35);
+    opacity: 0.65;
+  }
+  50% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+@keyframes sheetSlideUp {
+  from {
+    opacity: 0.6;
+    transform: translateY(28px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes aiFocusPulse {
+  0%,
+  100% {
+    box-shadow: 0 8px 24px rgba(37, 99, 235, 0.08), 0 0 0 0 rgba(37, 99, 235, 0.22);
+  }
+  50% {
+    box-shadow: 0 8px 24px rgba(37, 99, 235, 0.12), 0 0 0 4px rgba(37, 99, 235, 0.14);
+  }
+}
+
+.animate-ai-scan-beam {
+  animation: aiScanBeam 1.85s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.animate-shutter-flash {
+  animation: shutterFlash 120ms ease-out forwards;
+}
+
+.animate-voice-wave {
+  transform-origin: center;
+  animation: voiceWaveBar 0.95s ease-in-out infinite;
+}
+
+.animate-sheet-up {
+  animation: sheetSlideUp 0.26s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-ai-focus-pulse {
+  animation: aiFocusPulse 2.2s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-fade-in,
   .animate-slide-up,
@@ -228,7 +315,12 @@
   .game-float-delta,
   .game-danger-shake,
   .game-mascot-bob,
-  .game-coin-pop {
+  .game-coin-pop,
+  .animate-ai-scan-beam,
+  .animate-shutter-flash,
+  .animate-voice-wave,
+  .animate-sheet-up,
+  .animate-ai-focus-pulse {
     animation: none !important;
   }
 

@@ -20,7 +20,16 @@ if (isFirebaseConfigured && app) {
 
 export const isGeminiConfigured = Boolean(aiInstance);
 
-const MODEL_NAME = 'gemini-3.5-flash-lite';
+export const MONEYCARE_GEMINI_MODEL = 'gemini-3.5-flash-lite';
+const MODEL_NAME = MONEYCARE_GEMINI_MODEL;
+
+/**
+ * Exposes the shared Firebase AI Logic instance so receipt/voice scanners
+ * reuse the exact same GoogleAIBackend + App Check configuration.
+ */
+export function getMoneyCareAIInstance(): ReturnType<typeof getAI> | null {
+  return aiInstance;
+}
 
 /**
  * Call single model attempt with system instruction using gemini-3.5-flash-lite

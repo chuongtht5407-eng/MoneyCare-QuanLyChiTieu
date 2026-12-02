@@ -12,8 +12,10 @@ import {
   Gift,
   TrendingUp,
   CircleDollarSign,
+  Camera,
+  MapPin,
 } from 'lucide-react';
-import { Transaction } from '../types/finance';
+import { Transaction, TransactionMediaRecord } from '../types/finance';
 import { formatCurrency } from '../utils/finance';
 import { formatTransactionSubtitle } from '../utils/transactionFormat';
 
@@ -21,12 +23,16 @@ interface TransactionItemProps {
   transaction: Transaction;
   subtitleMode?: 'recent' | 'grouped';
   variant?: 'row' | 'card';
+  media?: TransactionMediaRecord | null;
+  onOpenPhoto?: (imageUrl: string) => void;
 }
 
 export const TransactionItem: React.FC<TransactionItemProps> = ({
   transaction,
   subtitleMode = 'recent',
   variant = 'row',
+  media = null,
+  onOpenPhoto,
 }) => {
   const getCategoryIcon = (categoryId: string) => {
     const iconClass = 'w-[18px] h-[18px] stroke-[2.1]';
@@ -117,10 +123,17 @@ export const TransactionItem: React.FC<TransactionItemProps> = ({
   const styleConfig = getCategoryIcon(transaction.categoryId);
   const isExpense = transaction.type === 'expense';
   const subtitle = formatTransactionSubtitle(transaction, { mode: subtitleMode });
+  const photoUrl = media?.fullDataUrl || media?.thumbnailDataUrl || null;
+  const locationLabel = media?.location?.label || transaction.locationLabel || '';
+  const mapsUrl =
+    media?.location?.googleMapsUrl ||
+    (locationLabel
+      ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(locationLabel)}`
+      : null);
 
   const containerClass =
     variant === 'card'
-      ? 'v3-card rounded-[20px] px-3.5 py-3 flex items-center justify-between gap-3 hover:brightness-[0.99] active:scale-[0.99] transition-all'
+      ? 'flagship-card rounded-[20px] px-3.5 py-3 flex items-center justify-between gap-3 hover:border-[#BFD7FF] active:scale-[0.985] transition-all'
       : 'flex items-center justify-between gap-3 py-3 px-2.5 rounded-2xl hover:bg-[#F2F7FF] active:bg-[#EAF3FF] transition-colors';
 
   return (
@@ -132,9 +145,38 @@ export const TransactionItem: React.FC<TransactionItemProps> = ({
           {styleConfig.icon}
         </div>
         <div className="min-w-0 flex-1">
-          <h4 className="text-[14px] font-bold text-[#142348] leading-snug truncate">
-            {transaction.categoryName}
-          </h4>
+          <div className="flex items-center gap-1.5 min-w-0">
+            <h4 className="text-[14px] font-bold text-[#142348] leading-snug truncate">
+              {transaction.categoryName}
+            </h4>
+            {photoUrl && (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onOpenPhoto?.(photoUrl);
+                }}
+                title="Xem ảnh hóa đơn"
+                aria-label="Xem ảnh hóa đơn"
+                className="inline-flex items-center justify-center w-5 h-5 rounded-md bg-[#EEF5FF] border border-[#CFE2FF] text-[#2457ED] hover:bg-[#DCEBFF] active:scale-90 transition-all shrink-0 cursor-pointer"
+              >
+                <Camera className="w-3 h-3 stroke-[2.3]" />
+              </button>
+            )}
+            {locationLabel && mapsUrl && (
+              <a
+                href={mapsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={(e) => e.stopPropagation()}
+                title={`Mở Google Maps: ${locationLabel}`}
+                aria-label={`Mở vị trí ${locationLabel} trên Google Maps`}
+                className="inline-flex items-center justify-center w-5 h-5 rounded-md bg-[#EEF2FF] border border-[#D4E0FF] text-[#2457ED] hover:bg-[#DCEBFF] active:scale-90 transition-all shrink-0"
+              >
+                <MapPin className="w-3 h-3 stroke-[2.3]" />
+              </a>
+            )}
+          </div>
           {subtitle && (
             <p className="text-xs text-[#71809C] leading-snug mt-0.5 truncate font-tabular">
               {subtitle}

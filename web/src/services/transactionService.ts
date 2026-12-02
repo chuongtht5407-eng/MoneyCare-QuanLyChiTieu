@@ -14,6 +14,7 @@ import { Transaction } from '../types/transaction';
 import { DEMO_TRANSACTIONS } from '../data/demoTransactions';
 import { getCurrentUserProfile } from './authService';
 import { reportCloudSuccess } from './syncStatus';
+import { deleteTransactionMedia } from './transactionMediaService';
 
 function isOnlineForCloud(): boolean {
   return typeof navigator === 'undefined' || navigator.onLine !== false;
@@ -193,7 +194,7 @@ export async function createTransaction(
   const now = new Date().toISOString();
   const formattedTime = data.formattedTime || formatTransactionTime(data.date);
 
-  const txDataToSave = {
+  const txDataToSave: Record<string, unknown> = {
     type: data.type,
     amount: data.amount,
     categoryId: data.categoryId,
@@ -205,6 +206,12 @@ export async function createTransaction(
     createdAt: now,
     updatedAt: now,
   };
+  if (data.hasReceiptPhoto !== undefined) {
+    txDataToSave.hasReceiptPhoto = Boolean(data.hasReceiptPhoto);
+  }
+  if (typeof data.locationLabel === 'string' && data.locationLabel.trim()) {
+    txDataToSave.locationLabel = data.locationLabel.trim().slice(0, 120);
+  }
 
   // 2. Ghi lên Cloud Firestore nếu có kết nối
   if (isFirebaseConfigured && db && user && isOnlineForCloud()) {
@@ -213,7 +220,7 @@ export async function createTransaction(
       const docRef = await addDoc(colRef, txDataToSave);
       const createdTx: Transaction = {
         id: docRef.id,
-        ...txDataToSave,
+        ...(txDataToSave as Omit<Transaction, 'id'>),
       };
       reportCloudSuccess();
       // Đồng bộ vào bộ nhớ cục bộ của user
@@ -228,7 +235,7 @@ export async function createTransaction(
   // 3. Fallback lưu vào LocalStorage
   const newTx: Transaction = {
     id: `tx-${Date.now()}`,
-    ...txDataToSave,
+    ...(txDataToSave as Omit<Transaction, 'id'>),
   };
   const current = getLocalTransactions(user?.uid);
   const updated = sortTransactions([newTx, ...current]);
@@ -269,10 +276,17 @@ export async function updateTransaction(
 
   const user = getCurrentUserProfile();
   const now = new Date().toISOString();
-  const updatePayload: Record<string, any> = {
-    ...data,
+  const updatePayload: Partial<Transaction> = {
     updatedAt: now,
   };
+  for (const [k, v] of Object.entries(data)) {
+    if (v !== undefined) {
+      (updatePayload as Record<string, string | number | boolean>)[k] = v as
+        | string
+        | number
+        | boolean;
+    }
+  }
 
   if (data.date && !data.formattedTime) {
     updatePayload.formattedTime = formatTransactionTime(data.date);
@@ -282,7 +296,7 @@ export async function updateTransaction(
   if (isFirebaseConfigured && db && user && isOnlineForCloud()) {
     try {
       const docRef = doc(db, 'users', user.uid, 'transactions', id);
-      await updateDoc(docRef, updatePayload);
+      await updateDoc(docRef, updatePayload as Record<string, string | number | boolean>);
       reportCloudSuccess();
 
       // Cập nhật bộ nhớ cục bộ
@@ -327,6 +341,7 @@ export async function deleteTransaction(id: string): Promise<void> {
       const current = getLocalTransactions(user.uid);
       const filtered = current.filter((t) => t.id !== id);
       saveLocalTransactions(filtered, user.uid);
+      await deleteTransactionMedia(id, user.uid).catch(() => {});
       return;
     } catch (err) {
       console.warn('Firestore delete error, deleting locally:', err);
@@ -337,4 +352,5 @@ export async function deleteTransaction(id: string): Promise<void> {
   const current = getLocalTransactions(user?.uid);
   const filtered = current.filter((t) => t.id !== id);
   saveLocalTransactions(filtered, user?.uid);
+  await deleteTransactionMedia(id, user?.uid).catch(() => {});
 }
