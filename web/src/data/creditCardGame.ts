@@ -658,3 +658,119 @@ export function validateCreditCardState(raw: unknown): CreditCardGameState | nul
 
   return obj as unknown as CreditCardGameState;
 }
+
+export type CreditCardRank = 'S' | 'A' | 'B' | 'C' | 'F';
+
+export interface CreditCardRankSummary {
+  rank: CreditCardRank;
+  score: number;
+  rankTitle: string;
+  totalActualCost: number;
+  extraCostFromInterestAndFees: number;
+  lessons: string[];
+}
+
+export function calculateCreditCardRank(state: CreditCardGameState): CreditCardRankSummary {
+  const outcome = evaluateCreditCardOutcome(state);
+  const extraCostFromInterestAndFees = state.totalInterest + state.totalLateFees;
+  const totalActualCost = state.totalPaid + state.currentBalance;
+  const lessons: string[] = [];
+
+  if (state.totalLateFees > 0) {
+    lessons.push(
+      `Bạn chịu ${formatCreditVnd(state.totalLateFees)} phí trễ hạn. Luôn đặt nhắc thanh toán trước ngày đến hạn ít nhất 3 ngày để tránh phí phạt và ảnh hưởng điểm tín dụng.`
+    );
+  }
+  if (state.totalInterest > 0) {
+    lessons.push(
+      `Lãi suất 2%/tháng đã cộng thêm ${formatCreditVnd(state.totalInterest)} vào tổng số tiền bạn phải trả. Chỉ trả tối thiểu 5% khiến dư nợ bị tính lãi kép rất nhanh.`
+    );
+  }
+  if (state.currentBalance > 0) {
+    lessons.push(
+      `Kết thúc 3 kỳ vẫn còn dư nợ ${formatCreditVnd(state.currentBalance)} — hãy chỉ quẹt thẻ trong phạm vi ngân sách trả nợ 4.500.000 đ/kỳ.`
+    );
+  }
+  if (lessons.length === 0) {
+    lessons.push(
+      'Tuyệt vời! Bạn thanh toán 100% dư nợ đúng hạn trong cả 3 kỳ sao kê nên tổng lãi và phí bằng đúng 0 đ.'
+    );
+    lessons.push(
+      state.totalSpent > 0
+        ? `Tổng mua sắm ${formatCreditVnd(state.totalSpent)} được tất toán trọn vẹn — thẻ tín dụng chỉ thực sự có lợi khi bạn dùng nó như thẻ ghi nợ có kiểm soát.`
+        : 'Bạn giữ thẻ sạch bóng không phát sinh nợ. Thử quẹt các khoản thiết yếu trong ngân sách 4,5 triệu rồi trả 100% đúng hạn để đạt Hạng S!'
+    );
+  }
+
+  const score = Math.max(
+    0,
+    Math.round(
+      1_000_000 -
+        state.currentBalance -
+        state.totalInterest * 4 -
+        state.totalLateFees * 5 +
+        (state.totalSpent > 0 && state.currentBalance === 0 && extraCostFromInterestAndFees === 0
+          ? 200_000
+          : 0)
+    )
+  );
+
+  if (outcome.type === 'high_debt_risk') {
+    return {
+      rank: 'F',
+      score: 0,
+      rankTitle: 'Sập bẫy lãi kép thẻ tín dụng',
+      totalActualCost,
+      extraCostFromInterestAndFees,
+      lessons: lessons.slice(0, 2),
+    };
+  }
+
+  if (
+    state.currentBalance === 0 &&
+    state.totalInterest === 0 &&
+    state.totalLateFees === 0 &&
+    state.totalSpent > 0
+  ) {
+    return {
+      rank: 'S',
+      score,
+      rankTitle: 'Cao thủ dùng thẻ miễn lãi 0đ',
+      totalActualCost,
+      extraCostFromInterestAndFees,
+      lessons: lessons.slice(0, 2),
+    };
+  }
+
+  if (state.currentBalance === 0 && state.totalInterest === 0 && state.totalLateFees === 0) {
+    return {
+      rank: 'A',
+      score,
+      rankTitle: 'Giữ thẻ sạch bóng không nợ',
+      totalActualCost,
+      extraCostFromInterestAndFees,
+      lessons: lessons.slice(0, 2),
+    };
+  }
+
+  if (state.currentBalance === 0 && state.totalLateFees === 0 && state.totalInterest <= 150_000) {
+    return {
+      rank: 'B',
+      score,
+      rankTitle: 'Thoát nợ đúng lúc',
+      totalActualCost,
+      extraCostFromInterestAndFees,
+      lessons: lessons.slice(0, 2),
+    };
+  }
+
+  return {
+    rank: 'C',
+    score,
+    rankTitle: 'Trả lãi hơi đau ví',
+    totalActualCost,
+    extraCostFromInterestAndFees,
+    lessons: lessons.slice(0, 2),
+  };
+}
+

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="mcBg" x1="32" y1="20" x2="480" y2="492" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#123FC7" />
+      <stop offset="52%" stop-color="#2457ED" />
+      <stop offset="100%" stop-color="#378CFF" />
+    </linearGradient>
+    <radialGradient id="mcGlow" cx="25%" cy="18%" r="65%">
+      <stop offset="0%" stop-color="#79BDFF" stop-opacity="0.45" />
+      <stop offset="100%" stop-color="#123FC7" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="url(#mcBg)" />
+  <rect width="512" height="512" rx="116" fill="url(#mcGlow)" />
+  <path d="M0 374 C120 310, 260 402, 512 318 L512 512 L0 512 Z" fill="#FFFFFF" fill-opacity="0.10" />
+  <path
+    d="M 116 372 C 108 250, 158 134, 214 168 C 244 186, 246 300, 256 312 C 266 300, 284 166, 326 156 C 374 144, 396 250, 396 372"
+    stroke="#FFFFFF"
+    stroke-width="52"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+</svg>

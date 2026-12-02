@@ -2,12 +2,12 @@ import React from 'react';
 import {
   ArrowRight,
   Briefcase,
-  CheckCircle2,
   CreditCard,
-  Flame,
+  Gamepad2,
   Info,
   Lock,
   Play,
+  Star,
   Store,
   Trophy,
 } from 'lucide-react';
@@ -16,25 +16,20 @@ import {
   HARD_CASE_PROFILES,
   HardCaseId,
   HardCaseProfile,
-  evaluateBossBattleOutcome,
   formatBossVnd,
 } from '../../data/bossBattle200k';
 import {
   StickyRiceGameState,
-  evaluateStickyRiceOutcome,
   formatSignedStickyRiceVnd,
   formatStickyRiceVnd,
 } from '../../data/stickyRiceGame';
+import { JobLossGameState, formatJobLossVnd } from '../../data/jobLossGame';
+import { CreditCardGameState, formatCreditVnd } from '../../data/creditCardGame';
 import {
-  JobLossGameState,
-  evaluateJobLossOutcome,
-  formatJobLossVnd,
-} from '../../data/jobLossGame';
-import {
-  CreditCardGameState,
-  evaluateCreditCardOutcome,
-  formatCreditVnd,
-} from '../../data/creditCardGame';
+  GameRank,
+  HardCasesRecordsMap,
+  formatGameRankBadge,
+} from '../../services/hardCasesRecordsService';
 import { ViBeMascot } from './ViBeMascot';
 
 interface HardCasesTabProps {
@@ -42,12 +37,37 @@ interface HardCasesTabProps {
   stickyRiceState: StickyRiceGameState;
   jobLossState: JobLossGameState;
   creditCardState: CreditCardGameState;
+  records?: HardCasesRecordsMap;
   accessNotice: string | null;
   onDismissAccessNotice: () => void;
   onOpenHardCase: (caseId: HardCaseId) => void;
 }
 
-function BossNoodleIcon({ className = 'w-11 h-11' }: { className?: string }) {
+interface ArcadeProfileMeta {
+  genreLabel: string;
+  difficulty: 1 | 2 | 3;
+}
+
+const ARCADE_META: Record<HardCaseId, ArcadeProfileMeta> = {
+  'boss-battle-200k': {
+    genreLabel: 'Vuốt thẻ sinh tồn',
+    difficulty: 2,
+  },
+  'ganh-xoi-khoi-nghiep': {
+    genreLabel: 'Quản lý quầy hàng',
+    difficulty: 2,
+  },
+  'mat-viec-bat-ngo': {
+    genreLabel: 'Vuốt thẻ sinh tồn',
+    difficulty: 3,
+  },
+  'the-tin-dung': {
+    genreLabel: 'Vuốt thẻ lãi kép',
+    difficulty: 2,
+  },
+};
+
+function BossNoodleIcon({ className = 'w-12 h-12' }: { className?: string }) {
   return (
     <svg
       viewBox="0 0 64 64"
@@ -94,12 +114,25 @@ function renderProfileIcon(profile: HardCaseProfile) {
   );
 }
 
+function rankBadgeClasses(rank: GameRank): string {
+  switch (rank) {
+    case 'S':
+      return 'bg-[#FEF3C7] text-[#B45309] border border-[#FCD34D]';
+    case 'A':
+      return 'bg-[#DCFCE7] text-[#047857] border border-[#86EFAC]';
+    case 'B':
+      return 'bg-[#EAF3FF] text-[#1D4ED8] border border-[#BFDBFE]';
+    case 'C':
+      return 'bg-[#FFF7E6] text-[#B86E08] border border-[#FDE68A]';
+    case 'F':
+      return 'bg-[#FEE2E2] text-[#DC2626] border border-[#FCA5A5]';
+  }
+}
+
 interface CardStatusMeta {
   isPlaying: boolean;
   isCompleted: boolean;
   playingBadge: string | null;
-  completedBadge: string | null;
-  completedTone: 'good' | 'warn' | 'bad';
   ctaLabel: string;
   metrics: readonly [
     { label: string; value: string; tone?: 'blue' | 'green' | 'red' | 'dark' },
@@ -108,39 +141,27 @@ interface CardStatusMeta {
   ] | null;
 }
 
-function getCardStatusMeta(
-  id: HardCaseId,
-  props: HardCasesTabProps
-): CardStatusMeta {
+function getCardStatusMeta(id: HardCaseId, props: HardCasesTabProps): CardStatusMeta {
   if (id === 'boss-battle-200k') {
     const s = props.bossBattleState;
     const isPlaying = s.status === 'playing';
     const isCompleted = s.status === 'completed';
-    const out = isCompleted ? evaluateBossBattleOutcome(s) : null;
     return {
       isPlaying,
       isCompleted,
       playingBadge: isPlaying ? `Đang chơi: Ngày ${s.currentDay}/7` : null,
-      completedBadge: out?.badgeText ?? null,
-      completedTone:
-        out?.type === 'victory' ? 'good' : out?.type === 'survived_hard' ? 'warn' : 'bad',
       ctaLabel: isPlaying
         ? `Tiếp tục Ngày ${s.currentDay}/7`
         : isCompleted
-        ? 'Xem kết quả'
-        : 'Bắt đầu thử thách',
-      metrics:
-        isPlaying || isCompleted
-          ? [
-              { label: 'Ngân sách', value: formatBossVnd(s.budget), tone: 'blue' },
-              {
-                label: 'Nợ',
-                value: formatBossVnd(s.debt),
-                tone: s.debt > 0 ? 'red' : 'green',
-              },
-              { label: 'Thiết yếu', value: `${s.essentialsScore}/100`, tone: 'dark' },
-            ]
-          : null,
+        ? 'Xem kết quả / Săn Hạng S'
+        : 'Chơi ngay',
+      metrics: isPlaying
+        ? [
+            { label: 'Ví tiền', value: formatBossVnd(s.budget), tone: 'blue' },
+            { label: 'Nợ', value: formatBossVnd(s.debt), tone: s.debt > 0 ? 'red' : 'green' },
+            { label: 'Thiết yếu', value: `${s.essentialsScore}/100`, tone: 'dark' },
+          ]
+        : null,
     };
   }
 
@@ -148,31 +169,26 @@ function getCardStatusMeta(
     const s = props.stickyRiceState;
     const isPlaying = s.status === 'playing';
     const isCompleted = s.status === 'completed';
-    const out = isCompleted ? evaluateStickyRiceOutcome(s) : null;
     return {
       isPlaying,
       isCompleted,
       playingBadge: isPlaying ? `Đang chơi: Ngày ${s.currentDay}/7` : null,
-      completedBadge: out?.badgeText ?? null,
-      completedTone:
-        out?.type === 'profit' ? 'good' : out?.type === 'breakeven_low_profit' ? 'warn' : 'bad',
       ctaLabel: isPlaying
         ? `Tiếp tục Ngày ${s.currentDay}/7`
         : isCompleted
-        ? 'Xem kết quả'
-        : 'Bắt đầu',
-      metrics:
-        isPlaying || isCompleted
-          ? [
-              { label: 'Tiền mặt', value: formatStickyRiceVnd(s.cash), tone: 'blue' },
-              {
-                label: 'Lãi / lỗ',
-                value: formatSignedStickyRiceVnd(s.totalProfit),
-                tone: s.totalProfit >= 0 ? 'green' : 'red',
-              },
-              { label: 'Đã bán', value: `${s.totalPortionsSold} suất`, tone: 'dark' },
-            ]
-          : null,
+        ? 'Xem kết quả / Săn Hạng S'
+        : 'Chơi ngay',
+      metrics: isPlaying
+        ? [
+            { label: 'Tiền mặt', value: formatStickyRiceVnd(s.cash), tone: 'blue' },
+            {
+              label: 'Lãi / lỗ',
+              value: formatSignedStickyRiceVnd(s.totalProfit),
+              tone: s.totalProfit >= 0 ? 'green' : 'red',
+            },
+            { label: 'Đã bán', value: `${s.totalPortionsSold} suất`, tone: 'dark' },
+          ]
+        : null,
     };
   }
 
@@ -180,75 +196,56 @@ function getCardStatusMeta(
     const s = props.jobLossState;
     const isPlaying = s.status === 'playing';
     const isCompleted = s.status === 'completed';
-    const out = isCompleted ? evaluateJobLossOutcome(s) : null;
     return {
       isPlaying,
       isCompleted,
       playingBadge: isPlaying ? `Đang chơi: Chặng ${s.currentStage}/6` : null,
-      completedBadge: out?.badgeText ?? null,
-      completedTone:
-        out?.type === 'strong_recovery'
-          ? 'good'
-          : out?.type === 'survived_strengthen'
-          ? 'warn'
-          : 'bad',
       ctaLabel: isPlaying
         ? `Tiếp tục Chặng ${s.currentStage}/6`
         : isCompleted
-        ? 'Xem kết quả'
-        : 'Bắt đầu',
-      metrics:
-        isPlaying || isCompleted
-          ? [
-              { label: 'Dự phòng', value: formatJobLossVnd(s.cash), tone: 'blue' },
-              {
-                label: 'Nợ / HĐ',
-                value: formatJobLossVnd(s.debt + s.unpaidBills),
-                tone: s.debt + s.unpaidBills > 0 ? 'red' : 'green',
-              },
-              { label: 'Tìm việc', value: `${s.jobSearchProgress}%`, tone: 'dark' },
-            ]
-          : null,
+        ? 'Xem kết quả / Săn Hạng S'
+        : 'Chơi ngay',
+      metrics: isPlaying
+        ? [
+            { label: 'Dự phòng', value: formatJobLossVnd(s.cash), tone: 'blue' },
+            {
+              label: 'Nợ / HĐ',
+              value: formatJobLossVnd(s.debt + s.unpaidBills),
+              tone: s.debt + s.unpaidBills > 0 ? 'red' : 'green',
+            },
+            { label: 'Tìm việc', value: `${s.jobSearchProgress}%`, tone: 'dark' },
+          ]
+        : null,
     };
   }
 
-  // the-tin-dung
   const s = props.creditCardState;
   const isPlaying = s.status === 'playing';
   const isCompleted = s.status === 'completed';
-  const out = isCompleted ? evaluateCreditCardOutcome(s) : null;
   return {
     isPlaying,
     isCompleted,
     playingBadge: isPlaying ? `Đang chơi: Kỳ ${s.currentCycle}/3` : null,
-    completedBadge: out?.badgeText ?? null,
-    completedTone:
-      out?.type === 'good_management'
-        ? 'good'
-        : out?.type === 'needs_improvement'
-        ? 'warn'
-        : 'bad',
     ctaLabel: isPlaying
       ? `Tiếp tục Kỳ ${s.currentCycle}/3`
       : isCompleted
-      ? 'Xem kết quả'
-      : 'Bắt đầu',
-    metrics:
-      isPlaying || isCompleted
-        ? [
-            {
-              label: 'Dư nợ',
-              value: formatCreditVnd(s.currentBalance),
-              tone: s.currentBalance > 0 ? 'red' : 'green',
-            },
-            {
-              label: 'Lãi & phí',
-              value: formatCreditVnd(s.totalInterest + s.totalLateFees),
-              tone: s.totalInterest + s.totalLateFees > 0 ? 'red' : 'green',
-            },
-            { label: 'Khả dụng', value: formatCreditVnd(s.availableLimit), tone: 'blue' },
-          ]
-        : null,
+      ? 'Xem kết quả / Săn Hạng S'
+      : 'Chơi ngay',
+    metrics: isPlaying
+      ? [
+          {
+            label: 'Dư nợ',
+            value: formatCreditVnd(s.currentBalance),
+            tone: s.currentBalance > 0 ? 'red' : 'green',
+          },
+          {
+            label: 'Lãi & phí',
+            value: formatCreditVnd(s.totalInterest + s.totalLateFees),
+            tone: s.totalInterest + s.totalLateFees > 0 ? 'red' : 'green',
+          },
+          { label: 'Khả dụng', value: formatCreditVnd(s.availableLimit), tone: 'blue' },
+        ]
+      : null,
   };
 }
 
@@ -260,29 +257,44 @@ function metricToneClass(tone?: 'blue' | 'green' | 'red' | 'dark'): string {
 }
 
 export const HardCasesTab: React.FC<HardCasesTabProps> = (props) => {
-  const { accessNotice, onDismissAccessNotice, onOpenHardCase } = props;
+  const { accessNotice, onDismissAccessNotice, onOpenHardCase, records = {} } = props;
+
+  const totalRankS = HARD_CASE_PROFILES.filter((p) => records[p.id]?.bestRank === 'S').length;
+  const totalConquered = HARD_CASE_PROFILES.filter((p) => {
+    const rec = records[p.id];
+    return rec && rec.bestRank !== 'F';
+  }).length;
 
   return (
     <div className="space-y-4 academy-tab-enter">
-      {/* Header Hero Card (V3 Blue Horizon-to-Violet) */}
+      {/* Arcade Hub Hero Card (Blue Horizon V3) */}
       <section
         aria-label="Giới thiệu tab Hồ sơ khó"
-        className="relative overflow-hidden rounded-[24px] bg-gradient-to-br from-[#123FC7] via-[#2457ED] to-[#7C5CFC] text-white p-4 shadow-[0_14px_28px_-14px_rgba(36,87,237,0.58)]"
+        className="relative overflow-hidden rounded-[24px] bg-gradient-to-br from-[#123FC7] via-[#2457ED] to-[#5B7CFA] text-white p-4 shadow-[0_14px_28px_-14px_rgba(36,87,237,0.58)]"
       >
         <div className="pointer-events-none absolute -top-8 -right-8 w-28 h-28 rounded-full bg-white/12" />
         <div className="pointer-events-none absolute -bottom-10 right-14 w-24 h-24 rounded-full bg-white/10" />
 
         <div className="relative z-10 flex items-center justify-between gap-2">
           <div className="flex-1 min-w-0 space-y-1.5">
-            <span className="inline-block text-[10px] font-extrabold uppercase tracking-wider bg-white/20 text-white px-2.5 py-0.5 rounded-full">
-              4 tình huống mô phỏng thực tế
+            <span className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider bg-white/20 text-white px-2.5 py-0.5 rounded-full">
+              <Gamepad2 className="w-3 h-3" />
+              <span>Arcade Tài Chính • 4 Mini-Game</span>
             </span>
             <h2 className="text-base sm:text-lg font-extrabold leading-tight tracking-tight">
               Hồ sơ khó – Thực chiến giữ ví
             </h2>
             <p className="text-xs text-blue-50/95 leading-relaxed">
-              Thử sức xử lý 4 tình huống tài chính căng thẳng bằng tiền giả lập — không ảnh hưởng số dư thật.
+              Vuốt thẻ quyết định, mở gánh xôi sáng và săn trọn 4 huy hiệu <strong>Hạng S</strong> bằng tiền giả lập!
             </p>
+            <div className="flex flex-wrap items-center gap-1.5 pt-0.5 text-[10px] font-extrabold">
+              <span className="bg-white/20 px-2.5 py-0.5 rounded-full">
+                Đã chinh phục: {totalConquered}/4
+              </span>
+              <span className="bg-[#FDE047] text-[#78350F] px-2.5 py-0.5 rounded-full">
+                Hạng S: {totalRankS}/4
+              </span>
+            </div>
           </div>
 
           <div className="shrink-0 -mr-1 -mb-2">
@@ -291,7 +303,7 @@ export const HardCasesTab: React.FC<HardCasesTabProps> = (props) => {
         </div>
       </section>
 
-      {/* URL Access Notice for invalid case IDs */}
+      {/* URL Access Notice */}
       {accessNotice && (
         <div
           role="alert"
@@ -311,10 +323,12 @@ export const HardCasesTab: React.FC<HardCasesTabProps> = (props) => {
         </div>
       )}
 
-      {/* All 4 Playable Hard Case Profiles */}
-      <section aria-label="Danh sách 4 hồ sơ khó" className="space-y-3">
+      {/* 4 Interactive Arcade Cards */}
+      <section aria-label="Danh sách 4 mini-game Hồ sơ khó" className="space-y-3">
         {HARD_CASE_PROFILES.map((profile) => {
           const meta = getCardStatusMeta(profile.id, props);
+          const arcade = ARCADE_META[profile.id];
+          const record = records[profile.id];
 
           return (
             <div
@@ -326,43 +340,50 @@ export const HardCasesTab: React.FC<HardCasesTabProps> = (props) => {
                 {renderProfileIcon(profile)}
 
                 <div className="flex-1 min-w-0 space-y-1">
+                  {/* Top Badge Row: Genre + Difficulty Stars + Status/Best Rank */}
                   <div className="flex flex-wrap items-center justify-between gap-1.5">
-                    <span
-                      className={`inline-flex items-center gap-1 text-[10px] font-extrabold px-2 py-0.5 rounded-full ${
-                        profile.id === 'boss-battle-200k'
-                          ? 'text-[#EA580C] bg-[#FFF4E5] border border-[#FED7AA]'
-                          : `${profile.accentText} ${profile.accentBg}`
-                      }`}
-                    >
-                      {profile.id === 'boss-battle-200k' && (
-                        <Flame className="w-3 h-3 fill-[#F97316] text-[#F97316]" />
-                      )}
-                      {profile.badgeText}
-                    </span>
+                    <div className="flex items-center gap-1.5 min-w-0">
+                      <span
+                        className={`inline-flex items-center gap-1 text-[10px] font-extrabold px-2 py-0.5 rounded-full whitespace-nowrap ${profile.accentText} ${profile.accentBg}`}
+                      >
+                        {arcade.genreLabel}
+                      </span>
 
-                    {meta.isPlaying && meta.playingBadge && (
-                      <span className="inline-flex items-center gap-1 text-[10px] font-bold text-[#2457ED] bg-[#EAF3FF] px-2 py-0.5 rounded-full">
-                        <Play className="w-3 h-3 fill-[#2457ED]" />
+                      <span
+                        aria-label={`Độ khó ${arcade.difficulty} trên 3 sao`}
+                        className="inline-flex items-center gap-0.5"
+                      >
+                        {[1, 2, 3].map((starIdx) => (
+                          <Star
+                            key={starIdx}
+                            className={`w-3 h-3 ${
+                              starIdx <= arcade.difficulty
+                                ? 'fill-[#F59E0B] text-[#F59E0B]'
+                                : 'text-[#CBD5E1]'
+                            }`}
+                          />
+                        ))}
+                      </span>
+                    </div>
+
+                    {/* Right Status Pill: Playing > Best Rank > Chưa chơi */}
+                    {meta.isPlaying && meta.playingBadge ? (
+                      <span className="inline-flex items-center gap-1 text-[10px] font-bold text-[#2457ED] bg-[#EAF3FF] border border-[#BFDBFE] px-2 py-0.5 rounded-full whitespace-nowrap">
+                        <Play className="w-2.5 h-2.5 fill-[#2457ED]" />
                         {meta.playingBadge}
                       </span>
-                    )}
-
-                    {meta.isCompleted && meta.completedBadge && (
+                    ) : record ? (
                       <span
-                        className={`inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full ${
-                          meta.completedTone === 'good'
-                            ? 'text-[#0BA877] bg-[#E6FAF2]'
-                            : meta.completedTone === 'warn'
-                            ? 'text-[#B86E08] bg-[#FFF7E6]'
-                            : 'text-[#F04452] bg-[#FFF0F2]'
-                        }`}
+                        className={`inline-flex items-center gap-1 text-[10px] font-extrabold px-2 py-0.5 rounded-full whitespace-nowrap ${rankBadgeClasses(
+                          record.bestRank
+                        )}`}
                       >
-                        {meta.completedTone === 'good' ? (
-                          <Trophy className="w-3 h-3" />
-                        ) : (
-                          <CheckCircle2 className="w-3 h-3" />
-                        )}
-                        {meta.completedBadge}
+                        <Trophy className="w-3 h-3" />
+                        {formatGameRankBadge(record.bestRank)}
+                      </span>
+                    ) : (
+                      <span className="text-[10px] font-bold text-[#71809C] bg-[#F1F5F9] px-2 py-0.5 rounded-full whitespace-nowrap">
+                        Chưa chơi
                       </span>
                     )}
                   </div>
@@ -374,8 +395,8 @@ export const HardCasesTab: React.FC<HardCasesTabProps> = (props) => {
                 </div>
               </div>
 
-              {/* Live Mini Status Pill when in-progress or completed */}
-              {meta.metrics && (
+              {/* Live In-Progress Metrics OR Personal Best Strip */}
+              {meta.metrics ? (
                 <div className="bg-[#F4F8FF] border border-[#DCE7F9] rounded-xl px-2.5 py-2 grid grid-cols-3 gap-1.5 text-center text-[11px]">
                   {meta.metrics.map((m, idx) => (
                     <div
@@ -393,7 +414,16 @@ export const HardCasesTab: React.FC<HardCasesTabProps> = (props) => {
                     </div>
                   ))}
                 </div>
-              )}
+              ) : record ? (
+                <div className="bg-[#FAFBFD] border border-[#DCE7F9] rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-[11px]">
+                  <span className="font-semibold text-[#475569] truncate">
+                    Kỷ lục: <strong className="text-[#142348]">{record.bestMetricLabel}</strong>
+                  </span>
+                  <span className="font-bold text-[#71809C] whitespace-nowrap shrink-0 font-tabular">
+                    {record.playsCount} lượt chơi
+                  </span>
+                </div>
+              ) : null}
 
               <button
                 type="button"
@@ -408,11 +438,11 @@ export const HardCasesTab: React.FC<HardCasesTabProps> = (props) => {
         })}
       </section>
 
-      {/* Honest Device-Local & Simulated-Money Disclosure */}
+      {/* Honest Device-Local & Offline Disclosure */}
       <div className="fintech-card rounded-[20px] p-3.5 text-[11px] text-[#71809C] flex items-start gap-2.5 leading-relaxed">
         <Info className="w-4 h-4 text-[#2457ED] shrink-0 mt-0.5" />
         <span>
-          <strong className="text-[#142348]">Tiến độ trò chơi được lưu trên thiết bị này, chưa đồng bộ Cloud.</strong> Tiền trong Hồ sơ khó là tiền giả lập, không làm thay đổi số dư MoneyCare, giao dịch, ngân sách, XP hay Streak của bạn.
+          <strong className="text-[#142348]">Tiến độ & kỷ lục trò chơi được lưu trên thiết bị này, có thể chơi mượt khi ngoại tuyến.</strong> Tiền trong Hồ sơ khó là tiền giả lập, không làm thay đổi số dư MoneyCare, giao dịch, ngân sách, XP hay Streak của bạn.
         </span>
       </div>
     </div>

@@ -483,6 +483,109 @@ export const BOSS_BATTLE_DAYS: readonly BossBattleDayScenario[] = [
 
 export type BossBattleStatus = 'intro' | 'playing' | 'completed';
 export type BossBattleOutcomeType = 'victory' | 'survived_hard' | 'failed';
+export type BossBattleRank = 'S' | 'A' | 'B' | 'C' | 'F';
+
+export interface BossRandomEvent {
+  id: string;
+  tag: string;
+  title: string;
+  description: string;
+  /** Positive for windfall (+VND), negative for surprise expense (-VND) */
+  budgetDelta: number;
+  essentialDelta: number;
+  vibeReaction: string;
+  actionLabel: string;
+}
+
+export interface BossResolvedRandomEvent {
+  dayNumber: number;
+  eventId: string;
+  title: string;
+  budgetDelta: number;
+  debtAdded: number;
+  essentialDelta: number;
+  resolvedAt: string;
+}
+
+export const BOSS_RANDOM_EVENTS: readonly BossRandomEvent[] = [
+  {
+    id: 'flat-tire-mini',
+    tag: 'Sự cố bất ngờ',
+    title: 'Thủng lốp nhỏ gần cổng trường',
+    description:
+      'Đang chạy xe thì bánh sau xì hơi nhẹ, cần bơm vá nhanh mất 15.000 đ để đi tiếp an toàn.',
+    budgetDelta: -15_000,
+    essentialDelta: 0,
+    vibeReaction: 'Ui da, sự cố bất ngờ không báo trước! May mà chủ nhân vẫn còn tiền dự phòng!',
+    actionLabel: 'Vá xe ngay (-15.000 đ)',
+  },
+  {
+    id: 'sudden-raincoat',
+    tag: 'Thời tiết bất ngờ',
+    title: 'Mưa rào bất chợt cuối buổi',
+    description:
+      'Trời bất ngờ đổ mưa to khi đang về nhà, phải mua vội áo mưa tiện lợi 10.000 đ kẻo cảm lạnh.',
+    budgetDelta: -10_000,
+    essentialDelta: 0,
+    vibeReaction: 'Mất 10k áo mưa còn hơn tốn tiền thuốc cảm nha chủ nhân!',
+    actionLabel: 'Mua áo mưa (-10.000 đ)',
+  },
+  {
+    id: 'cashback-bonus',
+    tag: 'May mắn bất ngờ',
+    title: 'Nhận hoàn tiền thanh toán ví',
+    description:
+      'Ứng dụng thanh toán gửi hoàn tiền 20.000 đ từ hóa đơn cũ — khoản đệm siêu quý giữa tuần!',
+    budgetDelta: 20_000,
+    essentialDelta: 0,
+    vibeReaction: 'Ting ting! +20.000 đ hoàn tiền rơi trúng ví, thở phào nhẹ nhõm luôn!',
+    actionLabel: 'Nhận vào ví (+20.000 đ)',
+  },
+  {
+    id: 'friend-repay-photo',
+    tag: 'Lộc bất ngờ',
+    title: 'Bạn học trả lại tiền in tài liệu',
+    description:
+      'Cậu bạn cùng lớp nhớ ra còn nợ bạn 15.000 đ tiền photo tuần trước và chuyển trả ngay.',
+    budgetDelta: 15_000,
+    essentialDelta: 0,
+    vibeReaction: 'Đúng lúc ví đang cần tiếp sức! +15.000 đ cực kỳ kịp thời!',
+    actionLabel: 'Cất ngay vào ví (+15.000 đ)',
+  },
+];
+
+export function getBossRandomEventById(eventId: string): BossRandomEvent | undefined {
+  return BOSS_RANDOM_EVENTS.find((e) => e.id === eventId);
+}
+
+/**
+ * Deterministically picks 2 surprise random events (1 minor shock + 1 small windfall)
+ * across Days 3..6 using an injectable RNG (defaults to Math.random).
+ * Balanced so skilled players can always reach Rank S while experiencing lively variety.
+ */
+export function pickBossRandomEvents(rng: () => number = Math.random): Record<number, string> {
+  const shocks = BOSS_RANDOM_EVENTS.filter((e) => e.budgetDelta < 0);
+  const windfalls = BOSS_RANDOM_EVENTS.filter((e) => e.budgetDelta > 0);
+  const candidateDays = [3, 4, 5, 6];
+
+  const r1 = Math.max(0, Math.min(0.999999, rng()));
+  const r2 = Math.max(0, Math.min(0.999999, rng()));
+  const r3 = Math.max(0, Math.min(0.999999, rng()));
+  const r4 = Math.max(0, Math.min(0.999999, rng()));
+
+  const day1Idx = Math.floor(r1 * candidateDays.length);
+  const day1 = candidateDays[day1Idx];
+  const remainingDays = candidateDays.filter((d) => d !== day1);
+  const day2 = remainingDays[Math.floor(r2 * remainingDays.length)];
+
+  const shockEvent = shocks[Math.floor(r3 * shocks.length)];
+  const windfallEvent = windfalls[Math.floor(r4 * windfalls.length)];
+
+  return {
+    [day1]: shockEvent.id,
+    [day2]: windfallEvent.id,
+  };
+}
 
 export interface BossBattleDayRecord {
   dayNumber: number;
@@ -510,6 +613,13 @@ export interface BossBattleOutcomeSummary {
   takeaway: string;
 }
 
+export interface BossBattleRankSummary {
+  rank: BossBattleRank;
+  score: number;
+  rankTitle: string;
+  lessons: string[];
+}
+
 export interface BossBattleGameState {
   version: number;
   runId: string;
@@ -523,6 +633,10 @@ export interface BossBattleGameState {
   essentialsMissed: number;
   history: BossBattleDayRecord[];
   outcome: BossBattleOutcomeType | null;
+  /** Optional map of dayNumber -> BossRandomEvent.id (backward-compatible with Phase 3 saves) */
+  scheduledRandomEvents?: Record<number, string>;
+  /** Optional list of resolved surprise events */
+  resolvedRandomEvents?: BossResolvedRandomEvent[];
   startedAt: string;
   updatedAt: string;
 }
@@ -538,13 +652,33 @@ export function getDayRecord(
   return state.history.find((h) => h.dayNumber === dayNumber);
 }
 
+export function getPendingBossRandomEvent(
+  state: BossBattleGameState,
+  dayNumber: number = state.currentDay
+): BossRandomEvent | null {
+  if (state.status !== 'playing') return null;
+  if (getDayRecord(state, dayNumber)) return null;
+  const eventId = state.scheduledRandomEvents?.[dayNumber];
+  if (!eventId) return null;
+  const alreadyResolved = (state.resolvedRandomEvents ?? []).some(
+    (e) => e.dayNumber === dayNumber
+  );
+  if (alreadyResolved) return null;
+  return getBossRandomEventById(eventId) ?? null;
+}
+
 export function formatBossVnd(amount: number): string {
   const safe = Math.round(Math.abs(amount));
   return `${safe.toLocaleString('vi-VN')} đ`;
 }
 
-export function createInitialBossBattleState(nowIso: string = new Date().toISOString()): BossBattleGameState {
-  const randomPart = Math.random().toString(36).slice(2, 8);
+export function createInitialBossBattleState(
+  nowIso: string = new Date().toISOString(),
+  rng: () => number = Math.random
+): BossBattleGameState {
+  const randomPart = Math.floor(Math.max(0, Math.min(0.999999, rng())) * 1_000_000)
+    .toString(36)
+    .padStart(4, '0');
   return {
     version: BOSS_BATTLE_CONFIG.storageVersion,
     runId: `boss-${Date.now()}-${randomPart}`,
@@ -558,6 +692,8 @@ export function createInitialBossBattleState(nowIso: string = new Date().toISOSt
     essentialsMissed: 0,
     history: [],
     outcome: null,
+    scheduledRandomEvents: pickBossRandomEvents(rng),
+    resolvedRandomEvents: [],
     startedAt: nowIso,
     updatedAt: nowIso,
   };
@@ -875,5 +1011,213 @@ export function validateBossBattleState(raw: unknown): BossBattleGameState | nul
 
   if (typeof obj.startedAt !== 'string' || typeof obj.updatedAt !== 'string') return null;
 
+  // Optional Phase 5 fields: validate softly if present, never reject older saves without them
+  if (obj.scheduledRandomEvents !== undefined) {
+    if (!obj.scheduledRandomEvents || typeof obj.scheduledRandomEvents !== 'object') {
+      return null;
+    }
+  }
+  if (obj.resolvedRandomEvents !== undefined && !Array.isArray(obj.resolvedRandomEvents)) {
+    return null;
+  }
+
   return obj as BossBattleGameState;
 }
+
+export interface ApplyBossRandomEventResult {
+  applied: boolean;
+  reason: 'ok' | 'not-playing' | 'no-event' | 'already-resolved';
+  event: BossRandomEvent | null;
+  state: BossBattleGameState;
+}
+
+/**
+ * Pure, idempotent random event handler for Boss Battle.
+ * Blocks double-application on the same day.
+ */
+export function applyBossRandomEvent(
+  state: BossBattleGameState,
+  dayNumber: number = state.currentDay,
+  nowIso: string = new Date().toISOString()
+): ApplyBossRandomEventResult {
+  if (state.status !== 'playing') {
+    return { applied: false, reason: 'not-playing', event: null, state };
+  }
+
+  const eventId = state.scheduledRandomEvents?.[dayNumber];
+  const event = eventId ? getBossRandomEventById(eventId) : undefined;
+  if (!event) {
+    return { applied: false, reason: 'no-event', event: null, state };
+  }
+
+  const resolved = state.resolvedRandomEvents ?? [];
+  if (resolved.some((r) => r.dayNumber === dayNumber)) {
+    return { applied: false, reason: 'already-resolved', event, state };
+  }
+
+  let nextBudget = state.budget;
+  let debtAdded = 0;
+  let nextTotalSpent = state.totalSpent;
+  let nextTotalIncome = state.totalIncome;
+
+  if (event.budgetDelta >= 0) {
+    nextBudget = state.budget + event.budgetDelta;
+    nextTotalIncome = state.totalIncome + event.budgetDelta;
+  } else {
+    const cost = Math.abs(event.budgetDelta);
+    nextTotalSpent = state.totalSpent + cost;
+    if (state.budget >= cost) {
+      nextBudget = state.budget - cost;
+    } else {
+      debtAdded = cost - state.budget;
+      nextBudget = 0;
+    }
+  }
+
+  const nextDebt = state.debt + debtAdded;
+  const nextEssentialsScore = Math.max(
+    0,
+    Math.min(100, state.essentialsScore + event.essentialDelta)
+  );
+
+  const record: BossResolvedRandomEvent = {
+    dayNumber,
+    eventId: event.id,
+    title: event.title,
+    budgetDelta: event.budgetDelta,
+    debtAdded,
+    essentialDelta: event.essentialDelta,
+    resolvedAt: nowIso,
+  };
+
+  return {
+    applied: true,
+    reason: 'ok',
+    event,
+    state: {
+      ...state,
+      budget: nextBudget,
+      debt: nextDebt,
+      totalSpent: nextTotalSpent,
+      totalIncome: nextTotalIncome,
+      essentialsScore: nextEssentialsScore,
+      resolvedRandomEvents: [...resolved, record],
+      updatedAt: nowIso,
+    },
+  };
+}
+
+/**
+ * Transparent Arcade Ranking Formula (S / A / B / C / F) + Personalized Lessons
+ * Strictly enforces anti-starvation (cannot win by skipping meals/essentials).
+ */
+export function calculateBossBattleRank(state: BossBattleGameState): BossBattleRankSummary {
+  const outcome = evaluateBossBattleOutcome(state);
+  const lessons: string[] = [];
+
+  // Analyze concrete player mistakes or strengths
+  const impulseDay = state.history.find(
+    (h) =>
+      (h.dayNumber === 1 && h.optionId === 'A') ||
+      (h.dayNumber === 2 && h.optionId === 'A') ||
+      (h.dayNumber === 5 && h.optionId === 'A') ||
+      (h.dayNumber === 7 && h.optionId === 'B')
+  );
+  if (impulseDay) {
+    lessons.push(
+      `Ngày ${impulseDay.dayNumber} bạn chi ${formatBossVnd(impulseDay.cost)} cho khoản mang tính cảm xúc — chỉ một lần vung tay có thể kéo sập ngân sách cả tuần.`
+    );
+  }
+  if (state.essentialsMissed > 0) {
+    lessons.push(
+      `Bạn đã bỏ qua nhu cầu thiết yếu ${state.essentialsMissed} lần. Tiết kiệm đúng cách luôn đảm bảo đủ ăn và sức khỏe trước khi cắt giảm khoản "Muốn".`
+    );
+  }
+  if (state.debt > 0) {
+    lessons.push(
+      `Ngân sách phát sinh nợ ${formatBossVnd(state.debt)}. Khi quỹ tuần eo hẹp, hãy tạo thêm thu nhập phụ hoặc chuyển sang lựa chọn thay thế rẻ hơn.`
+    );
+  }
+  if (lessons.length === 0) {
+    lessons.push(
+      'Bạn đã phân biệt rất rõ Cần và Muốn trong cả 7 ngày: đủ bữa 7/7 ngày, 0 đồng nợ và vẫn giữ lại được khoản đệm an toàn.'
+    );
+    if (state.totalIncome > 0) {
+      lessons.push(
+        `Chủ động tạo thêm +${formatBossVnd(state.totalIncome)} thu nhập phụ giúp bạn vượt qua các sự cố bất ngờ mà không hề bị động.`
+      );
+    } else {
+      lessons.push(
+        'Mẹo lên Hạng S: Hãy tận dụng cơ hội bán giáo trình cũ ở Ngày 6 (+30.000 đ) để tăng thêm lớp đệm tiền mặt cuối tuần.'
+      );
+    }
+  }
+
+  // Score calculation (higher is better, used for tie-breaking personal records)
+  const rawScore =
+    state.budget -
+    state.debt * 2 +
+    state.essentialsScore * 500 -
+    state.essentialsMissed * 25_000;
+
+  if (outcome.type === 'failed') {
+    return {
+      rank: 'F',
+      score: Math.max(0, Math.round(rawScore)),
+      rankTitle:
+        state.essentialsMissed >= 2 || state.essentialsScore < 50
+          ? 'Bụng đói meo — Thử thách thất bại'
+          : 'Ví xỉu giữa tuần — Cần phục thù',
+      lessons: lessons.slice(0, 2),
+    };
+  }
+
+  if (
+    state.debt === 0 &&
+    state.essentialsMissed === 0 &&
+    state.essentialsScore >= 90 &&
+    state.budget >= 30_000
+  ) {
+    return {
+      rank: 'S',
+      score: Math.round(rawScore),
+      rankTitle: 'Chiến thần sinh tồn 200k',
+      lessons: lessons.slice(0, 2),
+    };
+  }
+
+  if (
+    state.debt === 0 &&
+    state.essentialsMissed === 0 &&
+    state.essentialsScore >= 70 &&
+    state.budget >= 15_000
+  ) {
+    return {
+      rank: 'A',
+      score: Math.round(rawScore),
+      rankTitle: 'Bậc thầy giữ ví',
+      lessons: lessons.slice(0, 2),
+    };
+  }
+
+  if (
+    state.debt === 0 &&
+    state.essentialsMissed === 0 &&
+    state.budget > 0
+  ) {
+    return {
+      rank: 'B',
+      score: Math.round(rawScore),
+      rankTitle: 'Sinh tồn bản lĩnh',
+      lessons: lessons.slice(0, 2),
+    };
+  }
+
+  return {
+    rank: 'C',
+    score: Math.max(0, Math.round(rawScore)),
+    rankTitle: 'Qua cửa sát nút',
+    lessons: lessons.slice(0, 2),
+  };
+}
+

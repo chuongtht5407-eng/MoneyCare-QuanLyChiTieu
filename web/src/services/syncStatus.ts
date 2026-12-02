@@ -1,6 +1,7 @@
+import { onAuthStateChanged } from 'firebase/auth';
 import { isFirebaseConfigured, auth } from '../lib/firebase';
 
-export type SyncMode = 'cloud' | 'local' | 'degraded';
+export type SyncMode = 'connecting' | 'cloud' | 'local' | 'degraded';
 
 export interface SyncStatus {
   mode: SyncMode;
@@ -8,8 +9,20 @@ export interface SyncStatus {
   lastSyncedAt: Date | null;
 }
 
+function isBrowserOffline(): boolean {
+  return typeof navigator !== 'undefined' && navigator.onLine === false;
+}
+
+function computeInitialMode(): SyncMode {
+  if (!isFirebaseConfigured) return 'local';
+  if (isBrowserOffline()) return 'local';
+  if (auth?.currentUser) return 'cloud';
+  // Firebase IS configured and device is online: wait for Auth session hydration instead of falsely flashing "Ngoại tuyến"
+  return 'connecting';
+}
+
 let syncStatus: SyncStatus = {
-  mode: isFirebaseConfigured && auth?.currentUser ? 'cloud' : 'local',
+  mode: computeInitialMode(),
   lastError: null,
   lastSyncedAt: null,
 };
@@ -20,15 +33,56 @@ function notify(): void {
   listeners.forEach((listener) => listener());
 }
 
-export function getSyncStatus(): SyncStatus {
-  // Nếu chưa cấu hình Firebase hoặc chưa đăng nhập thì luôn là 'local'
-  if (!isFirebaseConfigured || !auth?.currentUser) {
-    if (syncStatus.mode !== 'local' && syncStatus.mode !== 'degraded') {
+// Keep sync status reactive to real network transitions & Firebase Auth hydration
+if (typeof window !== 'undefined') {
+  window.addEventListener('offline', () => {
+    if (syncStatus.mode !== 'local') {
       syncStatus = {
         ...syncStatus,
         mode: 'local',
+        lastError: null,
       };
+      notify();
     }
+  });
+
+  window.addEventListener('online', () => {
+    if (isFirebaseConfigured && auth?.currentUser) {
+      syncStatus = {
+        ...syncStatus,
+        mode: 'cloud',
+        lastError: null,
+      };
+      notify();
+    }
+  });
+}
+
+if (isFirebaseConfigured && auth && typeof window !== 'undefined') {
+  onAuthStateChanged(auth, (firebaseUser) => {
+    if (isBrowserOffline()) {
+      if (syncStatus.mode !== 'local') {
+        syncStatus = { ...syncStatus, mode: 'local', lastError: null };
+        notify();
+      }
+      return;
+    }
+
+    if (firebaseUser) {
+      if (syncStatus.mode === 'connecting' || syncStatus.mode === 'local') {
+        syncStatus = { ...syncStatus, mode: 'cloud', lastError: null };
+        notify();
+      }
+    } else if (syncStatus.mode !== 'local') {
+      syncStatus = { mode: 'local', lastError: null, lastSyncedAt: null };
+      notify();
+    }
+  });
+}
+
+export function getSyncStatus(): SyncStatus {
+  if (isBrowserOffline() && syncStatus.mode !== 'local') {
+    syncStatus = { ...syncStatus, mode: 'local', lastError: null };
   }
   return syncStatus;
 }
@@ -53,7 +107,18 @@ export function reportCloudFailure(err: unknown): void {
   const errCode = (err as { code?: string })?.code || '';
   const errMsg = err instanceof Error ? err.message : String(err);
 
-  // Kiểm tra lỗi hết hạn phiên hoặc không có quyền (permission-denied / unauthenticated)
+  // Khi thiết bị đang ngoại tuyến thật: chuyển êm sang chế độ 'local', KHÔNG đăng xuất người dùng
+  if (isBrowserOffline() || errCode === 'unavailable' || errMsg.toLowerCase().includes('offline')) {
+    syncStatus = {
+      ...syncStatus,
+      mode: 'local',
+      lastError: null,
+    };
+    notify();
+    return;
+  }
+
+  // Kiểm tra lỗi hết hạn phiên hoặc không có quyền (permission-denied / unauthenticated) khi đang online
   const isAuthExpired =
     errCode === 'permission-denied' ||
     errCode === 'unauthenticated' ||
@@ -61,7 +126,6 @@ export function reportCloudFailure(err: unknown): void {
     errMsg.includes('unauthenticated');
 
   if (isAuthExpired) {
-    // Đăng xuất và điều hướng về /login?expired=1
     try {
       localStorage.removeItem('moneycare_current_user');
       if (auth) {
@@ -77,7 +141,7 @@ export function reportCloudFailure(err: unknown): void {
     return;
   }
 
-  // Lỗi mạng hoặc lỗi kết nối Firestore: chuyển sang 'degraded', không đăng xuất
+  // Lỗi máy chủ hoặc kết nối khi đang online: chuyển sang 'degraded', không đăng xuất
   syncStatus = {
     ...syncStatus,
     mode: 'degraded',

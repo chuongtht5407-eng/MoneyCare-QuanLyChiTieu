@@ -32,16 +32,24 @@ function getLocalBudgets(): Record<string, MonthlyBudget> {
   }
 }
 
+function isOnlineForCloud(): boolean {
+  return typeof navigator === 'undefined' || navigator.onLine !== false;
+}
+
 export async function fetchMonthlyBudget(monthYear: string = '2026-11'): Promise<MonthlyBudget> {
   const user = getCurrentUserProfile();
 
-  if (isFirebaseConfigured && db && user) {
+  if (isFirebaseConfigured && db && user && isOnlineForCloud()) {
     try {
       const docRef = doc(db, 'users', user.uid, 'budgets', monthYear);
       const docSnap = await getDoc(docRef);
       if (docSnap.exists()) {
+        const cloudBudget = docSnap.data() as MonthlyBudget;
         reportCloudSuccess();
-        return docSnap.data() as MonthlyBudget;
+        const local = getLocalBudgets();
+        local[monthYear] = cloudBudget;
+        localStorage.setItem(LOCAL_BUDGET_KEY, JSON.stringify(local));
+        return cloudBudget;
       }
       reportCloudSuccess();
     } catch (err) {
@@ -71,7 +79,7 @@ export async function saveMonthlyBudget(budget: MonthlyBudget): Promise<void> {
   const now = new Date().toISOString();
   const data = { ...budget, updatedAt: now };
 
-  if (isFirebaseConfigured && db && user) {
+  if (isFirebaseConfigured && db && user && isOnlineForCloud()) {
     try {
       const docRef = doc(db, 'users', user.uid, 'budgets', budget.id);
       await setDoc(docRef, data, { merge: true });

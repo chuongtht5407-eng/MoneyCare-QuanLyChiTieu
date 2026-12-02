@@ -534,6 +534,97 @@ export interface JobLossStageRecord {
   confirmedAt: string;
 }
 
+export type JobLossRank = 'S' | 'A' | 'B' | 'C' | 'F';
+
+export interface JobLossRandomEvent {
+  id: string;
+  tag: string;
+  title: string;
+  description: string;
+  cashDelta: number;
+  jobProgressDelta: number;
+  vibeReaction: string;
+  actionLabel: string;
+}
+
+export interface JobLossResolvedRandomEvent {
+  stageNumber: number;
+  eventId: string;
+  title: string;
+  cashDelta: number;
+  debtAdded: number;
+  jobProgressDelta: number;
+  resolvedAt: string;
+}
+
+export const JOB_LOSS_RANDOM_EVENTS: readonly JobLossRandomEvent[] = [
+  {
+    id: 'minor-medical-bill',
+    tag: 'Phát sinh bất ngờ',
+    title: 'Hóa đơn y tế / sửa đồ sinh hoạt nhỏ',
+    description:
+      'Chiếc quạt và bóng đèn phòng trọ hỏng cùng lúc kèm ít thuốc cảm cúm, tốn đột xuất 300.000 đ.',
+    cashDelta: -300_000,
+    jobProgressDelta: 0,
+    vibeReaction: 'Họa vô đơn chí! May mà quỹ dự phòng vẫn đủ sức đỡ cú chi 300k này!',
+    actionLabel: 'Thanh toán ngay (-300.000 đ)',
+  },
+  {
+    id: 'referral-interview',
+    tag: 'Cơ hội bất ngờ',
+    title: 'Đồng nghiệp cũ giới thiệu vòng phỏng vấn gấp',
+    description:
+      'Một người anh từng làm chung gửi thẳng CV của bạn cho trưởng nhóm tuyển dụng — tiến độ tìm việc tăng vọt +12%!',
+    cashDelta: 0,
+    jobProgressDelta: 12,
+    vibeReaction: 'Mối quan hệ tốt lúc khó khăn quý như vàng luôn! Tiến độ tìm việc nhảy vọt +12%!',
+    actionLabel: 'Nhận lịch phỏng vấn (+12% việc)',
+  },
+  {
+    id: 'micro-freelance-gig',
+    tag: 'Thu nhập cầu nối',
+    title: 'Kèo freelance ngắn hạn cuối tuần',
+    description:
+      'Bạn nhận xử lý nhanh một bộ tài liệu cho đối tác cũ trong 1 buổi, thu ngay +400.000 đ tiền mặt!',
+    cashDelta: 400_000,
+    jobProgressDelta: 5,
+    vibeReaction: 'Ting ting! +400.000 đ nạp thêm oxy cho quỹ dự phòng đúng lúc cần nhất!',
+    actionLabel: 'Nhận thù lao (+400.000 đ)',
+  },
+];
+
+export function getJobLossRandomEventById(eventId: string): JobLossRandomEvent | undefined {
+  return JOB_LOSS_RANDOM_EVENTS.find((e) => e.id === eventId);
+}
+
+export function pickJobLossRandomEvents(
+  rng: () => number = Math.random
+): Record<number, string> {
+  const candidateStages = [2, 3, 4, 5];
+  const r1 = Math.max(0, Math.min(0.999999, rng()));
+  const r2 = Math.max(0, Math.min(0.999999, rng()));
+  const r3 = Math.max(0, Math.min(0.999999, rng()));
+
+  const s1 = candidateStages[Math.floor(r1 * candidateStages.length)];
+  const rest = candidateStages.filter((s) => s !== s1);
+  const s2 = rest[Math.floor(r2 * rest.length)];
+
+  const positivePool = JOB_LOSS_RANDOM_EVENTS.filter((e) => e.cashDelta >= 0);
+  const posEvent = positivePool[Math.floor(r3 * positivePool.length)];
+
+  return {
+    [s1]: 'minor-medical-bill',
+    [s2]: posEvent.id,
+  };
+}
+
+export interface JobLossRankSummary {
+  rank: JobLossRank;
+  score: number;
+  rankTitle: string;
+  lessons: string[];
+}
+
 export interface JobLossGameState {
   version: number;
   runId: string;
@@ -551,6 +642,8 @@ export interface JobLossGameState {
   usedRiskyDebt: boolean;
   history: JobLossStageRecord[];
   outcome: JobLossOutcomeType | null;
+  scheduledRandomEvents?: Record<number, string>;
+  resolvedRandomEvents?: JobLossResolvedRandomEvent[];
   startedAt: string;
   updatedAt: string;
 }
@@ -581,9 +674,22 @@ export function getJobLossStageRecord(
   return state.history.find((r) => r.stageNumber === stageNumber);
 }
 
+export function getPendingJobLossRandomEvent(
+  state: JobLossGameState,
+  stageNumber: number = state.currentStage
+): JobLossRandomEvent | null {
+  if (state.status !== 'playing') return null;
+  if (getJobLossStageRecord(state, stageNumber)) return null;
+  const eventId = state.scheduledRandomEvents?.[stageNumber];
+  if (!eventId) return null;
+  if ((state.resolvedRandomEvents ?? []).some((e) => e.stageNumber === stageNumber)) return null;
+  return getJobLossRandomEventById(eventId) ?? null;
+}
+
 export function createInitialJobLossState(
   nowIso: string = new Date().toISOString(),
-  runId: string = `job-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`
+  runId: string = `job-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+  rng: () => number = Math.random
 ): JobLossGameState {
   return {
     version: JOB_LOSS_CONFIG.storageVersion,
@@ -602,6 +708,8 @@ export function createInitialJobLossState(
     usedRiskyDebt: false,
     history: [],
     outcome: null,
+    scheduledRandomEvents: pickJobLossRandomEvents(rng),
+    resolvedRandomEvents: [],
     startedAt: nowIso,
     updatedAt: nowIso,
   };
@@ -941,5 +1049,184 @@ export function validateJobLossState(raw: unknown): JobLossGameState | null {
   }
   if (typeof obj.startedAt !== 'string' || typeof obj.updatedAt !== 'string') return null;
 
+  if (obj.scheduledRandomEvents !== undefined) {
+    if (!obj.scheduledRandomEvents || typeof obj.scheduledRandomEvents !== 'object') return null;
+  }
+  if (obj.resolvedRandomEvents !== undefined && !Array.isArray(obj.resolvedRandomEvents)) {
+    return null;
+  }
+
   return obj as unknown as JobLossGameState;
 }
+
+export interface ApplyJobLossRandomEventResult {
+  applied: boolean;
+  reason: 'ok' | 'not-playing' | 'no-event' | 'already-resolved';
+  event: JobLossRandomEvent | null;
+  state: JobLossGameState;
+}
+
+export function applyJobLossRandomEvent(
+  state: JobLossGameState,
+  stageNumber: number = state.currentStage,
+  nowIso: string = new Date().toISOString()
+): ApplyJobLossRandomEventResult {
+  if (state.status !== 'playing') {
+    return { applied: false, reason: 'not-playing', event: null, state };
+  }
+
+  const eventId = state.scheduledRandomEvents?.[stageNumber];
+  const event = eventId ? getJobLossRandomEventById(eventId) : undefined;
+  if (!event) {
+    return { applied: false, reason: 'no-event', event: null, state };
+  }
+
+  const resolved = state.resolvedRandomEvents ?? [];
+  if (resolved.some((r) => r.stageNumber === stageNumber)) {
+    return { applied: false, reason: 'already-resolved', event, state };
+  }
+
+  let nextCash = state.cash;
+  let debtAdded = 0;
+  let nextTotalEssential = state.totalEssentialSpent;
+  let nextTotalTempIncome = state.totalTempIncome;
+
+  if (event.cashDelta >= 0) {
+    nextCash = state.cash + event.cashDelta;
+    nextTotalTempIncome = state.totalTempIncome + event.cashDelta;
+  } else {
+    const cost = Math.abs(event.cashDelta);
+    nextTotalEssential = state.totalEssentialSpent + cost;
+    if (state.cash >= cost) {
+      nextCash = state.cash - cost;
+    } else {
+      debtAdded = cost - state.cash;
+      nextCash = 0;
+    }
+  }
+
+  const nextDebt = state.debt + debtAdded;
+  const nextJobProgress = Math.max(
+    0,
+    Math.min(100, state.jobSearchProgress + event.jobProgressDelta)
+  );
+
+  const record: JobLossResolvedRandomEvent = {
+    stageNumber,
+    eventId: event.id,
+    title: event.title,
+    cashDelta: event.cashDelta,
+    debtAdded,
+    jobProgressDelta: event.jobProgressDelta,
+    resolvedAt: nowIso,
+  };
+
+  return {
+    applied: true,
+    reason: 'ok',
+    event,
+    state: {
+      ...state,
+      cash: nextCash,
+      debt: nextDebt,
+      totalEssentialSpent: nextTotalEssential,
+      totalTempIncome: nextTotalTempIncome,
+      jobSearchProgress: nextJobProgress,
+      resolvedRandomEvents: [...resolved, record],
+      updatedAt: nowIso,
+    },
+  };
+}
+
+export function calculateJobLossRank(state: JobLossGameState): JobLossRankSummary {
+  const outcome = evaluateJobLossOutcome(state);
+  const lessons: string[] = [];
+
+  if (state.usedRiskyDebt) {
+    lessons.push(
+      'Bạn đã dùng khoản vay nóng lãi cao — trong khủng hoảng mất việc, nợ rủi ro sẽ khiến áp lực tài chính nhân đôi.'
+    );
+  }
+  if (state.totalNonEssentialSpent > 0) {
+    lessons.push(
+      `Bạn vẫn chi ${formatJobLossVnd(state.totalNonEssentialSpent)} cho nhu cầu không thiết yếu khi mất thu nhập. Hãy chuyển ngay sang "ngân sách sinh tồn" ở Chặng 1.`
+    );
+  }
+  if (state.essentialsMissed > 0) {
+    lessons.push(
+      `Bạn đã bỏ bê sức khỏe hoặc chỗ ở ở ${state.essentialsMissed} chặng — giữ sức khỏe mới có sức đi phỏng vấn và tạo thu nhập lại.`
+    );
+  }
+  if (lessons.length === 0) {
+    lessons.push(
+      `Bạn giữ được ${formatJobLossVnd(state.cash)} tiền mặt, 0 đồng nợ và ${state.jobSearchProgress}% tiến độ tìm việc nhờ cắt chi không thiết yếu kịp thời.`
+    );
+    lessons.push(
+      state.jobSearchProgress >= 80
+        ? 'Kết hợp thu nhập cầu nối và đẩy tiến độ tìm việc đạt ≥45% trước Chặng 5 giúp bạn mở khóa bài test có trả thù lao cực kỳ hiệu quả.'
+        : 'Mẹo săn Hạng S: Đẩy tiến độ tìm việc ≥45% trước Chặng 5 để mở khóa thù lao thử việc +2.400.000 đ và giữ quỹ dự phòng ≥2,5 triệu!'
+    );
+  }
+
+  const score = Math.max(
+    0,
+    Math.round(
+      state.cash -
+        state.debt * 2 -
+        state.unpaidBills +
+        state.jobSearchProgress * 10_000 +
+        state.essentialsScore * 5_000
+    )
+  );
+
+  if (outcome.type === 'need_rebuild') {
+    return {
+      rank: 'F',
+      score: 0,
+      rankTitle: 'Quỹ dự phòng vỡ trận',
+      lessons: lessons.slice(0, 2),
+    };
+  }
+
+  if (
+    state.debt === 0 &&
+    state.unpaidBills === 0 &&
+    state.essentialsMissed === 0 &&
+    state.essentialsScore >= 90 &&
+    state.cash >= 2_500_000 &&
+    state.jobSearchProgress >= 80
+  ) {
+    return {
+      rank: 'S',
+      score,
+      rankTitle: 'Bậc thầy vượt bão mất việc',
+      lessons: lessons.slice(0, 2),
+    };
+  }
+
+  if (outcome.type === 'strong_recovery') {
+    return {
+      rank: 'A',
+      score,
+      rankTitle: 'Lá chắn dự phòng thép',
+      lessons: lessons.slice(0, 2),
+    };
+  }
+
+  if (state.debt === 0 && state.unpaidBills <= 500_000 && state.cash >= 500_000) {
+    return {
+      rank: 'B',
+      score,
+      rankTitle: 'Trụ vững qua giông tố',
+      lessons: lessons.slice(0, 2),
+    };
+  }
+
+  return {
+    rank: 'C',
+    score,
+    rankTitle: 'Vượt tháng sát nút',
+    lessons: lessons.slice(0, 2),
+  };
+}
+

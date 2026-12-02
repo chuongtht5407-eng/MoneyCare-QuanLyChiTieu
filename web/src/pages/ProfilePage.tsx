@@ -86,6 +86,8 @@ export const ProfilePage: React.FC = () => {
     if (mode === 'cloud') {
       const timeStr = lastSyncedAt ? ` lúc ${formatSyncTime(lastSyncedAt)}` : '';
       setToastMessage(`Đã đồng bộ an toàn với Cloud Firestore${timeStr}.`);
+    } else if (mode === 'connecting') {
+      setToastMessage('Đang kết nối với Cloud Firestore...');
     } else if (mode === 'local') {
       setToastMessage('Chế độ ngoại tuyến: dữ liệu chỉ lưu trên thiết bị này, chưa lên cloud.');
     } else {
@@ -246,6 +248,11 @@ export const ProfilePage: React.FC = () => {
                     <span className="inline-flex items-center gap-1 text-[#0BA877] bg-[#E6FAF2] border border-[#C3F0DD] px-2 py-0.5 rounded-full text-[11px] font-bold">
                       <CheckCircle2 className="w-3 h-3" />
                       Đã đồng bộ {lastSyncedAt ? `(${formatSyncTime(lastSyncedAt)})` : ''}
+                    </span>
+                  )}
+                  {mode === 'connecting' && (
+                    <span className="inline-flex items-center gap-1 text-[#2457ED] bg-[#EAF3FF] border border-[#D4E6FF] px-2 py-0.5 rounded-full text-[11px] font-bold">
+                      Đang kết nối...
                     </span>
                   )}
                   {mode === 'local' && (

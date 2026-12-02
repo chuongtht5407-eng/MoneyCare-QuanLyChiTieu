@@ -36,6 +36,10 @@ export interface CompleteRoadmapLessonResult {
 
 const getLocalRoadmapKey = (uid: string) => `moneycare_academy_roadmap_${uid}`;
 
+function isOnlineForCloud(): boolean {
+  return typeof navigator === 'undefined' || navigator.onLine !== false;
+}
+
 function sanitizeRoadmapProgressMap(raw: unknown): RoadmapProgressMap {
   if (!raw || typeof raw !== 'object') return {};
   const map: RoadmapProgressMap = {};
@@ -110,7 +114,7 @@ export async function fetchRoadmapProgress(): Promise<FetchRoadmapProgressResult
   const user = getCurrentUserProfile();
   const uid = user ? user.uid : 'guest';
 
-  if (isFirebaseConfigured && db && user) {
+  if (isFirebaseConfigured && db && user && isOnlineForCloud()) {
     try {
       const colRef = collection(db, 'users', user.uid, 'academyRoadmap');
       const snapshot = await getDocs(colRef);
@@ -196,7 +200,7 @@ export async function completeRoadmapLesson(
 
   const now = new Date().toISOString();
 
-  if (isFirebaseConfigured && db && user) {
+  if (isFirebaseConfigured && db && user && isOnlineForCloud()) {
     try {
       const firestoreDb = db;
       let alreadyCompleted = false;

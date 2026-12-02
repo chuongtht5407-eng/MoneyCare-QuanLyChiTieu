@@ -495,6 +495,18 @@ export const RoadmapLessonView: React.FC<RoadmapLessonViewProps> = ({
           </div>
         )}
 
+        {isChapterFinished && stage && stage.id === 4 && (
+          <div
+            role="status"
+            className="bg-[#E6FAF2] border border-[#B7EDD7] text-[#065F46] rounded-2xl p-3 text-xs flex items-start gap-2"
+          >
+            <Sparkles className="w-4 h-4 text-[#0BA877] shrink-0 mt-0.5" />
+            <span>
+              Xuất sắc! Bạn đã hoàn thành trọn vẹn 90/90 bài học của MoneyCare Academy — chính thức tốt nghiệp Lộ trình Tài chính Cá nhân!
+            </span>
+          </div>
+        )}
+
         {isCompleted ? (
           <div className="space-y-2.5">
             <div className="flex items-center gap-2 text-xs font-bold text-[#0BA877] bg-[#E6FAF2] border border-[#B7EDD7] rounded-xl px-3 py-2.5">

@@ -50,17 +50,35 @@ function getStageIcon(stageId: RoadmapStage['id']) {
   }
 }
 
-function getViBeEncouragement(totalCompleted: number, chapter1Done: boolean): string {
-  if (chapter1Done) {
-    return 'Xuất sắc! Bạn đã hoàn thành trọn vẹn 15/15 bài Chương 1 và mở khóa Chương 2. Hãy ôn tập bất kỳ bài nào bạn muốn nhé!';
+function getViBeEncouragement(
+  totalCompleted: number,
+  completedLessons: RoadmapProgressMap
+): string {
+  const totalLessons = ROADMAP_DAYS.length;
+  if (totalCompleted >= totalLessons) {
+    return 'Chúc mừng Thủ khoa MoneyCare! Bạn đã hoàn thành trọn vẹn 90/90 bài học trên toàn Lộ trình. Hãy ôn tập bất kỳ bài nào bất cứ lúc nào nhé!';
   }
-  if (totalCompleted === 0) {
-    return 'Bạn có thể học tự do bất kỳ bài nào trong Chương 1 theo tốc độ của riêng mình — không cần chờ qua ngày mới đâu!';
+
+  // Find the highest unlocked chapter that is not yet completed
+  for (const stage of ROADMAP_STAGES) {
+    const unlocked = isStageUnlocked(stage.id, completedLessons);
+    const stats = getStageProgress(stage.id, completedLessons);
+    if (unlocked && !stats.isCompleted) {
+      if (stage.id === 1 && stats.completedCount === 0) {
+        return 'Bạn có thể học tự do bất kỳ bài nào trong Chương 1 theo tốc độ của riêng mình — không cần chờ qua ngày mới đâu!';
+      }
+      if (stats.completedCount === 0 && stage.id > 1) {
+        return `Tuyệt vời! ${stage.label} "${stage.title}" đã mở khóa đầy đủ ${stats.totalDays} bài học. Chọn bất kỳ bài nào để chinh phục ngay nhé!`;
+      }
+      const remaining = stats.totalDays - stats.completedCount;
+      if (stage.id < 4) {
+        return `Phong độ quá đỉnh! Bạn đã xong ${stats.completedCount}/${stats.totalDays} bài ${stage.label}. Còn ${remaining} bài nữa để tự động mở khóa Chương ${stage.id + 1}!`;
+      }
+      return `Chặng cuối rồi (${stats.completedCount}/${stats.totalDays} bài Chương 4)! Chỉ còn ${remaining} bài nữa là tốt nghiệp trọn vẹn 90 bài học!`;
+    }
   }
-  if (totalCompleted < 8) {
-    return `Tuyệt vời! Bạn đã hoàn thành ${totalCompleted}/15 bài Chương 1. Hoàn thành đủ 15 bài sẽ tự động mở khóa Chương 2 nhé!`;
-  }
-  return `Sắp cán đích Chương 1 rồi (${totalCompleted}/15 bài)! Chỉ còn ${15 - totalCompleted} bài nữa để mở khóa Chương 2!`;
+
+  return 'Bạn có thể chọn bất kỳ bài học nào trong các chương đã mở để học hoặc ôn tập theo tốc độ của riêng mình!';
 }
 
 export const RoadmapTab: React.FC<RoadmapTabProps> = ({
@@ -78,8 +96,7 @@ export const RoadmapTab: React.FC<RoadmapTabProps> = ({
   const overallPercent =
     totalLessons > 0 ? Math.min(100, Math.round((totalCompleted / totalLessons) * 100)) : 0;
 
-  const chapter1Stats = getStageProgress(1, completedLessons);
-  const encouragement = getViBeEncouragement(totalCompleted, chapter1Stats.isCompleted);
+  const encouragement = getViBeEncouragement(totalCompleted, completedLessons);
 
   return (
     <div className="space-y-4 academy-tab-enter">
@@ -458,10 +475,17 @@ export const RoadmapTab: React.FC<RoadmapTabProps> = ({
                       <p className="text-xs text-[#71809C] leading-relaxed">
                         {stage.unlockRequirementText}. Không cần chờ qua ngày mới — chương sẽ tự động mở khóa ngay khi bạn hoàn thành đủ tiến độ chương trước.
                       </p>
-                      <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#B86E08] bg-[#FFF7E6] border border-[#FDE2A8] px-2.5 py-1 rounded-full">
-                        <Clock className="w-3.5 h-3.5 shrink-0" />
-                        <span>Trạng thái nội dung: Đang phát triển nội dung</span>
-                      </div>
+                      {hasContent ? (
+                        <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#0BA877] bg-[#E6FAF2] border border-[#C3F0DD] px-2.5 py-1 rounded-full">
+                          <BookOpen className="w-3.5 h-3.5 shrink-0" />
+                          <span>Nội dung đã sẵn sàng ({stats.totalDays} bài học)</span>
+                        </div>
+                      ) : (
+                        <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#B86E08] bg-[#FFF7E6] border border-[#FDE2A8] px-2.5 py-1 rounded-full">
+                          <Clock className="w-3.5 h-3.5 shrink-0" />
+                          <span>Trạng thái nội dung: Đang phát triển nội dung</span>
+                        </div>
+                      )}
                     </div>
                   )}
                 </div>

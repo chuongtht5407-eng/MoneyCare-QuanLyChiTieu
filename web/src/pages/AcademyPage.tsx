@@ -28,7 +28,10 @@ import {
   HardCaseId,
   advanceBossBattleDay,
   applyBossBattleChoice,
+  applyBossRandomEvent,
+  calculateBossBattleRank,
   createInitialBossBattleState,
+  formatBossVnd,
   startBossBattle,
 } from '../data/bossBattle200k';
 import {
@@ -36,8 +39,10 @@ import {
   StickyRiceConfirmInput,
   StickyRiceGameState,
   advanceStickyRiceDay,
+  calculateStickyRiceRank,
   confirmStickyRiceDay,
   createInitialStickyRiceState,
+  formatSignedStickyRiceVnd,
   startStickyRiceGame,
 } from '../data/stickyRiceGame';
 import {
@@ -46,7 +51,10 @@ import {
   JobLossOptionId,
   advanceJobLossStage,
   applyJobLossChoice,
+  applyJobLossRandomEvent,
+  calculateJobLossRank,
   createInitialJobLossState,
+  formatJobLossVnd,
   startJobLossGame,
 } from '../data/jobLossGame';
 import {
@@ -54,8 +62,10 @@ import {
   ConfirmCreditCycleInput,
   CreditCardGameState,
   advanceCreditCardCycle,
+  calculateCreditCardRank,
   confirmCreditCardCycle,
   createInitialCreditCardState,
+  formatCreditVnd,
   startCreditCardGame,
 } from '../data/creditCardGame';
 import {
@@ -94,6 +104,11 @@ import {
   resetCreditCardState,
   saveCreditCardState,
 } from '../services/creditCardStorageService';
+import {
+  HardCasesRecordsMap,
+  loadHardCasesRecords,
+  recordHardCaseCompletion,
+} from '../services/hardCasesRecordsService';
 import { reportCloudSuccess } from '../services/syncStatus';
 
 function parseTabParam(raw: string | null): AcademyTab {
@@ -190,11 +205,15 @@ export const AcademyPage: React.FC = () => {
   const [creditCardState, setCreditCardState] = useState<CreditCardGameState>(() =>
     loadCreditCardState(user?.uid) ?? createInitialCreditCardState()
   );
+  const [hardCasesRecords, setHardCasesRecords] = useState<HardCasesRecordsMap>(() =>
+    loadHardCasesRecords(user?.uid)
+  );
+  const [newRecordRunIds, setNewRecordRunIds] = useState<Partial<Record<HardCaseId, string>>>({});
 
   const lastGamesUidRef = useRef<string | undefined>(user?.uid);
   const [hardCaseAccessNotice, setHardCaseAccessNotice] = useState<string | null>(null);
 
-  // Sync all 4 Hard Cases states ONLY when authenticated UID actually changes (logout / account switch)
+  // Sync all 4 Hard Cases states & personal records ONLY when authenticated UID actually changes
   useEffect(() => {
     if (lastGamesUidRef.current === user?.uid) return;
     lastGamesUidRef.current = user?.uid;
@@ -202,6 +221,8 @@ export const AcademyPage: React.FC = () => {
     setStickyRiceState(loadStickyRiceState(user?.uid) ?? createInitialStickyRiceState());
     setJobLossState(loadJobLossState(user?.uid) ?? createInitialJobLossState());
     setCreditCardState(loadCreditCardState(user?.uid) ?? createInitialCreditCardState());
+    setHardCasesRecords(loadHardCasesRecords(user?.uid));
+    setNewRecordRunIds({});
   }, [user?.uid]);
 
   // Load Academy XP/Streak & Today's Daily Record (Read-only)
@@ -259,6 +280,17 @@ export const AcademyPage: React.FC = () => {
         if (result.source === 'cloud') {
           reportCloudSuccess();
         }
+        // Automatically focus the user's active unlocked incomplete chapter on initial load
+        if (!rawStageParam) {
+          const activeStageId = ([1, 2, 3, 4] as const).find(
+            (id) =>
+              isStageUnlocked(id, result.completedLessons) &&
+              !getStageProgress(id, result.completedLessons).isCompleted
+          );
+          if (activeStageId) {
+            setExpandedStageId(activeStageId);
+          }
+        }
       } finally {
         if (isMounted) {
           setRoadmapLoading(false);
@@ -291,7 +323,7 @@ export const AcademyPage: React.FC = () => {
             );
           } else {
             setRoadmapAccessNotice(
-              `Bài ${lesson.dayNumber} (${stage?.label ?? 'Lộ trình'}) hiện đang phát triển nội dung. Bạn có thể học tự do bất kỳ bài nào trong Chương 1.`
+              `Bài ${lesson.dayNumber} (${stage?.label ?? 'Lộ trình'}) hiện chưa khả dụng. Hãy chọn bài học trong các chương đã mở khóa.`
             );
           }
         }
@@ -352,7 +384,13 @@ export const AcademyPage: React.FC = () => {
     const firstUncompleted = stageLessons.find(
       (d) => d.lessonId !== safeLesson.lessonId && !roadmapCompleted[d.lessonId]
     );
-    return firstUncompleted ?? null;
+    if (firstUncompleted) return firstUncompleted;
+    // If current chapter is finished and the next chapter is now unlocked, offer its first lesson
+    if (safeLesson.stageId < 4 && isStageUnlocked(safeLesson.stageId + 1, roadmapCompleted)) {
+      const nextStageLessons = getDaysByStage(safeLesson.stageId + 1).filter((d) => d.isAvailable);
+      return nextStageLessons[0] ?? null;
+    }
+    return null;
   }, [safeLesson, roadmapCompleted]);
 
   const safeLessonStageStats = useMemo(() => {
@@ -424,12 +462,21 @@ export const AcademyPage: React.FC = () => {
     setSearchParams({ tab: 'advanced' }, { replace: false });
   };
 
-  // Game 0: Boss Battle handlers (Phase 3 — preserved intact)
+  // Game 0: Boss Battle handlers
   const handleStartBossBattle = () => {
     setBossBattleState((prev) => {
       const next = startBossBattle(prev);
       saveBossBattleState(next, user?.uid);
       return next;
+    });
+  };
+
+  const handleResolveBossRandomEvent = (dayNumber: number) => {
+    setBossBattleState((prev) => {
+      const result = applyBossRandomEvent(prev, dayNumber);
+      if (!result.applied) return prev;
+      saveBossBattleState(result.state, user?.uid);
+      return result.state;
     });
   };
 
@@ -443,12 +490,28 @@ export const AcademyPage: React.FC = () => {
   };
 
   const handleAdvanceBossDay = () => {
-    setBossBattleState((prev) => {
-      const result = advanceBossBattleDay(prev);
-      if (!result.advanced) return prev;
-      saveBossBattleState(result.state, user?.uid);
-      return result.state;
-    });
+    const result = advanceBossBattleDay(bossBattleState);
+    if (!result.advanced) return;
+    saveBossBattleState(result.state, user?.uid);
+    setBossBattleState(result.state);
+    if (result.state.status === 'completed') {
+      const rankInfo = calculateBossBattleRank(result.state);
+      const rec = recordHardCaseCompletion(
+        {
+          caseId: BOSS_BATTLE_CONFIG.id,
+          runId: result.state.runId,
+          rank: rankInfo.rank,
+          score: rankInfo.score,
+          metricLabel: `Còn ${formatBossVnd(result.state.budget)} • Nợ ${formatBossVnd(result.state.debt)}`,
+          isWin: rankInfo.rank !== 'F',
+        },
+        user?.uid
+      );
+      setHardCasesRecords(rec.allRecords);
+      if (rec.isNewRecord) {
+        setNewRecordRunIds((old) => ({ ...old, [BOSS_BATTLE_CONFIG.id]: result.state.runId }));
+      }
+    }
   };
 
   const handleRestartBossBattle = () => {
@@ -458,7 +521,7 @@ export const AcademyPage: React.FC = () => {
     setBossBattleState(playing);
   };
 
-  // Game 1: Gánh xôi khởi nghiệp handlers (Phase 4A)
+  // Game 1: Gánh xôi khởi nghiệp handlers
   const handleStartStickyRice = () => {
     setStickyRiceState((prev) => {
       const next = startStickyRiceGame(prev);
@@ -477,12 +540,28 @@ export const AcademyPage: React.FC = () => {
   };
 
   const handleAdvanceStickyRiceDay = () => {
-    setStickyRiceState((prev) => {
-      const result = advanceStickyRiceDay(prev);
-      if (!result.advanced) return prev;
-      saveStickyRiceState(result.state, user?.uid);
-      return result.state;
-    });
+    const result = advanceStickyRiceDay(stickyRiceState);
+    if (!result.advanced) return;
+    saveStickyRiceState(result.state, user?.uid);
+    setStickyRiceState(result.state);
+    if (result.state.status === 'completed') {
+      const rankInfo = calculateStickyRiceRank(result.state);
+      const rec = recordHardCaseCompletion(
+        {
+          caseId: STICKY_RICE_CONFIG.id,
+          runId: result.state.runId,
+          rank: rankInfo.rank,
+          score: rankInfo.score,
+          metricLabel: `Lãi ${formatSignedStickyRiceVnd(result.state.totalProfit)}`,
+          isWin: rankInfo.rank !== 'F',
+        },
+        user?.uid
+      );
+      setHardCasesRecords(rec.allRecords);
+      if (rec.isNewRecord) {
+        setNewRecordRunIds((old) => ({ ...old, [STICKY_RICE_CONFIG.id]: result.state.runId }));
+      }
+    }
   };
 
   const handleRestartStickyRice = () => {
@@ -492,12 +571,21 @@ export const AcademyPage: React.FC = () => {
     setStickyRiceState(playing);
   };
 
-  // Game 2: Mất việc bất ngờ handlers (Phase 4B)
+  // Game 2: Mất việc bất ngờ handlers
   const handleStartJobLoss = () => {
     setJobLossState((prev) => {
       const next = startJobLossGame(prev);
       saveJobLossState(next, user?.uid);
       return next;
+    });
+  };
+
+  const handleResolveJobLossRandomEvent = (stageNumber: number) => {
+    setJobLossState((prev) => {
+      const result = applyJobLossRandomEvent(prev, stageNumber);
+      if (!result.applied) return prev;
+      saveJobLossState(result.state, user?.uid);
+      return result.state;
     });
   };
 
@@ -511,12 +599,28 @@ export const AcademyPage: React.FC = () => {
   };
 
   const handleAdvanceJobLossStage = () => {
-    setJobLossState((prev) => {
-      const result = advanceJobLossStage(prev);
-      if (!result.advanced) return prev;
-      saveJobLossState(result.state, user?.uid);
-      return result.state;
-    });
+    const result = advanceJobLossStage(jobLossState);
+    if (!result.advanced) return;
+    saveJobLossState(result.state, user?.uid);
+    setJobLossState(result.state);
+    if (result.state.status === 'completed') {
+      const rankInfo = calculateJobLossRank(result.state);
+      const rec = recordHardCaseCompletion(
+        {
+          caseId: JOB_LOSS_CONFIG.id,
+          runId: result.state.runId,
+          rank: rankInfo.rank,
+          score: rankInfo.score,
+          metricLabel: `Quỹ ${formatJobLossVnd(result.state.cash)} • Việc ${result.state.jobSearchProgress}%`,
+          isWin: rankInfo.rank !== 'F',
+        },
+        user?.uid
+      );
+      setHardCasesRecords(rec.allRecords);
+      if (rec.isNewRecord) {
+        setNewRecordRunIds((old) => ({ ...old, [JOB_LOSS_CONFIG.id]: result.state.runId }));
+      }
+    }
   };
 
   const handleRestartJobLoss = () => {
@@ -526,7 +630,7 @@ export const AcademyPage: React.FC = () => {
     setJobLossState(playing);
   };
 
-  // Game 3: Thẻ tín dụng handlers (Phase 4C)
+  // Game 3: Thẻ tín dụng handlers
   const handleStartCreditCard = () => {
     setCreditCardState((prev) => {
       const next = startCreditCardGame(prev);
@@ -545,12 +649,28 @@ export const AcademyPage: React.FC = () => {
   };
 
   const handleAdvanceCreditCardCycle = () => {
-    setCreditCardState((prev) => {
-      const result = advanceCreditCardCycle(prev);
-      if (!result.advanced) return prev;
-      saveCreditCardState(result.state, user?.uid);
-      return result.state;
-    });
+    const result = advanceCreditCardCycle(creditCardState);
+    if (!result.advanced) return;
+    saveCreditCardState(result.state, user?.uid);
+    setCreditCardState(result.state);
+    if (result.state.status === 'completed') {
+      const rankInfo = calculateCreditCardRank(result.state);
+      const rec = recordHardCaseCompletion(
+        {
+          caseId: CREDIT_CARD_CONFIG.id,
+          runId: result.state.runId,
+          rank: rankInfo.rank,
+          score: rankInfo.score,
+          metricLabel: `Lãi/phí ${formatCreditVnd(rankInfo.extraCostFromInterestAndFees)} • Nợ ${formatCreditVnd(result.state.currentBalance)}`,
+          isWin: rankInfo.rank !== 'F',
+        },
+        user?.uid
+      );
+      setHardCasesRecords(rec.allRecords);
+      if (rec.isNewRecord) {
+        setNewRecordRunIds((old) => ({ ...old, [CREDIT_CARD_CONFIG.id]: result.state.runId }));
+      }
+    }
   };
 
   const handleRestartCreditCard = () => {
@@ -670,12 +790,14 @@ export const AcademyPage: React.FC = () => {
             />
           ))}
 
-        {/* TAB 3: HỒ SƠ KHÓ (Phase 3 + Phase 4 — All 4 Playable Financial Simulations) */}
+        {/* TAB 3: HỒ SƠ KHÓ (Lightweight Arcade Mini-Games) */}
         {activeTab === 'advanced' &&
           (activeHardCaseId === BOSS_BATTLE_CONFIG.id ? (
             <BossBattleView
               gameState={bossBattleState}
+              isNewRecord={newRecordRunIds[BOSS_BATTLE_CONFIG.id] === bossBattleState.runId}
               onStartGame={handleStartBossBattle}
+              onResolveRandomEvent={handleResolveBossRandomEvent}
               onConfirmChoice={handleConfirmBossChoice}
               onAdvanceDay={handleAdvanceBossDay}
               onRestartGame={handleRestartBossBattle}
@@ -684,6 +806,7 @@ export const AcademyPage: React.FC = () => {
           ) : activeHardCaseId === STICKY_RICE_CONFIG.id ? (
             <StickyRiceGameView
               gameState={stickyRiceState}
+              isNewRecord={newRecordRunIds[STICKY_RICE_CONFIG.id] === stickyRiceState.runId}
               onStartGame={handleStartStickyRice}
               onConfirmDay={handleConfirmStickyRiceDay}
               onAdvanceDay={handleAdvanceStickyRiceDay}
@@ -693,7 +816,9 @@ export const AcademyPage: React.FC = () => {
           ) : activeHardCaseId === JOB_LOSS_CONFIG.id ? (
             <JobLossGameView
               gameState={jobLossState}
+              isNewRecord={newRecordRunIds[JOB_LOSS_CONFIG.id] === jobLossState.runId}
               onStartGame={handleStartJobLoss}
+              onResolveRandomEvent={handleResolveJobLossRandomEvent}
               onConfirmChoice={handleConfirmJobLossChoice}
               onAdvanceStage={handleAdvanceJobLossStage}
               onRestartGame={handleRestartJobLoss}
@@ -702,6 +827,7 @@ export const AcademyPage: React.FC = () => {
           ) : activeHardCaseId === CREDIT_CARD_CONFIG.id ? (
             <CreditCardGameView
               gameState={creditCardState}
+              isNewRecord={newRecordRunIds[CREDIT_CARD_CONFIG.id] === creditCardState.runId}
               onStartGame={handleStartCreditCard}
               onConfirmCycle={handleConfirmCreditCardCycle}
               onAdvanceCycle={handleAdvanceCreditCardCycle}
@@ -714,6 +840,7 @@ export const AcademyPage: React.FC = () => {
               stickyRiceState={stickyRiceState}
               jobLossState={jobLossState}
               creditCardState={creditCardState}
+              records={hardCasesRecords}
               accessNotice={hardCaseAccessNotice}
               onDismissAccessNotice={() => setHardCaseAccessNotice(null)}
               onOpenHardCase={handleOpenHardCase}

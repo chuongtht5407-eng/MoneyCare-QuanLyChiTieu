@@ -1,34 +1,44 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
   ArrowRight,
   Calendar,
   CheckCircle2,
+  ChevronDown,
   ChevronLeft,
+  ChevronUp,
   Heart,
   Info,
   RotateCcw,
-  ShieldAlert,
   Sparkles,
-  Trophy,
   Wallet,
   XCircle,
+  Zap,
 } from 'lucide-react';
 import {
   BOSS_BATTLE_CONFIG,
   BOSS_BATTLE_DAYS,
   BossBattleGameState,
   BossOptionId,
+  calculateBossBattleRank,
   evaluateBossBattleOutcome,
   formatBossVnd,
   getBossBattleDay,
   getDayRecord,
+  getPendingBossRandomEvent,
 } from '../../data/bossBattle200k';
+import { playGameSound } from '../../utils/gameSound';
+import { GameHudBar, HudStatItem } from './gamekit/GameHudBar';
+import { GameResultScreen, SparklinePoint } from './gamekit/GameResultScreen';
+import { SwipeChoiceOption, SwipeDecisionCard } from './gamekit/SwipeDecisionCard';
+import { ViBeGameMascot, ViBeGameMood } from './gamekit/ViBeGameMascot';
 import { ViBeMascot } from './ViBeMascot';
 
 interface BossBattleViewProps {
   gameState: BossBattleGameState;
+  isNewRecord?: boolean;
   onStartGame: () => void;
+  onResolveRandomEvent?: (dayNumber: number) => void;
   onConfirmChoice: (dayNumber: number, optionId: BossOptionId) => void;
   onAdvanceDay: () => void;
   onRestartGame: () => void;
@@ -46,14 +56,11 @@ function BossNoodleHeroSvg() {
       aria-label="Biểu tượng Boss Battle 7 ngày với 200k"
     >
       <circle cx="64" cy="58" r="44" fill="#FFF4E5" />
-      {/* Sparkles */}
       <path d="M22 24L24 29L29 31L24 33L22 38L20 33L15 31L20 29L22 24Z" fill="#FACC15" />
       <circle cx="106" cy="28" r="3" fill="#60A5FA" />
-      {/* Steam */}
       <path d="M48 16C45 21 51 24 48 29" stroke="#F97316" strokeWidth="3" strokeLinecap="round" />
       <path d="M64 12C61 17 67 20 64 25" stroke="#F97316" strokeWidth="3" strokeLinecap="round" />
       <path d="M80 16C77 21 83 24 80 29" stroke="#F97316" strokeWidth="3" strokeLinecap="round" />
-      {/* Noodles */}
       <path d="M29 48C36 33 92 33 99 48" fill="#FDE047" stroke="#EA580C" strokeWidth="2.8" />
       <path
         d="M38 43C46 38 52 45 60 41C68 37 74 45 82 41C87 39 91 42 94 44"
@@ -61,9 +68,7 @@ function BossNoodleHeroSvg() {
         strokeWidth="2.4"
         strokeLinecap="round"
       />
-      {/* Shadow */}
       <ellipse cx="64" cy="96" rx="34" ry="6" fill="#CBD5E1" opacity="0.6" />
-      {/* Bowl */}
       <path
         d="M24 48H104C103 71 88 86 64 86C40 86 25 71 24 48Z"
         fill="#FFFFFF"
@@ -71,7 +76,6 @@ function BossNoodleHeroSvg() {
         strokeWidth="3.2"
       />
       <path d="M46 86H82L78 94H50L46 86Z" fill="#2457ED" />
-      {/* Determined Boss Eyes */}
       <path d="M44 59L54 63" stroke="#142348" strokeWidth="3" strokeLinecap="round" />
       <path d="M84 59L74 63" stroke="#142348" strokeWidth="3" strokeLinecap="round" />
       <circle cx="50" cy="66.5" r="3.4" fill="#142348" />
@@ -85,22 +89,30 @@ function BossNoodleHeroSvg() {
   );
 }
 
+function getShortLabel(label: string): string {
+  const words = label.split(/\s+/);
+  if (words.length <= 4) return label;
+  return `${words.slice(0, 4).join(' ')}…`;
+}
+
 export const BossBattleView: React.FC<BossBattleViewProps> = ({
   gameState,
+  isNewRecord = false,
   onStartGame,
+  onResolveRandomEvent,
   onConfirmChoice,
   onAdvanceDay,
   onRestartGame,
   onBackToHardCases,
 }) => {
-  const [selectedOptionId, setSelectedOptionId] = useState<BossOptionId | null>(null);
+  const [previewOptionId, setPreviewOptionId] = useState<BossOptionId | null>(null);
   const [confirmRestartOpen, setConfirmRestartOpen] = useState<boolean>(false);
+  const [showHistory, setShowHistory] = useState<boolean>(false);
   const topAnchorRef = useRef<HTMLDivElement | null>(null);
   const lastSubmittedKeyRef = useRef<string | null>(null);
 
-  // Reset local selection & scroll smoothly to top whenever day, status, or runId changes
   useEffect(() => {
-    setSelectedOptionId(null);
+    setPreviewOptionId(null);
     setConfirmRestartOpen(false);
     lastSubmittedKeyRef.current = null;
     if (topAnchorRef.current && typeof topAnchorRef.current.scrollIntoView === 'function') {
@@ -108,8 +120,23 @@ export const BossBattleView: React.FC<BossBattleViewProps> = ({
     }
   }, [gameState.currentDay, gameState.status, gameState.runId]);
 
+  const handlePreviewChange = useCallback((id: BossOptionId | null) => {
+    setPreviewOptionId(id);
+  }, []);
+
+  const scenario = getBossBattleDay(gameState.currentDay);
+  const confirmedRecord = getDayRecord(gameState, gameState.currentDay);
+  const pendingEvent = onResolveRandomEvent
+    ? getPendingBossRandomEvent(gameState, gameState.currentDay)
+    : null;
+
+  const previewOption = useMemo(() => {
+    if (!scenario || !previewOptionId) return null;
+    return scenario.options.find((o) => o.id === previewOptionId) ?? null;
+  }, [scenario, previewOptionId]);
+
   // =========================================================================
-  // SCREEN A: INTRO SCREEN (Màn giới thiệu trò chơi)
+  // SCREEN A: INTRO SCREEN
   // =========================================================================
   if (gameState.status === 'intro') {
     return (
@@ -118,14 +145,14 @@ export const BossBattleView: React.FC<BossBattleViewProps> = ({
           <button
             type="button"
             onClick={onBackToHardCases}
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-[#2457ED] hover:text-[#1B46D4] bg-white border border-[#DCE7F9] px-3 py-2 rounded-xl shadow-2xs active:scale-95 transition-all whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-[#2457ED] hover:text-[#1B46D4] bg-white border border-[#DCE7F9] px-3 py-2 rounded-xl shadow-2xs active:scale-95 transition-all whitespace-nowrap shrink-0 cursor-pointer"
           >
             <ChevronLeft className="w-4 h-4 stroke-[2.5]" />
             <span>Quay về Hồ sơ khó</span>
           </button>
 
           <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#EA580C] bg-[#FFF4E5] border border-[#FED7AA] px-2.5 py-1 rounded-full whitespace-nowrap shrink-0">
-            Boss Battle
+            Vuốt thẻ sinh tồn
           </span>
         </div>
 
@@ -137,21 +164,20 @@ export const BossBattleView: React.FC<BossBattleViewProps> = ({
 
           <div className="space-y-1.5">
             <h2 className="text-xl font-extrabold text-[#142348] tracking-tight">
-              7 ngày với 200k
+              Boss Battle – 7 ngày với 200k
             </h2>
             <p className="text-xs sm:text-[13px] text-[#71809C] leading-relaxed">
-              Bạn có <strong>200.000 đ giả lập</strong> và <strong>7 ngày</strong> để chi tiêu cho ăn uống, đi lại và các nhu cầu thiết yếu trước ngày nhận lương. Liệu bạn có về đích an toàn mà không mắc nợ và không bỏ bữa?
+              Vuốt trái/phải hoặc chạm nút để vượt qua <strong>7 ngày</strong> cùng <strong>200.000 đ giả lập</strong> và các sự kiện bất ngờ. Đủ bữa, 0 đồng nợ và dư từ 30k trở lên để đạt <strong>Hạng S</strong>!
             </p>
           </div>
 
-          {/* 3 Honest Stat Tiles (No fake XP reward in Phase 3) */}
           <div className="grid grid-cols-3 gap-2 pt-1">
             <div className="bg-[#F4F7FF] border border-[#DCE6FF] rounded-2xl px-1.5 py-2.5 space-y-1 min-w-0">
               <Calendar className="w-4 h-4 text-[#2457ED] mx-auto" />
               <p className="text-xs sm:text-sm font-extrabold text-[#142348] tabular-nums whitespace-nowrap">
                 {BOSS_BATTLE_CONFIG.totalDays} ngày
               </p>
-              <p className="text-[10px] font-semibold text-[#71809C]">Thử thách</p>
+              <p className="text-[10px] font-semibold text-[#71809C]">Sinh tồn</p>
             </div>
 
             <div className="bg-[#ECFDF5] border border-[#BBF7D0] rounded-2xl px-1.5 py-2.5 space-y-1 min-w-0">
@@ -171,30 +197,25 @@ export const BossBattleView: React.FC<BossBattleViewProps> = ({
             </div>
           </div>
 
-          {/* Rules summary */}
           <div className="bg-[#FAFBFD] border border-[#DCE7F9] rounded-2xl p-3.5 text-left space-y-1.5 text-xs text-[#475569]">
-            <p className="font-extrabold text-[#142348]">Luật chơi nhanh:</p>
+            <p className="font-extrabold text-[#142348]">Cách chơi mới:</p>
             <ul className="space-y-1 list-disc pl-4">
-              <li>Mỗi ngày chọn 1 phương án và xác nhận chi tiêu.</li>
-              <li>Chi vượt số tiền còn lại sẽ phát sinh <strong>Nợ</strong>.</li>
-              <li>
-                <strong>Không được bỏ bữa</strong> hoặc bỏ bê nhu cầu thiết yếu để giữ tiền.
-              </li>
-              <li>
-                Tiến độ trò chơi được lưu trên thiết bị này, chưa đồng bộ Cloud. Tiền giả lập không ảnh hưởng số dư thật hay XP.
-              </li>
+              <li>Vuốt thẻ sang <strong>Trái / Phải</strong> (hoặc chạm nút chọn bên dưới) mỗi ngày.</li>
+              <li>Sẵn sàng ứng phó <strong>Thẻ Sự Kiện Bất Ngờ</strong> (thủng lốp, mưa rào, hoàn tiền...).</li>
+              <li><strong>Cấm lách luật:</strong> Nhịn ăn hoặc để Thiết yếu tụt thấp sẽ Thất bại ngay!</li>
+              <li>Tiến độ & kỷ lục lưu trên thiết bị này, chơi mượt 100% khi ngoại tuyến.</li>
             </ul>
           </div>
 
           <button
             type="button"
             onClick={() => {
-              setSelectedOptionId(null);
+              playGameSound('swipe');
               onStartGame();
             }}
-            className="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-[#2457ED] to-[#378CFF] hover:brightness-[1.03] text-white text-sm font-extrabold transition-all active:scale-[0.98] shadow-[0_8px_20px_-6px_rgba(36,87,237,0.45)] flex items-center justify-center gap-2"
+            className="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-[#2457ED] to-[#378CFF] hover:brightness-[1.03] text-white text-sm font-extrabold transition-all active:scale-[0.98] shadow-[0_8px_20px_-6px_rgba(36,87,237,0.45)] flex items-center justify-center gap-2 cursor-pointer"
           >
-            <span>Bắt đầu thử thách</span>
+            <span>Vào trận ngay</span>
             <ArrowRight className="w-4 h-4 shrink-0" />
           </button>
         </section>
@@ -203,183 +224,45 @@ export const BossBattleView: React.FC<BossBattleViewProps> = ({
   }
 
   // =========================================================================
-  // SCREEN C: SUMMARY / RESULT SCREEN (Tổng kết kết quả & Chơi lại)
+  // SCREEN C: RESULT SCREEN (GameResultScreen with Rank S/A/B/C/F + Sparkline)
   // =========================================================================
   if (gameState.status === 'completed') {
     const outcome = evaluateBossBattleOutcome(gameState);
-    const isVictory = outcome.type === 'victory';
-    const isSurvivedHard = outcome.type === 'survived_hard';
+    const rankSummary = calculateBossBattleRank(gameState);
     const essentialsMetDays = BOSS_BATTLE_CONFIG.totalDays - gameState.essentialsMissed;
 
-    return (
-      <div ref={topAnchorRef} className="space-y-4 academy-tab-enter scroll-mt-4">
-        <div className="flex items-center justify-between gap-2">
-          <button
-            type="button"
-            onClick={onBackToHardCases}
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-[#2457ED] hover:text-[#1B46D4] bg-white border border-[#DCE7F9] px-3 py-2 rounded-xl shadow-2xs active:scale-95 transition-all whitespace-nowrap shrink-0"
-          >
-            <ChevronLeft className="w-4 h-4 stroke-[2.5]" />
-            <span>Quay về Hồ sơ khó</span>
-          </button>
+    const sparklinePoints: SparklinePoint[] = [
+      { label: 'Bắt đầu', value: BOSS_BATTLE_CONFIG.initialBudget },
+      ...gameState.history.map((h) => ({
+        label: `N${h.dayNumber}`,
+        value: h.budgetAfter,
+      })),
+    ];
 
-          <span className="text-[11px] font-bold text-[#71809C] bg-white border border-[#DCE7F9] px-2.5 py-1.5 rounded-xl whitespace-nowrap shrink-0">
-            Kết quả 7/7 ngày
-          </span>
-        </div>
-
-        {/* Verdict Hero Card */}
-        <section
-          className={`rounded-[24px] p-5 border shadow-xs text-center space-y-4 ${
-            isVictory
-              ? 'bg-gradient-to-b from-[#ECFDF5] via-white to-white border-[#BBF7D0]'
-              : isSurvivedHard
-              ? 'bg-gradient-to-b from-[#FFFBEB] via-white to-white border-[#FDE68A]'
-              : 'bg-gradient-to-b from-[#FEF2F2] via-white to-white border-[#FECACA]'
-          }`}
+    const historySection = (
+      <section className="bg-white rounded-[22px] p-4 fintech-card space-y-2.5">
+        <button
+          type="button"
+          onClick={() => setShowHistory((prev) => !prev)}
+          className="w-full flex items-center justify-between text-xs font-extrabold text-[#142348] cursor-pointer"
         >
-          <div className="flex flex-col items-center gap-2">
-            <div
-              className={`w-14 h-14 rounded-2xl flex items-center justify-center ${
-                isVictory
-                  ? 'bg-[#0BA877] text-white'
-                  : isSurvivedHard
-                  ? 'bg-[#F59E0B] text-white'
-                  : 'bg-[#F04452] text-white'
-              }`}
-            >
-              {isVictory ? (
-                <Trophy className="w-7 h-7" />
-              ) : isSurvivedHard ? (
-                <Sparkles className="w-7 h-7" />
-              ) : (
-                <ShieldAlert className="w-7 h-7" />
-              )}
-            </div>
+          <span>Nhật ký quyết định 7 ngày ({gameState.history.length} lượt)</span>
+          {showHistory ? (
+            <ChevronUp className="w-4 h-4 text-[#71809C]" />
+          ) : (
+            <ChevronDown className="w-4 h-4 text-[#71809C]" />
+          )}
+        </button>
 
-            <span
-              className={`text-[11px] font-extrabold uppercase tracking-wider px-3 py-0.5 rounded-full ${
-                isVictory
-                  ? 'bg-[#ECFDF5] text-[#0BA877] border border-[#BBF7D0]'
-                  : isSurvivedHard
-                  ? 'bg-[#FFFBEB] text-[#B45309] border border-[#FDE68A]'
-                  : 'bg-[#FEF2F2] text-[#F04452] border border-[#FECACA]'
-              }`}
-            >
-              {outcome.badgeText}
-            </span>
-          </div>
-
-          <div className="space-y-1.5">
-            <h2 className="text-lg sm:text-xl font-extrabold text-[#142348] leading-snug">
-              {outcome.title}
-            </h2>
-            <p className="text-xs sm:text-[13px] text-[#475569] leading-relaxed">
-              {outcome.summary}
-            </p>
-          </div>
-
-          {/* 4 Final Financial Metrics */}
-          <div className="grid grid-cols-2 gap-2.5 text-left">
-            <div className="bg-white rounded-2xl p-3 border border-[#DCE7F9]">
-              <p className="text-[10px] font-bold text-[#71809C] uppercase">Ngân sách còn lại</p>
-              <p
-                className={`text-base font-extrabold mt-0.5 ${
-                  gameState.budget > 0 ? 'text-[#0BA877]' : 'text-[#F04452]'
-                }`}
-              >
-                {formatBossVnd(gameState.budget)}
-              </p>
-            </div>
-
-            <div className="bg-white rounded-2xl p-3 border border-[#DCE7F9]">
-              <p className="text-[10px] font-bold text-[#71809C] uppercase">Nợ phát sinh</p>
-              <p
-                className={`text-base font-extrabold mt-0.5 ${
-                  gameState.debt > 0 ? 'text-[#F04452]' : 'text-[#0BA877]'
-                }`}
-              >
-                {gameState.debt > 0 ? `-${formatBossVnd(gameState.debt)}` : '0 đ'}
-              </p>
-            </div>
-
-            <div className="bg-white rounded-2xl p-3 border border-[#DCE7F9]">
-              <p className="text-[10px] font-bold text-[#71809C] uppercase">Tổng đã chi</p>
-              <p className="text-base font-extrabold text-[#142348] mt-0.5">
-                -{formatBossVnd(gameState.totalSpent)}
-              </p>
-              {gameState.totalIncome > 0 && (
-                <p className="text-[10px] font-bold text-[#0BA877]">
-                  Thu thêm: +{formatBossVnd(gameState.totalIncome)}
-                </p>
-              )}
-            </div>
-
-            <div className="bg-white rounded-2xl p-3 border border-[#DCE7F9]">
-              <p className="text-[10px] font-bold text-[#71809C] uppercase">Nhu cầu thiết yếu</p>
-              <p
-                className={`text-base font-extrabold mt-0.5 ${
-                  gameState.essentialsMissed === 0 ? 'text-[#0BA877]' : 'text-[#EA580C]'
-                }`}
-              >
-                {essentialsMetDays}/{BOSS_BATTLE_CONFIG.totalDays} ngày đủ
-              </p>
-              <p className="text-[10px] font-semibold text-[#71809C]">
-                Điểm: {gameState.essentialsScore}/100
-              </p>
-            </div>
-          </div>
-
-          {/* Ví Bé Closing Quote + Takeaway */}
-          <div className="flex items-center gap-3 bg-[#F4F7FF] border border-[#DCE6FF] rounded-2xl p-3 text-left">
-            <ViBeMascot variant="compact" className="w-11 h-11 shrink-0" />
-            <div className="min-w-0 space-y-1">
-              <p className="text-[10px] font-extrabold text-[#2457ED] uppercase">Ví Bé tổng kết</p>
-              <p className="text-xs font-semibold text-[#1E3A8A] leading-snug">
-                “{outcome.vibeClosing}”
-              </p>
-            </div>
-          </div>
-
-          <p className="text-xs font-medium text-[#334155] bg-[#FAFBFD] border border-[#DCE7F9] rounded-xl p-3 text-left leading-relaxed">
-            {outcome.takeaway}
-          </p>
-
-          {/* Action Buttons */}
-          <div className="space-y-2 pt-1">
-            <button
-              type="button"
-              onClick={() => {
-                setSelectedOptionId(null);
-                onRestartGame();
-              }}
-              className="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-[#2457ED] to-[#378CFF] hover:brightness-[1.03] text-white text-sm font-extrabold transition-all active:scale-[0.98] shadow-[0_8px_20px_-6px_rgba(36,87,237,0.45)] flex items-center justify-center gap-2"
-            >
-              <RotateCcw className="w-4 h-4" />
-              <span>Chơi lại từ đầu</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={onBackToHardCases}
-              className="w-full py-2.5 px-4 rounded-xl border border-[#E2E8F0] bg-white hover:bg-[#F8FAFC] text-[#475569] text-xs font-bold transition-colors"
-            >
-              Quay về Hồ sơ khó
-            </button>
-          </div>
-        </section>
-
-        {/* 7-Day Decision Timeline */}
-        <section className="bg-white rounded-[22px] p-4 fintech-card space-y-3">
-          <h3 className="text-sm font-extrabold text-[#142348]">Nhật ký quyết định 7 ngày</h3>
-          <div className="divide-y divide-[#F1F5F9]">
+        {showHistory && (
+          <div className="divide-y divide-[#F1F5F9] pt-1">
             {gameState.history.map((rec) => (
               <div key={rec.dayNumber} className="py-2.5 first:pt-0 last:pb-0 space-y-1">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-[11px] font-extrabold text-[#2457ED] bg-[#EAF0FF] px-2 py-0.5 rounded-full">
-                    Ngày {rec.dayNumber} • Phương án {rec.optionId}
+                    Ngày {rec.dayNumber} • {rec.optionId}
                   </span>
-                  <div className="flex items-center gap-1.5 text-xs font-extrabold">
+                  <div className="flex items-center gap-1.5 text-xs font-extrabold font-tabular">
                     {rec.income > 0 && (
                       <span className="text-[#0BA877]">+{formatBossVnd(rec.income)}</span>
                     )}
@@ -390,25 +273,64 @@ export const BossBattleView: React.FC<BossBattleViewProps> = ({
                 </div>
                 <p className="text-xs font-bold text-[#142348] leading-snug">{rec.optionLabel}</p>
                 <div className="flex flex-wrap items-center gap-2 text-[10px] font-semibold">
-                  <span className="text-[#71809C]">Còn lại: {formatBossVnd(rec.budgetAfter)}</span>
+                  <span className="text-[#71809C]">Ví còn: {formatBossVnd(rec.budgetAfter)}</span>
                   {rec.debtAdded > 0 && (
-                    <span className="text-[#F04452]">
-                      Phát sinh nợ: +{formatBossVnd(rec.debtAdded)}
-                    </span>
+                    <span className="text-[#F04452]">Nợ: +{formatBossVnd(rec.debtAdded)}</span>
                   )}
                   {rec.missedEssential && (
-                    <span className="text-[#EA580C]">Thiếu nhu cầu thiết yếu</span>
+                    <span className="text-[#EA580C]">Bỏ nhu cầu thiết yếu</span>
                   )}
                 </div>
               </div>
             ))}
           </div>
-        </section>
+        )}
+      </section>
+    );
+
+    return (
+      <div ref={topAnchorRef} className="space-y-4 scroll-mt-4">
+        <GameResultScreen
+          rank={rankSummary.rank}
+          rankTitle={rankSummary.rankTitle}
+          summary={outcome.summary}
+          vibeQuote={outcome.vibeClosing}
+          isNewRecord={isNewRecord}
+          metrics={[
+            {
+              label: 'Ví còn lại',
+              value: formatBossVnd(gameState.budget),
+              tone: gameState.budget > 0 ? 'green' : 'red',
+            },
+            {
+              label: 'Nợ phát sinh',
+              value: gameState.debt > 0 ? `-${formatBossVnd(gameState.debt)}` : '0 đ',
+              tone: gameState.debt > 0 ? 'red' : 'green',
+            },
+            {
+              label: 'Tổng đã chi',
+              value: `-${formatBossVnd(gameState.totalSpent)}`,
+              tone: 'dark',
+            },
+            {
+              label: 'Thiết yếu',
+              value: `${essentialsMetDays}/7 ngày (${gameState.essentialsScore})`,
+              tone: gameState.essentialsMissed === 0 ? 'blue' : 'amber',
+            },
+          ]}
+          sparklineTitle="Biến động ví tiền qua 7 ngày"
+          sparklinePoints={sparklinePoints}
+          formatSparklineValue={formatBossVnd}
+          lessons={rankSummary.lessons}
+          historySection={historySection}
+          onReplay={onRestartGame}
+          onBackToHub={onBackToHardCases}
+        />
 
         <div className="bg-white border border-[#DCE7F9] rounded-2xl p-3 text-[11px] text-[#71809C] flex items-start gap-2 leading-relaxed">
           <Info className="w-4 h-4 text-[#2457ED] shrink-0 mt-0.5" />
           <span>
-            <strong>Tiến độ trò chơi được lưu trên thiết bị này, chưa đồng bộ Cloud.</strong> Tiền giả lập không cộng XP và không thay đổi Streak, Lộ trình hay giao dịch thật.
+            Tiến độ & kỷ lục được lưu trên thiết bị này. Tiền giả lập không ảnh hưởng giao dịch thật hay XP.
           </span>
         </div>
       </div>
@@ -416,361 +338,331 @@ export const BossBattleView: React.FC<BossBattleViewProps> = ({
   }
 
   // =========================================================================
-  // SCREEN B: GAMEPLAY SCREEN (Ngày 1/7 -> Ngày 7/7)
+  // SCREEN B: INTERACTIVE SWIPE GAMEPLAY
   // =========================================================================
-  const scenario = getBossBattleDay(gameState.currentDay);
-  const confirmedRecord = getDayRecord(gameState, gameState.currentDay);
-  const isDayConfirmed = Boolean(confirmedRecord);
-  const activeOptionId = confirmedRecord ? confirmedRecord.optionId : selectedOptionId;
-  const previewOption = scenario?.options.find((o) => o.id === activeOptionId) ?? null;
+  if (!scenario) return null;
 
-  if (!scenario) {
-    return null;
+  const previewWillAddDebt =
+    previewOption !== null && gameState.budget + previewOption.income < previewOption.cost;
+
+  const hudStats: HudStatItem[] = [
+    {
+      id: 'budget',
+      label: 'Ví tiền',
+      value: gameState.budget,
+      formatValue: formatBossVnd,
+      progressPercent: Math.min(100, Math.round((gameState.budget / BOSS_BATTLE_CONFIG.initialBudget) * 100)),
+      tone: gameState.budget <= 40_000 ? 'amber' : 'green',
+      danger: gameState.budget <= 20_000,
+      previewAffected: previewOption !== null && (previewOption.cost > 0 || previewOption.income > 0),
+      previewDirection:
+        previewOption && previewOption.income > previewOption.cost ? 'positive' : 'negative',
+    },
+    {
+      id: 'essentials',
+      label: 'Thiết yếu',
+      value: gameState.essentialsScore,
+      formatValue: (v) => `${v}/100`,
+      formatDelta: (d) => `${d > 0 ? '+' : ''}${d}`,
+      progressPercent: gameState.essentialsScore,
+      tone: gameState.essentialsScore >= 70 ? 'blue' : 'amber',
+      danger: gameState.essentialsScore < 60,
+      previewAffected: previewOption !== null && previewOption.essentialDelta !== 0,
+      previewDirection:
+        previewOption && previewOption.essentialDelta > 0 ? 'positive' : 'negative',
+    },
+    {
+      id: 'debt',
+      label: 'Nợ',
+      value: gameState.debt,
+      formatValue: (v) => (v > 0 ? formatBossVnd(v) : '0 đ'),
+      formatDelta: (d) => (d > 0 ? `+${formatBossVnd(d)}` : `-${formatBossVnd(d)}`),
+      tone: gameState.debt > 0 ? 'red' : 'green',
+      danger: gameState.debt > 0,
+      invertDeltaColor: true,
+      previewAffected: previewWillAddDebt,
+      previewDirection: 'negative',
+    },
+  ];
+
+  // Dynamic Ví Bé Mood
+  let mascotMood: ViBeGameMood = 'confident';
+  if (confirmedRecord) {
+    if (confirmedRecord.missedEssential || confirmedRecord.debtAdded > 0) {
+      mascotMood = gameState.debt > 50_000 || gameState.essentialsScore < 50 ? 'bankrupt' : 'sweating';
+    } else if (confirmedRecord.income > confirmedRecord.cost) {
+      mascotMood = 'celebrating';
+    } else {
+      mascotMood = 'confident';
+    }
+  } else if (pendingEvent) {
+    mascotMood = pendingEvent.budgetDelta >= 0 ? 'celebrating' : 'sweating';
+  } else if (previewOption) {
+    mascotMood =
+      previewOption.missedEssential || previewWillAddDebt ? 'sweating' : 'thinking';
+  } else if (gameState.debt > 0 || gameState.budget <= 35_000 || gameState.essentialsScore < 65) {
+    mascotMood = 'sweating';
   }
 
-  return (
-    <div ref={topAnchorRef} className="space-y-3.5 academy-tab-enter scroll-mt-4">
-      {/* Top Bar: Back + Day Counter + Safe Restart trigger */}
-      <div className="flex items-center justify-between gap-1.5">
-        <button
-          type="button"
-          onClick={onBackToHardCases}
-          className="inline-flex items-center gap-1 text-xs font-bold text-[#2457ED] hover:text-[#1B46D4] bg-white border border-[#DCE7F9] px-2.5 py-2 rounded-xl shadow-2xs active:scale-95 transition-all whitespace-nowrap shrink-0"
-        >
-          <ChevronLeft className="w-4 h-4 stroke-[2.5]" />
-          <span>Hồ sơ khó</span>
-        </button>
+  const mascotQuote = pendingEvent
+    ? pendingEvent.vibeReaction
+    : confirmedRecord
+    ? confirmedRecord.vibeReaction
+    : scenario.vibeIntro;
 
-        <span className="text-xs font-extrabold text-[#142348] bg-white border border-[#DCE7F9] px-2.5 sm:px-3 py-1.5 rounded-xl tabular-nums whitespace-nowrap shrink-0">
-          Ngày {gameState.currentDay} / {BOSS_BATTLE_CONFIG.totalDays}
-        </span>
+  const swipeOptions: SwipeChoiceOption<BossOptionId>[] = scenario.options.map((opt) => {
+    const moneyTag =
+      opt.income > 0
+        ? `+${formatBossVnd(opt.income)} / -${formatBossVnd(opt.cost)}`
+        : opt.cost > 0
+        ? `-${formatBossVnd(opt.cost)}`
+        : '0 đ';
+    return {
+      id: opt.id,
+      shortLabel: getShortLabel(opt.label),
+      label: opt.label,
+      description: opt.description,
+      impactHint: `${moneyTag} • ${opt.impactHint}`,
+      tone: opt.missedEssential
+        ? 'danger'
+        : opt.income > opt.cost
+        ? 'success'
+        : opt.cost >= 95_000
+        ? 'warning'
+        : 'primary',
+    };
+  });
+
+  const handleSelectOption = (optionId: BossOptionId) => {
+    const submitKey = `${gameState.runId}:${scenario.dayNumber}`;
+    if (lastSubmittedKeyRef.current === submitKey) return;
+    lastSubmittedKeyRef.current = submitKey;
+
+    const chosen = scenario.options.find((o) => o.id === optionId);
+    if (chosen) {
+      const willDebt = gameState.budget + chosen.income < chosen.cost;
+      if (chosen.missedEssential || willDebt) {
+        playGameSound('warning');
+      } else if (chosen.income > chosen.cost) {
+        playGameSound('coin');
+      } else {
+        playGameSound('spend');
+      }
+    }
+    onConfirmChoice(scenario.dayNumber, optionId);
+  };
+
+  return (
+    <div ref={topAnchorRef} className="space-y-3 academy-tab-enter scroll-mt-4">
+      <GameHudBar
+        title="Boss Battle – 7 ngày 200k"
+        progressLabel={`Ngày ${gameState.currentDay}/${BOSS_BATTLE_CONFIG.totalDays}`}
+        stats={hudStats}
+        onBack={onBackToHardCases}
+      />
+
+      {/* 7-Day Progress Pills + Safe Restart */}
+      <div className="flex items-center gap-2">
+        <div
+          className="flex-1 grid grid-cols-7 gap-1.5"
+          role="progressbar"
+          aria-valuenow={gameState.currentDay}
+          aria-valuemin={1}
+          aria-valuemax={BOSS_BATTLE_CONFIG.totalDays}
+          aria-label={`Tiến độ Boss Battle Ngày ${gameState.currentDay} trên 7`}
+        >
+          {BOSS_BATTLE_DAYS.map((d) => {
+            const done = Boolean(getDayRecord(gameState, d.dayNumber));
+            const current = d.dayNumber === gameState.currentDay;
+            return (
+              <div
+                key={d.dayNumber}
+                className={`h-2 rounded-full transition-colors ${
+                  done ? 'bg-[#0BA877]' : current ? 'bg-[#2457ED]' : 'bg-[#DCE6FF]'
+                }`}
+              />
+            );
+          })}
+        </div>
 
         <button
           type="button"
           onClick={() => setConfirmRestartOpen((prev) => !prev)}
-          className="inline-flex items-center gap-1 text-[11px] font-bold text-[#71809C] hover:text-[#F04452] bg-white border border-[#DCE7F9] px-2.5 py-2 rounded-xl whitespace-nowrap shrink-0"
-          title="Bắt đầu lại ván mới"
+          className="inline-flex items-center gap-1 text-[11px] font-bold text-[#71809C] hover:text-[#F04452] bg-white border border-[#DCE7F9] px-2 py-1 rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
         >
-          <RotateCcw className="w-3.5 h-3.5" />
+          <RotateCcw className="w-3 h-3" />
           <span>Chơi lại</span>
         </button>
       </div>
 
-      {/* Explicit 2-step restart confirmation (prevents accidental reset!) */}
       {confirmRestartOpen && (
         <div
           role="alert"
           className="bg-[#FEF2F2] border border-[#FECACA] rounded-2xl p-3 space-y-2 text-xs text-[#991B1B]"
         >
-          <p className="font-bold">Bạn muốn hủy ván hiện tại (Ngày {gameState.currentDay}/7) và chơi lại từ Ngày 1 với 200.000 đ?</p>
+          <p className="font-bold">
+            Hủy ván đang chơi (Ngày {gameState.currentDay}/7) và bắt đầu lại với 200.000 đ?
+          </p>
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={() => {
                 setConfirmRestartOpen(false);
-                setSelectedOptionId(null);
                 onRestartGame();
               }}
-              className="px-3 py-1.5 rounded-xl bg-[#F04452] text-white font-bold text-xs"
+              className="px-3 py-1.5 rounded-xl bg-[#F04452] text-white font-bold text-xs cursor-pointer"
             >
               Xác nhận chơi lại
             </button>
             <button
               type="button"
               onClick={() => setConfirmRestartOpen(false)}
-              className="px-3 py-1.5 rounded-xl bg-white border border-[#FECACA] text-[#991B1B] font-bold text-xs"
+              className="px-3 py-1.5 rounded-xl bg-white border border-[#FECACA] text-[#991B1B] font-bold text-xs cursor-pointer"
             >
-              Giữ ván đang chơi
+              Giữ ván hiện tại
             </button>
           </div>
         </div>
       )}
 
-      {/* 7-Step Progress Bar */}
-      <div
-        className="grid grid-cols-7 gap-1.5"
-        role="progressbar"
-        aria-valuenow={gameState.currentDay}
-        aria-valuemin={1}
-        aria-valuemax={BOSS_BATTLE_CONFIG.totalDays}
-        aria-label={`Tiến độ Boss Battle Ngày ${gameState.currentDay} trên 7`}
-      >
-        {BOSS_BATTLE_DAYS.map((d) => {
-          const done = Boolean(getDayRecord(gameState, d.dayNumber));
-          const current = d.dayNumber === gameState.currentDay;
-          return (
-            <div
-              key={d.dayNumber}
-              className={`h-2 rounded-full transition-colors ${
-                done
-                  ? 'bg-[#0BA877]'
-                  : current
-                  ? 'bg-[#2457ED]'
-                  : 'bg-[#DCE6FF]'
-              }`}
-            />
-          );
-        })}
-      </div>
+      {/* Ví Bé Dynamic Mascot */}
+      <ViBeGameMascot
+        mood={mascotMood}
+        speakerLabel={
+          pendingEvent
+            ? 'Ví Bé • Sự kiện bất ngờ!'
+            : confirmedRecord
+            ? 'Ví Bé phản hồi'
+            : `Ví Bé • Ngày ${scenario.dayNumber}`
+        }
+        quote={mascotQuote}
+      />
 
-      {/* Live Financial HUD (Budget, Debt, Essentials) */}
-      <section
-        aria-label="Trạng thái tài chính giả lập"
-        className="bg-white rounded-[22px] p-3.5 fintech-card space-y-2.5"
-      >
-        <div className="flex items-center justify-between gap-2">
-          <div className="min-w-0">
-            <p className="text-[10px] font-bold uppercase tracking-wide text-[#71809C]">
-              Ngân sách giả lập còn lại
-            </p>
-            <p
-              className={`text-xl font-extrabold tracking-tight tabular-nums whitespace-nowrap ${
-                gameState.budget === 0
-                  ? 'text-[#F04452]'
-                  : gameState.budget <= 50_000
-                  ? 'text-[#D97706]'
-                  : 'text-[#0BA877]'
+      {/* SURPRISE RANDOM EVENT CARD (Triggers before daily decision on scheduled days) */}
+      {pendingEvent && onResolveRandomEvent ? (
+        <section
+          role="region"
+          aria-label="Thẻ sự kiện bất ngờ"
+          className={`rounded-[24px] p-4 border-2 space-y-3.5 shadow-sm academy-fade-in ${
+            pendingEvent.budgetDelta >= 0
+              ? 'bg-gradient-to-b from-[#ECFDF5] to-white border-[#6EE7B7]'
+              : 'bg-gradient-to-b from-[#FFFBEB] to-white border-[#FCD34D]'
+          }`}
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span
+              className={`inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full ${
+                pendingEvent.budgetDelta >= 0
+                  ? 'bg-[#D1FAE5] text-[#047857]'
+                  : 'bg-[#FEF3C7] text-[#B45309]'
               }`}
             >
-              {formatBossVnd(gameState.budget)}
-            </p>
-          </div>
-
-          <div className="text-right shrink-0">
-            <p className="text-[10px] font-bold uppercase tracking-wide text-[#71809C]">
-              Nợ phát sinh
-            </p>
-            <p
-              className={`text-base font-extrabold tabular-nums whitespace-nowrap ${
-                gameState.debt > 0 ? 'text-[#F04452]' : 'text-[#0BA877]'
+              {pendingEvent.budgetDelta >= 0 ? (
+                <Sparkles className="w-3 h-3" />
+              ) : (
+                <Zap className="w-3 h-3" />
+              )}
+              <span>{pendingEvent.tag}</span>
+            </span>
+            <span
+              className={`text-xs font-extrabold font-tabular ${
+                pendingEvent.budgetDelta >= 0 ? 'text-[#0BA877]' : 'text-[#DC2626]'
               }`}
             >
-              {gameState.debt > 0 ? `-${formatBossVnd(gameState.debt)}` : '0 đ'}
-            </p>
+              {pendingEvent.budgetDelta >= 0
+                ? `+${formatBossVnd(pendingEvent.budgetDelta)}`
+                : `-${formatBossVnd(pendingEvent.budgetDelta)}`}
+            </span>
           </div>
-        </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#F1F5F9] text-[11px]">
-          <span className="inline-flex items-center gap-1 font-semibold text-[#475569]">
-            <Heart
-              className={`w-3.5 h-3.5 shrink-0 ${
-                gameState.essentialsScore >= 70
-                  ? 'text-[#0BA877]'
-                  : gameState.essentialsScore >= 50
-                  ? 'text-[#D97706]'
-                  : 'text-[#F04452]'
-              }`}
-            />
-            Nhu cầu thiết yếu:{' '}
-            <strong className="text-[#142348] tabular-nums">{gameState.essentialsScore}/100</strong>
-          </span>
-
-          <span className="font-semibold text-[#71809C] tabular-nums">
-            Đã chi: <strong className="text-[#142348]">-{formatBossVnd(gameState.totalSpent)}</strong>
-          </span>
-        </div>
-      </section>
-
-      {/* Ví Bé Dynamic Speech Bubble */}
-      <div className="flex items-center gap-2.5 bg-[#F2F6FF] border border-[#DCE6FF] rounded-2xl px-3.5 py-2.5">
-        <ViBeMascot variant="compact" className="w-10 h-10 shrink-0" />
-        <div className="min-w-0">
-          <p className="text-[10px] font-extrabold text-[#2457ED] uppercase">
-            {isDayConfirmed ? 'Ví Bé phản hồi' : `Ví Bé • Ngày ${scenario.dayNumber}`}
-          </p>
-          <p className="text-xs font-semibold text-[#1E3A8A] leading-snug">
-            “{confirmedRecord ? confirmedRecord.vibeReaction : scenario.vibeIntro}”
-          </p>
-        </div>
-      </div>
-
-      {/* Scenario & 3 Options Card */}
-      <section className="bg-white rounded-[22px] p-4 fintech-card space-y-3.5">
-        <div className="space-y-1">
-          <span className="inline-block text-[10px] font-extrabold uppercase tracking-wider text-[#2457ED] bg-[#EAF0FF] px-2.5 py-0.5 rounded-full">
-            Ngày {scenario.dayNumber} • {scenario.tag}
-          </span>
-          <h2 className="text-base font-extrabold text-[#142348] leading-snug">
-            {scenario.title}
-          </h2>
-          <p className="text-xs sm:text-[13px] text-[#475569] leading-relaxed">
-            {scenario.description}
-          </p>
-        </div>
-
-        {/* 3 Choices */}
-        <div className="space-y-2.5">
-          {scenario.options.map((opt) => {
-            const isSelected = activeOptionId === opt.id;
-            const isConfirmedThis = confirmedRecord?.optionId === opt.id;
-
-            let cardStyle =
-              'bg-white border-[#E2E8F0] hover:border-[#93C5FD] hover:bg-[#F8FAFF] text-[#142348]';
-            let badgeStyle = 'border-[#CBD5E1] text-[#71809C] bg-white';
-
-            if (isDayConfirmed) {
-              if (isConfirmedThis) {
-                cardStyle = opt.missedEssential
-                  ? 'border-[#EA580C] bg-[#FFF7ED] text-[#9A3412]'
-                  : 'border-[#2457ED] bg-[#EAF0FF] text-[#1E3A8A]';
-                badgeStyle = opt.missedEssential
-                  ? 'bg-[#EA580C] text-white border-[#EA580C]'
-                  : 'bg-[#2457ED] text-white border-[#2457ED]';
-              } else {
-                cardStyle = 'border-[#DCE7F9] bg-[#F8FAFC] text-[#94A3B8] opacity-65';
-              }
-            } else if (isSelected) {
-              cardStyle = 'border-[#2457ED] bg-[#EAF0FF] text-[#1E3A8A] ring-1 ring-[#2457ED]/25';
-              badgeStyle = 'bg-[#2457ED] text-white border-[#2457ED]';
-            }
-
-            return (
-              <button
-                key={opt.id}
-                type="button"
-                disabled={isDayConfirmed}
-                onClick={() => !isDayConfirmed && setSelectedOptionId(opt.id)}
-                className={`w-full p-3.5 rounded-2xl border text-left transition-all space-y-2 ${cardStyle}`}
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <div className="flex items-start gap-2.5 min-w-0">
-                    <span
-                      className={`w-6 h-6 rounded-full border text-xs flex items-center justify-center font-extrabold shrink-0 mt-0.5 ${badgeStyle}`}
-                    >
-                      {opt.id}
-                    </span>
-                    <div className="min-w-0 space-y-0.5">
-                      <p className="text-xs sm:text-[13px] font-bold leading-snug">{opt.label}</p>
-                      <p className="text-[11px] text-[#71809C] leading-relaxed">
-                        {opt.description}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="flex flex-wrap items-center justify-between gap-1.5 pl-8">
-                  <span
-                    className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
-                      opt.missedEssential
-                        ? 'bg-[#FEF2F2] text-[#F04452]'
-                        : 'bg-[#F1F5F9] text-[#475569]'
-                    }`}
-                  >
-                    {opt.impactHint}
-                  </span>
-
-                  <div className="flex items-center gap-1.5 text-xs font-extrabold tabular-nums whitespace-nowrap">
-                    {opt.income > 0 && (
-                      <span className="text-[#0BA877]">+{formatBossVnd(opt.income)}</span>
-                    )}
-                    <span className={opt.cost > 0 ? 'text-[#F04452]' : 'text-[#71809C]'}>
-                      {opt.cost > 0 ? `-${formatBossVnd(opt.cost)}` : '0 đ'}
-                    </span>
-                  </div>
-                </div>
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Preview Impact Before Confirming */}
-        {!isDayConfirmed && previewOption && (
-          <div className="bg-[#FAFBFD] border border-[#DCE6FF] rounded-2xl p-3 text-xs space-y-1">
-            <p className="font-bold text-[#2457ED]">Dự kiến tác động của Phương án {previewOption.id}:</p>
-            <p className="text-[#475569]">
-              Chi tiêu:{' '}
-              <strong className="text-[#F04452] tabular-nums">
-                {previewOption.cost > 0 ? `-${formatBossVnd(previewOption.cost)}` : '0 đ'}
-              </strong>
-              {previewOption.income > 0 && (
-                <>
-                  {' '}• Thu thêm:{' '}
-                  <strong className="text-[#0BA877] tabular-nums">
-                    +{formatBossVnd(previewOption.income)}
-                  </strong>
-                </>
-              )}
-              {previewOption.missedEssential && (
-                <>
-                  {' '}• <strong className="text-[#EA580C]">Cảnh báo: Bỏ qua nhu cầu thiết yếu!</strong>
-                </>
-              )}
-            </p>
+          <div className="space-y-1">
+            <h3 className="text-[16px] font-extrabold text-[#142348] leading-snug">
+              {pendingEvent.title}
+            </h3>
+            <p className="text-xs text-[#475569] leading-relaxed">{pendingEvent.description}</p>
           </div>
-        )}
 
-        {/* Confirm Button OR Post-Confirm Consequence + Next Day CTA */}
-        {!confirmedRecord ? (
           <button
             type="button"
-            disabled={!selectedOptionId}
             onClick={() => {
-              if (!selectedOptionId) return;
-              const submitKey = `${gameState.runId}:${scenario.dayNumber}`;
-              if (lastSubmittedKeyRef.current === submitKey) return;
-              lastSubmittedKeyRef.current = submitKey;
-              onConfirmChoice(scenario.dayNumber, selectedOptionId);
+              playGameSound(pendingEvent.budgetDelta >= 0 ? 'coin' : 'warning');
+              onResolveRandomEvent(gameState.currentDay);
             }}
-            className="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-[#2457ED] to-[#378CFF] hover:brightness-[1.03] disabled:opacity-45 text-white text-sm font-extrabold transition-all active:scale-[0.98] shadow-[0_8px_20px_-6px_rgba(36,87,237,0.45)]"
+            className={`w-full py-3 px-4 rounded-2xl text-white text-xs font-extrabold transition-all active:scale-[0.98] cursor-pointer ${
+              pendingEvent.budgetDelta >= 0
+                ? 'bg-[#0BA877] hover:bg-[#059669]'
+                : 'bg-[#D97706] hover:bg-[#B45309]'
+            }`}
           >
-            Xác nhận lựa chọn
+            {pendingEvent.actionLabel}
           </button>
-        ) : (
-          <div className="space-y-3 academy-fade-in">
-            <div
-              role="status"
-              className={`rounded-2xl p-3.5 border space-y-1.5 text-xs ${
-                confirmedRecord.debtAdded > 0 || confirmedRecord.missedEssential
-                  ? 'bg-[#FFFBEB] border-[#FDE68A]'
-                  : 'bg-[#ECFDF5] border-[#BBF7D0]'
-              }`}
-            >
-              <div className="flex items-center gap-2 font-extrabold text-sm">
-                {confirmedRecord.missedEssential ? (
-                  <>
-                    <XCircle className="w-5 h-5 text-[#F04452] shrink-0" />
-                    <span className="text-[#991B1B]">Cảnh báo nhu cầu thiết yếu!</span>
-                  </>
-                ) : confirmedRecord.debtAdded > 0 ? (
-                  <>
-                    <AlertCircle className="w-5 h-5 text-[#D97706] shrink-0" />
-                    <span className="text-[#92400E]">
-                      Vượt ngân sách — phát sinh nợ {formatBossVnd(confirmedRecord.debtAdded)}
-                    </span>
-                  </>
-                ) : (
-                  <>
-                    <CheckCircle2 className="w-5 h-5 text-[#0BA877] shrink-0" />
-                    <span className="text-[#15803D]">Đã ghi nhận lựa chọn Ngày {scenario.dayNumber}</span>
-                  </>
-                )}
-              </div>
-              <p className="text-[#142348] leading-relaxed">{confirmedRecord.consequence}</p>
+        </section>
+      ) : !confirmedRecord ? (
+        /* INTERACTIVE SWIPE DECISION CARD */
+        <SwipeDecisionCard
+          turnKey={`${gameState.runId}-day-${scenario.dayNumber}`}
+          tag={scenario.tag}
+          stepLabel={`Ngày ${scenario.dayNumber} / ${BOSS_BATTLE_CONFIG.totalDays}`}
+          title={scenario.title}
+          description={scenario.description}
+          options={swipeOptions}
+          onSelectOption={handleSelectOption}
+          onPreviewOptionChange={handlePreviewChange}
+        />
+      ) : (
+        /* POST-CHOICE CONSEQUENCE + NEXT DAY CTA */
+        <section className="bg-white rounded-[24px] p-4 fintech-card space-y-3 academy-fade-in">
+          <div
+            role="status"
+            className={`rounded-2xl p-3.5 border space-y-1.5 text-xs ${
+              confirmedRecord.debtAdded > 0 || confirmedRecord.missedEssential
+                ? 'bg-[#FFFBEB] border-[#FDE68A]'
+                : 'bg-[#ECFDF5] border-[#BBF7D0]'
+            }`}
+          >
+            <div className="flex items-center gap-2 font-extrabold text-sm">
+              {confirmedRecord.missedEssential ? (
+                <>
+                  <XCircle className="w-5 h-5 text-[#F04452] shrink-0" />
+                  <span className="text-[#991B1B]">Cảnh báo nhu cầu thiết yếu!</span>
+                </>
+              ) : confirmedRecord.debtAdded > 0 ? (
+                <>
+                  <AlertCircle className="w-5 h-5 text-[#D97706] shrink-0" />
+                  <span className="text-[#92400E]">
+                    Vượt ngân sách — nợ +{formatBossVnd(confirmedRecord.debtAdded)}
+                  </span>
+                </>
+              ) : (
+                <>
+                  <CheckCircle2 className="w-5 h-5 text-[#0BA877] shrink-0" />
+                  <span className="text-[#15803D]">
+                    Đã chốt Ngày {scenario.dayNumber} ({confirmedRecord.optionId})
+                  </span>
+                </>
+              )}
             </div>
-
-            <button
-              type="button"
-              onClick={() => {
-                setSelectedOptionId(null);
-                onAdvanceDay();
-              }}
-              className="w-full py-3.5 px-4 rounded-2xl bg-[#0BA877] hover:bg-[#128A57] text-white text-sm font-extrabold transition-all active:scale-[0.98] shadow-sm flex items-center justify-center gap-2"
-            >
-              <span>
-                {gameState.currentDay < BOSS_BATTLE_CONFIG.totalDays
-                  ? `Sang Ngày ${gameState.currentDay + 1} / ${BOSS_BATTLE_CONFIG.totalDays}`
-                  : 'Xem tổng kết 7 ngày'}
-              </span>
-              <ArrowRight className="w-4 h-4 shrink-0" />
-            </button>
+            <p className="text-xs font-bold text-[#142348]">{confirmedRecord.optionLabel}</p>
+            <p className="text-[#334155] leading-relaxed">{confirmedRecord.consequence}</p>
           </div>
-        )}
-      </section>
 
-      {/* Subtle truthful local-device note */}
-      <p className="text-[11px] text-[#71809C] text-center px-2">
-        Tiến độ trò chơi được lưu trên thiết bị này, chưa đồng bộ Cloud.
-      </p>
+          <button
+            type="button"
+            onClick={() => {
+              playGameSound('swipe');
+              onAdvanceDay();
+            }}
+            className="w-full py-3.5 px-4 rounded-2xl bg-[#0BA877] hover:bg-[#059669] text-white text-sm font-extrabold transition-all active:scale-[0.98] shadow-sm flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <span>
+              {gameState.currentDay < BOSS_BATTLE_CONFIG.totalDays
+                ? `Sang Ngày ${gameState.currentDay + 1} / ${BOSS_BATTLE_CONFIG.totalDays}`
+                : 'Xem xếp hạng & tổng kết 7 ngày'}
+            </span>
+            <ArrowRight className="w-4 h-4 shrink-0" />
+          </button>
+        </section>
+      )}
     </div>
   );
 };

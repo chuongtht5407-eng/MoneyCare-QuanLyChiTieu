@@ -143,12 +143,92 @@
   animation: academyTabEnter 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
+/* Lightweight Arcade Mini-Game Animations (60fps GPU transform/opacity only) */
+@keyframes gameFloatDelta {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 6px) scale(0.92);
+  }
+  20% {
+    opacity: 1;
+    transform: translate(-50%, -4px) scale(1.02);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -26px) scale(0.96);
+  }
+}
+
+@keyframes gameDangerShake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-3px);
+  }
+  40% {
+    transform: translateX(3px);
+  }
+  60% {
+    transform: translateX(-2px);
+  }
+  80% {
+    transform: translateX(2px);
+  }
+}
+
+@keyframes gameMascotBob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes gameCoinPop {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.85);
+  }
+  25% {
+    opacity: 1;
+    transform: translateY(0) scale(1.05);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-32px) scale(0.95);
+  }
+}
+
+.game-float-delta {
+  animation: gameFloatDelta 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.game-danger-shake {
+  animation: gameDangerShake 0.36s ease-in-out;
+}
+
+.game-mascot-bob {
+  animation: gameMascotBob 2.6s ease-in-out infinite;
+}
+
+.game-coin-pop {
+  animation: gameCoinPop 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-fade-in,
   .animate-slide-up,
   .animate-balance-reveal,
   .academy-tab-enter,
-  .academy-fade-in {
+  .academy-fade-in,
+  .game-float-delta,
+  .game-danger-shake,
+  .game-mascot-bob,
+  .game-coin-pop {
     animation: none !important;
   }
 

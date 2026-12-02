@@ -130,14 +130,35 @@ async function runAcademyRoadmapServiceTests() {
   assert(isStageUnlocked(2, at15.completedLessons) === true, 'Chapter 2 must unlock automatically at 15/15');
   console.log('✓ Test 4 passed: 14/15 keeps Chapter 2 locked; 15/15 immediately unlocks Chapter 2 and persists across reload.');
 
-  // Test 5: Reject lessons still in development or invalid even after Chapter 2 unlocks
-  const blocked16 = await completeRoadmapLesson('day-16', at15.completedLessons);
-  const blocked31 = await completeRoadmapLesson('day-31', at15.completedLessons);
+  // Test 5: Unlocked Chapter 2 lessons CAN be completed right away (out-of-order too!), while locked Chapter 3 & 4 remain blocked
+  const res30First = await completeRoadmapLesson('day-30', at15.completedLessons);
+  assert(
+    res30First.success === true &&
+      res30First.completion?.lessonId === 'day-30' &&
+      res30First.completion.stageId === 2,
+    'day-30 inside unlocked Chapter 2 must succeed out-of-order'
+  );
+  const blocked31BeforeCh2Done = await completeRoadmapLesson('day-31', at15.completedLessons);
+  const blocked61BeforeCh3Done = await completeRoadmapLesson('day-61', at15.completedLessons);
   const blockedInvalid = await completeRoadmapLesson('day-999', at15.completedLessons);
-  assert(!blocked16.success && blocked16.errorCode === 'lesson-unavailable', 'day-16 (in development) must be rejected');
-  assert(!blocked31.success && blocked31.errorCode === 'lesson-unavailable', 'day-31 (locked Ch.3) must be rejected');
+  assert(!blocked31BeforeCh2Done.success && blocked31BeforeCh2Done.errorCode === 'lesson-unavailable', 'day-31 (locked Ch.3) must be rejected');
+  assert(!blocked61BeforeCh3Done.success && blocked61BeforeCh3Done.errorCode === 'lesson-unavailable', 'day-61 (locked Ch.4) must be rejected');
   assert(!blockedInvalid.success && blockedInvalid.errorCode === 'lesson-unavailable', 'Invalid lesson must be rejected');
-  console.log('✓ Test 5 passed: In-development, locked, and invalid lessons are strictly rejected.');
+
+  // Complete rest of Chapter 2 (day-16..day-29) -> Chapter 3 unlocks and day-31 succeeds!
+  let latestMap = (await fetchRoadmapProgress()).completedLessons;
+  for (let i = 16; i <= 29; i++) {
+    const r = await completeRoadmapLesson(`day-${i}`, latestMap);
+    assert(r.success === true, `Expected day-${i} completion to succeed`);
+    latestMap = { ...latestMap, [r.completion!.lessonId]: r.completion! };
+  }
+  assert(isStageUnlocked(3, latestMap) === true, 'Chapter 3 must unlock after completing 15/15 of Chapter 2');
+  const res31 = await completeRoadmapLesson('day-31', latestMap);
+  assert(
+    res31.success === true && res31.completion?.stageId === 3,
+    'day-31 must succeed immediately after Chapter 3 unlocks'
+  );
+  console.log('✓ Test 5 passed: Unlocked Chapter 2 & 3 lessons complete cleanly while locked chapters and invalid IDs stay strictly rejected.');
 
   // Test 6: Academy XP, Level, and Streak MUST NOT change after completing 15 roadmap lessons
   const xpAfter = await fetchAcademyProgress();

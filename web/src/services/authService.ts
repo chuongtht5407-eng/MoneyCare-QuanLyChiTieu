@@ -176,7 +176,25 @@ export function getCurrentUserProfile(): UserProfile | null {
 
 export function subscribeToAuthChanges(callback: (user: UserProfile | null) => void): () => void {
   if (isFirebaseConfigured && auth) {
-    return onAuthStateChanged(auth, async (firebaseUser: User | null) => {
+    let settled = false;
+    const isOffline = () => typeof navigator !== 'undefined' && navigator.onLine === false;
+
+    // Safety net when opening the installed PWA completely offline:
+    // if Firebase Auth takes too long to hydrate offline, unlock the UI with the cached profile
+    const offlineTimer =
+      typeof window !== 'undefined' && isOffline() && getCurrentUserProfile()
+        ? window.setTimeout(() => {
+            if (!settled) {
+              settled = true;
+              callback(getCurrentUserProfile());
+            }
+          }, 1200)
+        : null;
+
+    const unsubscribe = onAuthStateChanged(auth, async (firebaseUser: User | null) => {
+      settled = true;
+      if (offlineTimer !== null) window.clearTimeout(offlineTimer);
+
       if (firebaseUser) {
         const profile: UserProfile = {
           uid: firebaseUser.uid,
@@ -187,6 +205,9 @@ export function subscribeToAuthChanges(callback: (user: UserProfile | null) => v
           localStorage.setItem(LOCAL_USER_KEY, JSON.stringify(profile));
         }
         callback(profile);
+      } else if (isOffline() && getCurrentUserProfile()) {
+        // Offline with a previously authenticated profile: preserve local read/write access until online
+        callback(getCurrentUserProfile());
       } else {
         if (typeof localStorage !== 'undefined') {
           localStorage.removeItem(LOCAL_USER_KEY);
@@ -194,6 +215,11 @@ export function subscribeToAuthChanges(callback: (user: UserProfile | null) => v
         callback(null);
       }
     });
+
+    return () => {
+      if (offlineTimer !== null) window.clearTimeout(offlineTimer);
+      unsubscribe();
+    };
   } else {
     const currentUser = getCurrentUserProfile();
     callback(currentUser);

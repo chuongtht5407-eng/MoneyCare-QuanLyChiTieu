@@ -257,8 +257,10 @@ function saveLocalDailyRecord(uid: string, dateKey: string, rec: AcademyDailyRec
  * Prevents stale localStorage profile from triggering permission-denied fallback races.
  */
 function isCloudAuthReady(uid: string | undefined): uid is string {
+  const online = typeof navigator === 'undefined' || navigator.onLine !== false;
   return Boolean(
-    isFirebaseConfigured &&
+    online &&
+      isFirebaseConfigured &&
       db &&
       auth &&
       uid &&

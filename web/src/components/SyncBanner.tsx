@@ -7,15 +7,16 @@ export const SyncBanner: React.FC = () => {
   const { mode } = useSyncStatus();
   const location = useLocation();
 
-  // Không hiển thị ở các màn hình khởi động, onboarding, đăng nhập, đăng ký
+  // Không hiển thị ở màn hình khởi động (/ và /splash), onboarding, đăng nhập, đăng ký
   const pathname = location.pathname;
   const isExcluded =
+    pathname === '/' ||
     pathname === '/splash' ||
     pathname === '/login' ||
     pathname === '/register' ||
     pathname.startsWith('/onboarding');
 
-  if (isExcluded || mode === 'cloud') {
+  if (isExcluded || mode === 'cloud' || mode === 'connecting') {
     return null;
   }
 

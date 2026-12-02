@@ -746,3 +746,196 @@ export function validateStickyRiceState(raw: unknown): StickyRiceGameState | nul
 
   return obj as unknown as StickyRiceGameState;
 }
+
+export type StickyRiceWeatherKind = 'sunny' | 'cloudy' | 'rainy' | 'hot' | 'event';
+
+export interface StickyRiceWeatherInfo {
+  kind: StickyRiceWeatherKind;
+  emoji: string;
+  label: string;
+  hint: string;
+  badgeBg: string;
+  badgeText: string;
+}
+
+export function getStickyRiceWeather(dayNumber: number): StickyRiceWeatherInfo {
+  switch (dayNumber) {
+    case 1:
+      return {
+        kind: 'sunny',
+        emoji: '☀️',
+        label: 'Nắng đẹp',
+        hint: 'Đầu tuần đông sinh viên qua cổng trường',
+        badgeBg: 'bg-[#FEF3C7]',
+        badgeText: 'text-[#B45309]',
+      };
+    case 2:
+      return {
+        kind: 'cloudy',
+        emoji: '⛅',
+        label: 'Mây nhẹ',
+        hint: 'Xe xôi cạnh tranh vừa mở sát bên',
+        badgeBg: 'bg-[#F1F5F9]',
+        badgeText: 'text-[#475569]',
+      };
+    case 3:
+      return {
+        kind: 'rainy',
+        emoji: '🌧️',
+        label: 'Mưa lớn',
+        hint: 'Trời mưa sáng — khách vãng lai giảm mạnh!',
+        badgeBg: 'bg-[#E0F2FE]',
+        badgeText: 'text-[#0369A1]',
+      };
+    case 4:
+      return {
+        kind: 'hot',
+        emoji: '🔥',
+        label: 'Bão giá',
+        hint: 'Giá nguyên liệu tăng +2.000 đ/suất',
+        badgeBg: 'bg-[#FEE2E2]',
+        badgeText: 'text-[#B91C1C]',
+      };
+    case 5:
+      return {
+        kind: 'event',
+        emoji: '🎉',
+        label: 'Sự kiện CLB',
+        hint: 'Đơn hàng lớn (+20 khách dự kiến)',
+        badgeBg: 'bg-[#EDE9FE]',
+        badgeText: 'text-[#6D28D9]',
+      };
+    case 6:
+      return {
+        kind: 'cloudy',
+        emoji: '⛅',
+        label: 'Dịu mát',
+        hint: 'Khách quen góp ý nâng cấp hương vị',
+        badgeBg: 'bg-[#E0F2FE]',
+        badgeText: 'text-[#1D4ED8]',
+      };
+    default:
+      return {
+        kind: 'event',
+        emoji: '🎉',
+        label: 'Cuối tuần',
+        hint: 'Chủ nhật đông vui — chốt sổ 7 ngày!',
+        badgeBg: 'bg-[#DCFCE7]',
+        badgeText: 'text-[#047857]',
+      };
+  }
+}
+
+/**
+ * Exact break-even portions needed to cover fixed + event costs at a given unit price.
+ * Returns null if unit margin <= 0.
+ */
+export function calculateBreakEvenPortions(
+  day: StickyRiceDayEvent,
+  unitPrice: StickyRicePrice,
+  tactic: StickyRiceTacticOption
+): number | null {
+  const unitMargin = unitPrice - getUnitVariableCost(day);
+  if (unitMargin <= 0) return null;
+  const fixedTotal = day.fixedOperatingCost + tactic.extraCost;
+  return Math.ceil(fixedTotal / unitMargin);
+}
+
+export type StickyRiceRank = 'S' | 'A' | 'B' | 'C' | 'F';
+
+export interface StickyRiceRankSummary {
+  rank: StickyRiceRank;
+  score: number;
+  rankTitle: string;
+  wasteRate: number;
+  lessons: string[];
+}
+
+export function calculateStickyRiceRank(state: StickyRiceGameState): StickyRiceRankSummary {
+  const wasteRate =
+    state.totalPortionsPrepared > 0
+      ? state.totalPortionsUnsold / state.totalPortionsPrepared
+      : 0;
+
+  const lessons: string[] = [];
+  if (state.totalPortionsUnsold >= 25) {
+    lessons.push(
+      `Bạn bị tồn ${state.totalPortionsUnsold} suất xôi (${Math.round(wasteRate * 100)}% lượng nấu). Đồ ăn tươi sống tồn kho sẽ ăn mòn lợi nhuận rất nhanh.`
+    );
+  }
+  const rainyDay = state.history.find((h) => h.dayNumber === 3);
+  if (rainyDay && rainyDay.profit < 0) {
+    lessons.push(
+      `Ngày 3 trời mưa bạn lỗ ${formatStickyRiceVnd(Math.abs(rainyDay.profit))} do nhập quá sức mua ngày mưa. Hãy giảm lượng nấu khi dự báo thời tiết xấu.`
+    );
+  }
+  if (state.totalProfit < 0) {
+    lessons.push(
+      'Doanh thu cao chưa đồng nghĩa có lãi — luôn kiểm tra điểm hòa vốn trước khi chọn giá bán và số lượng nhập hàng.'
+    );
+  }
+  if (lessons.length === 0) {
+    lessons.push(
+      `Tỷ lệ bán hết hàng đạt ${Math.round((1 - wasteRate) * 100)}% giúp biên lợi nhuận ròng được giữ vững trong cả tuần.`
+    );
+    lessons.push(
+      state.totalProfit >= 1_800_000
+        ? 'Bạn đã nắm vững bộ ba vàng của kinh doanh nhỏ: dự báo sức mua theo thời tiết, định giá tối ưu và kiểm soát tồn kho.'
+        : 'Mẹo săn Hạng S: Nâng giá cân bằng 20.000 đ, tận dụng đơn CLB Ngày 5 (+10 suất) và giữ tồn kho dưới 12% để đạt lãi trên 1,8 triệu!'
+    );
+  }
+
+  const score = Math.max(
+    0,
+    Math.round(state.totalProfit - state.totalPortionsUnsold * 5_000 + state.profitableDays * 20_000)
+  );
+
+  if (state.totalProfit < 0 || state.cash < STICKY_RICE_CONFIG.initialCapital) {
+    return {
+      rank: 'F',
+      score: 0,
+      rankTitle: 'Ôm nồi xôi lỗ vốn',
+      wasteRate,
+      lessons: lessons.slice(0, 2),
+    };
+  }
+
+  if (state.totalProfit >= 1_800_000 && wasteRate <= 0.12 && state.profitableDays >= 6) {
+    return {
+      rank: 'S',
+      score,
+      rankTitle: 'Vua gánh xôi khởi nghiệp',
+      wasteRate,
+      lessons: lessons.slice(0, 2),
+    };
+  }
+
+  if (state.totalProfit >= 1_000_000 && state.profitableDays >= 5) {
+    return {
+      rank: 'A',
+      score,
+      rankTitle: 'Chủ quán mát tay',
+      wasteRate,
+      lessons: lessons.slice(0, 2),
+    };
+  }
+
+  if (state.totalProfit >= STICKY_RICE_CONFIG.profitThreshold) {
+    return {
+      rank: 'B',
+      score,
+      rankTitle: 'Kinh doanh vững tay',
+      wasteRate,
+      lessons: lessons.slice(0, 2),
+    };
+  }
+
+  return {
+    rank: 'C',
+    score,
+    rankTitle: 'Giữ vốn an toàn',
+    wasteRate,
+    lessons: lessons.slice(0, 2),
+  };
+}
+

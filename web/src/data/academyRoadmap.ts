@@ -1,3 +1,7 @@
+import { CHAPTER_2_LESSONS } from './academyRoadmapChapter2';
+import { CHAPTER_3_LESSONS } from './academyRoadmapChapter3';
+import { CHAPTER_4_LESSONS } from './academyRoadmapChapter4';
+
 export type RoadmapInteractionType = 'quiz' | 'calculation' | 'classification';
 
 export interface RoadmapQuizInteraction {
@@ -842,13 +846,20 @@ const CHAPTER_1_LESSONS: Record<number, RoadmapDay> = {
   },
 };
 
+const ALL_CHAPTER_LESSONS: Record<number, RoadmapDay> = {
+  ...CHAPTER_1_LESSONS,
+  ...CHAPTER_2_LESSONS,
+  ...CHAPTER_3_LESSONS,
+  ...CHAPTER_4_LESSONS,
+};
+
 function buildAll90RoadmapDays(): RoadmapDay[] {
   const days: RoadmapDay[] = [];
 
   for (const stage of ROADMAP_STAGES) {
     for (let lessonNum = stage.dayStart; lessonNum <= stage.dayEnd; lessonNum += 1) {
-      if (CHAPTER_1_LESSONS[lessonNum]) {
-        days.push(CHAPTER_1_LESSONS[lessonNum]);
+      if (ALL_CHAPTER_LESSONS[lessonNum]) {
+        days.push(ALL_CHAPTER_LESSONS[lessonNum]);
         continue;
       }
 

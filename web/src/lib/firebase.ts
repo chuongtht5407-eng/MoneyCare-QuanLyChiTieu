@@ -7,23 +7,34 @@ import {
   AppCheck,
 } from 'firebase/app-check';
 
-const env = (import.meta && import.meta.env) ? import.meta.env : ({} as Record<string, string>);
+function readEnv(getter: () => string | undefined): string {
+  try {
+    return getter() || '';
+  } catch {
+    return '';
+  }
+}
+
+const isDevMode = (() => {
+  try {
+    return Boolean(import.meta.env.DEV);
+  } catch {
+    return false;
+  }
+})();
 
 const firebaseConfig = {
-  apiKey: env.VITE_FIREBASE_API_KEY || '',
-  authDomain: env.VITE_FIREBASE_AUTH_DOMAIN || '',
-  projectId: env.VITE_FIREBASE_PROJECT_ID || '',
-  storageBucket: env.VITE_FIREBASE_STORAGE_BUCKET || '',
-  messagingSenderId: env.VITE_FIREBASE_MESSAGING_SENDER_ID || '',
-  appId: env.VITE_FIREBASE_APP_ID || '',
+  apiKey: readEnv(() => import.meta.env.VITE_FIREBASE_API_KEY),
+  authDomain: readEnv(() => import.meta.env.VITE_FIREBASE_AUTH_DOMAIN),
+  projectId: readEnv(() => import.meta.env.VITE_FIREBASE_PROJECT_ID),
+  storageBucket: readEnv(() => import.meta.env.VITE_FIREBASE_STORAGE_BUCKET),
+  messagingSenderId: readEnv(() => import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID),
+  appId: readEnv(() => import.meta.env.VITE_FIREBASE_APP_ID),
 };
 
 const appCheckSiteKey =
-  env.VITE_FIREBASE_APPCHECK_SITE_KEY ||
-  env.VITE_RECAPTCHA_SITE_KEY ||
-  '';
-
-const customDebugToken = env.VITE_FIREBASE_APPCHECK_DEBUG_TOKEN || '';
+  readEnv(() => import.meta.env.VITE_FIREBASE_APPCHECK_SITE_KEY) ||
+  readEnv(() => import.meta.env.VITE_RECAPTCHA_SITE_KEY);
 
 export const isFirebaseConfigured = Boolean(
   firebaseConfig.apiKey &&
@@ -42,8 +53,9 @@ if (isFirebaseConfigured) {
     auth = getAuth(app);
     db = getFirestore(app);
 
-    // Enable App Check Debug Mode ONLY on Local Development before initializeAppCheck
-    if (env.DEV) {
+    // Enable App Check Debug Mode ONLY in local Vite dev mode; never bundled in production
+    if (isDevMode) {
+      const customDebugToken = readEnv(() => import.meta.env.VITE_FIREBASE_APPCHECK_DEBUG_TOKEN);
       if (customDebugToken) {
         (self as unknown as { FIREBASE_APPCHECK_DEBUG_TOKEN: string }).FIREBASE_APPCHECK_DEBUG_TOKEN = customDebugToken;
       } else {

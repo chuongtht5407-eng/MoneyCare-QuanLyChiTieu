@@ -50,6 +50,7 @@ web/.env.*
 # Additional ignores
 node_modules/
 dist/
+.firebase/
 .env.local
 .env*.local
 .kotlin/

@@ -13,6 +13,11 @@ import { db, isFirebaseConfigured } from '../lib/firebase';
 import { Transaction } from '../types/transaction';
 import { DEMO_TRANSACTIONS } from '../data/demoTransactions';
 import { getCurrentUserProfile } from './authService';
+import { reportCloudSuccess } from './syncStatus';
+
+function isOnlineForCloud(): boolean {
+  return typeof navigator === 'undefined' || navigator.onLine !== false;
+}
 
 /**
  * Key prefix lưu trữ LocalStorage phân tách theo từng tài khoản người dùng
@@ -128,7 +133,7 @@ function saveLocalTransactions(txs: Transaction[], uid?: string): void {
 export async function fetchTransactions(): Promise<Transaction[]> {
   const user = getCurrentUserProfile();
 
-  if (isFirebaseConfigured && db && user) {
+  if (isFirebaseConfigured && db && user && isOnlineForCloud()) {
     try {
       const q = query(
         collection(db, 'users', user.uid, 'transactions'),
@@ -140,6 +145,7 @@ export async function fetchTransactions(): Promise<Transaction[]> {
         list.push({ id: d.id, ...d.data() } as Transaction);
       });
       const sorted = sortTransactions(list);
+      reportCloudSuccess();
       // Lưu vào cache cục bộ theo đúng tài khoản để dự phòng mất mạng
       saveLocalTransactions(sorted, user.uid);
       return sorted;
@@ -158,7 +164,7 @@ export async function fetchTransactions(): Promise<Transaction[]> {
 export async function getTransactionById(id: string): Promise<Transaction | null> {
   const user = getCurrentUserProfile();
 
-  if (isFirebaseConfigured && db && user) {
+  if (isFirebaseConfigured && db && user && isOnlineForCloud()) {
     try {
       const docRef = doc(db, 'users', user.uid, 'transactions', id);
       const docSnap = await getDoc(docRef);
@@ -201,7 +207,7 @@ export async function createTransaction(
   };
 
   // 2. Ghi lên Cloud Firestore nếu có kết nối
-  if (isFirebaseConfigured && db && user) {
+  if (isFirebaseConfigured && db && user && isOnlineForCloud()) {
     try {
       const colRef = collection(db, 'users', user.uid, 'transactions');
       const docRef = await addDoc(colRef, txDataToSave);
@@ -209,6 +215,7 @@ export async function createTransaction(
         id: docRef.id,
         ...txDataToSave,
       };
+      reportCloudSuccess();
       // Đồng bộ vào bộ nhớ cục bộ của user
       const current = getLocalTransactions(user.uid);
       saveLocalTransactions(sortTransactions([createdTx, ...current]), user.uid);
@@ -272,10 +279,11 @@ export async function updateTransaction(
   }
 
   // 1. Cập nhật trên Firestore
-  if (isFirebaseConfigured && db && user) {
+  if (isFirebaseConfigured && db && user && isOnlineForCloud()) {
     try {
       const docRef = doc(db, 'users', user.uid, 'transactions', id);
       await updateDoc(docRef, updatePayload);
+      reportCloudSuccess();
 
       // Cập nhật bộ nhớ cục bộ
       const current = getLocalTransactions(user.uid);
@@ -310,10 +318,11 @@ export async function deleteTransaction(id: string): Promise<void> {
   const user = getCurrentUserProfile();
 
   // 1. Xóa trên Firestore
-  if (isFirebaseConfigured && db && user) {
+  if (isFirebaseConfigured && db && user && isOnlineForCloud()) {
     try {
       const docRef = doc(db, 'users', user.uid, 'transactions', id);
       await deleteDoc(docRef);
+      reportCloudSuccess();
 
       const current = getLocalTransactions(user.uid);
       const filtered = current.filter((t) => t.id !== id);
