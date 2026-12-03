@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.moneycare.app",
+      "sha256_cert_fingerprints": [
+        "7A:85:9F:7A:B8:C6:02:63:24:39:BE:27:D4:01:6C:8A:69:03:4A:A5:89:4F:52:2E:7A:BD:AD:29:C2:73:26:21"
+      ]
+    }
+  }
+]

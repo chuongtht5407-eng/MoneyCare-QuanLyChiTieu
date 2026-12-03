@@ -1,0 +1,33 @@
+{
+  "packageId": "com.moneycare.app",
+  "host": "moneycare-2cde5.web.app",
+  "name": "MoneyCare",
+  "launcherName": "MoneyCare",
+  "display": "standalone",
+  "themeColor": "#123FC7",
+  "themeColorDark": "#123FC7",
+  "navigationColor": "#FFFFFF",
+  "navigationColorDark": "#123FC7",
+  "navigationDividerColor": "#E2E8F0",
+  "navigationDividerColorDark": "#1D4ED8",
+  "backgroundColor": "#123FC7",
+  "enableNotifications": true,
+  "startUrl": "/",
+  "iconUrl": "https://moneycare-2cde5.web.app/icons/icon-512.png",
+  "maskableIconUrl": "https://moneycare-2cde5.web.app/icons/icon-maskable-512.png",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "./moneycare-release.keystore",
+    "alias": "moneycare-release"
+  },
+  "appVersionName": "3.5.0",
+  "appVersionCode": 1,
+  "fallbackType": "customtabs",
+  "features": {
+    "locationDelegation": {
+      "enabled": true
+    }
+  },
+  "orientation": "portrait",
+  "webManifestUrl": "https://moneycare-2cde5.web.app/manifest.webmanifest"
+}

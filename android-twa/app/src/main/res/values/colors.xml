@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- MoneyCare Blue Horizon V3.5 Palette -->
+    <color name="colorPrimary">#123FC7</color>
+    <color name="colorPrimaryDark">#123FC7</color>
+    <color name="navigationColor">#FFFFFF</color>
+    <color name="navigationColorDark">#123FC7</color>
+    <color name="navigationDividerColor">#E2E8F0</color>
+    <color name="navigationDividerColorDark">#1D4ED8</color>
+    <color name="backgroundColor">#123FC7</color>
+</resources>

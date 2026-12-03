@@ -55,3 +55,15 @@ dist/
 .env*.local
 .kotlin/
 Thumbs.db
+
+# Android TWA build, signing keystores & release artifacts (NEVER commit secrets/APKs)
+android-twa/*.keystore
+android-twa/*.jks
+android-twa/keystore.properties
+android-twa/local.properties
+android-twa/.gradle/
+android-twa/build/
+android-twa/app/build/
+release-artifacts/
+*.keystore
+*.jks
