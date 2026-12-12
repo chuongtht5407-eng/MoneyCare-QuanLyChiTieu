@@ -21,7 +21,7 @@ android {
     defaultConfig {
         applicationId = "com.moneycare.app"
         minSdk = 24
-        targetSdk = 36
+        targetSdk = 35
         versionCode = 1
         versionName = "3.5.0"
 
@@ -38,13 +38,7 @@ android {
         resValue(
             "string",
             "assetStatements",
-            """[{
-                "relation": ["delegate_permission/common.handle_all_urls"],
-                "target": {
-                    "namespace": "web",
-                    "site": "https://$twaHost"
-                }
-            }]"""
+            """[{\"relation\":[\"delegate_permission/common.handle_all_urls\"],\"target\":{\"namespace\":\"web\",\"site\":\"https://$twaHost\"}}]"""
         )
 
         manifestPlaceholders["hostName"] = twaHost
@@ -72,6 +66,10 @@ android {
         getByName("release") {
             isMinifyEnabled = false
             isShrinkResources = false
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
             signingConfig = signingConfigs.getByName("release")
         }
     }
